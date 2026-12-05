@@ -37,3 +37,10 @@ dev_dependencies:
 
 jaspr:
   mode: client
+
+# The fonts of the page, kept in the build by pruneFuniJasprBuild.
+funi:
+  assets:
+    # Their woff2 subsets (the TTF files are Flutter's).
+    - packages/funi_site/fonts/poppins/web/
+    - packages/funi_site/fonts/jetbrains_mono/web/

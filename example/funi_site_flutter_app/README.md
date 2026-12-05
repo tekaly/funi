@@ -11,9 +11,9 @@ place (`?lang=fr` on the web).
   static folder to host anywhere (it creates `web/` first;
   `--web-folder-only` only creates it).
 - `flutter test tool/share_images_test.dart`: draws the share images of the
-  html site (`../funi_site_jaspr_app/web/og/<lang>.png`, 1200 x 630), in
-  Roboto loaded from the Flutter SDK (`loadSdkRoboto`,
-  `test/src/sdk_fonts.dart`).
+  html site (`../funi_site_jaspr_app/web/og/<lang>.png`, 1200 x 630), with
+  the fonts of the site (Poppins, JetBrains Mono: assets of
+  `funi_site`).
 
 Live: https://tkhostelio-dev.web.app/exp/funi_site_flutter/
 

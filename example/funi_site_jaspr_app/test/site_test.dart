@@ -69,9 +69,21 @@ void main() {
         expect(head, contains('og/${lang.code}.png'));
         expect(_jsonLd(head), hasLength(2));
         expect(head, contains('<script src="main.client.dart.js" defer'));
-        // The font of the platform: no font file loaded with the page.
-        expect(head, isNot(contains('rel="preload"')));
-        expect(page.head + page.body, isNot(contains('@font-face')));
+        // The latin woff2 subsets of the first screen, preloaded; no TTF.
+        expect(
+          RegExp(
+            r'href="([^"]*)" rel="preload"',
+          ).allMatches(head).map((match) => match.group(1)!.split('/').last),
+          [
+            'Poppins-Regular.latin.woff2',
+            'Poppins-SemiBold.latin.woff2',
+            'Poppins-Bold.latin.woff2',
+          ],
+        );
+        expect(page.head + page.body, contains('format("woff2")'));
+        expect(page.head + page.body, isNot(contains('.ttf')));
+        // Served with the page: no font host.
+        expect(page.head + page.body, isNot(contains('fonts.g')));
         expect(head, contains('<link href="favicon.svg" rel="icon"'));
       });
 

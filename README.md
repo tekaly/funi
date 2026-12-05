@@ -267,16 +267,24 @@ Semantics(headingLevel: 1, child: Text(title)) // <h1> / a heading node
 renders a funi app as a whole html page on the VM (a static site tool, a
 Dart cloud function).
 
-Its theme is a plain Material 3 one from a seed color (`siteSeedColor`,
-`siteTheme` in `example/funi_site/lib/src/site_style.dart`), in the font
-of the platform (Roboto): no font file is loaded. Each page is about
-5.5 KB of html (brotli; 7 KB gzip), its script 76 KB (brotli, 92 KB gzip;
-deferred, for the counter and the language link), measured 2026-12-03.
+It has its own theme (`example/funi_site/lib/src/site_theme.dart`): the
+neutral look of festenao_theme, paper and ink with one accent, as tokens
+read from the context (`SiteTokens`, a `ThemeExtension`), the
+`ThemeData` built from them (`siteThemeData`: color scheme, type scale,
+component themes), in Poppins, the code in JetBrains Mono. The fonts
+come with the page (`siteFonts`, `lib/fonts/` with their OFL: TTF files
+for Flutter, woff2 subsets for the html, cut by `tool/web_fonts.dart`):
+no font host.
+
+Each page is 5.5 KB of html (brotli; 7 KB gzip), its script 76 KB
+(brotli, 92 KB gzip; deferred, for the counter and the language link), its
+fonts 41 KB (the latin woff2 subsets of Poppins 400, 600, 700, preloaded,
+and of JetBrains Mono 400): 125 KB transferred on a first load, measured
+2026-12-03.
 
 The share images (`og/<lang>.png`, 1200 x 630) are the funi
-`SiteShareApp` painted by Flutter in a test, in Roboto loaded from the
-Flutter SDK (`loadSdkRoboto`,
-`example/funi_site_flutter_app/test/src/sdk_fonts.dart`):
+`SiteShareApp` painted by Flutter in a test, with the fonts of the site
+(`funiUiFlutter.loadFonts(siteFonts)`):
 
 ```sh
 cd example/funi_site_flutter_app && flutter test tool/share_images_test.dart  # ../funi_site_jaspr_app/web/og/<lang>.png
@@ -289,10 +297,13 @@ How it is built and what is missing: `doc/design.md` §13.
 A funi app themes itself as a Flutter app does: `ThemeData` from a seed
 color or its own `ColorScheme`, `darkTheme` and `themeMode`, component
 themes, and its own tokens as a `ThemeExtension` read from the context
-(Sylvora's `SylvoraPalette`, the playground's `PlaygroundTokens`). The
-design follows festenao_theme (a Flutter package:
-`tekaly/festenao`, `packages_flutter/festenao_theme`): a theme package of
-palettes, tokens and presets can be built on these (`doc/design.md` §12).
+(Sylvora's `SylvoraPalette`, the playground's `PlaygroundTokens`, the
+landing site's `SiteTokens`). The design follows festenao_theme (a
+Flutter package: `tekaly/festenao`, `packages_flutter/festenao_theme`):
+a theme package of palettes, tokens and presets can be built on these
+(`doc/design.md` §12); the theme of the landing site is one on a small
+scale, with its fonts (`example/funi_site/lib/src/site_theme.dart`,
+`site_fonts.dart`).
 
 Fonts are declared once, for both renderers, in `MaterialApp.fonts`:
 

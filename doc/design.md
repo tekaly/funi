@@ -1137,17 +1137,20 @@ paints it with Flutter.
   together came back as an empty list, `FontLoader` got no file and the
   text kept the square test font, silently (a test checking only the
   family name saw nothing). Each asset load is now an `async` function's
-  future (`_loadAsset`). The site's tests draw in Roboto, loaded from the
-  Flutter SDK running them (`loadSdkRoboto`,
-  `example/funi_site_flutter_app/test/src/sdk_fonts.dart`), and check a
-  width the test font cannot give.
-- **Theme and fonts**: a plain Material 3 theme from a seed color
-  (`siteSeedColor`, `siteTheme` in
-  `example/funi_site/lib/src/site_style.dart`), in the font of the
-  platform (Roboto, else the system's sans serif; the code in its
-  monospace one): no font file loaded or preloaded.
-- **Share images**: `SiteShareApp`, painted by Flutter in the same Roboto
-  of the SDK (`tool/share_images_test.dart`, 1200 x 630 per language),
+  future (`_loadAsset`). The site's tests load its fonts
+  (`tester.runAsync(() => funiUiFlutter.loadFonts(siteFonts))`) and check
+  a width the test font cannot give.
+- **Theme and fonts**: the site has its own theme
+  (`example/funi_site/lib/src/site_theme.dart`), the neutral look of
+  festenao_theme built on the mechanisms of §12: `SiteTokens` (a
+  `ThemeExtension`: paper, card, lines, ink, one accent), `siteThemeData`
+  (the color scheme, the type scale and the component themes from the
+  tokens), Poppins and JetBrains Mono (`siteFonts`: `FontAsset`s with
+  their woff2 subsets, `tool/web_fonts.dart`). The pages preload the
+  latin subsets of the three weights of the first screen; nothing comes
+  from a font host.
+- **Share images**: `SiteShareApp`, painted by Flutter with the same
+  fonts (`tool/share_images_test.dart`, 1200 x 630 per language),
   into the html site's `web/og/`.
 
 Gaps:

@@ -4,7 +4,7 @@ library;
 import 'dart:io';
 
 import 'package:funi_site/funi_site.dart';
-import 'package:funi_ui/funi_ui.dart' show Color;
+import 'package:funi_ui/funi_ui.dart' show Color, FontStyle;
 import 'package:funi_ui_jaspr/server.dart';
 import 'package:jaspr/dom.dart' as d;
 import 'package:jaspr/jaspr.dart' show Component;
@@ -17,11 +17,27 @@ const siteClientScript = 'main.client.dart.js';
 String _hex(Color color) =>
     '#${(color.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
 
+/// The fonts of the first screen, loaded with the page: the latin woff2
+/// subsets of Poppins 400 (the text), 600 (the links) and 700 (the
+/// headings, the wordmark), 8 KB each.
+final _preloadedFonts = [
+  for (final font in sitePoppinsFonts)
+    if (font.style == FontStyle.normal &&
+        const [400, 600, 700].contains(font.weight.value))
+      font.web.first.asset,
+];
+
 /// More of the head of every page: the icon, the color of the browser
-/// bar.
+/// bar, the fonts of the first screen.
 List<Component> get _headExtras => [
   const d.link(rel: 'icon', href: 'favicon.svg', type: 'image/svg+xml'),
   d.meta(name: 'theme-color', content: _hex(siteTheme.scaffoldBackgroundColor)),
+  for (final font in _preloadedFonts)
+    d.link(
+      rel: 'preload',
+      href: font,
+      attributes: const {'as': 'font', 'type': 'font/woff2', 'crossorigin': ''},
+    ),
 ];
 
 /// The files of the site rendered for [config], by path in the build: a

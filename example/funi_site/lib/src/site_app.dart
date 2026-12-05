@@ -2,15 +2,16 @@ import 'package:funi_ui/funi_ui_material.dart';
 
 import 'site_config.dart';
 import 'site_copy.dart';
+import 'site_fonts.dart';
 import 'site_head.dart';
 import 'site_page.dart';
 import 'site_scope.dart';
-import 'site_style.dart';
+import 'site_theme.dart';
 
 /// The landing page of funi in [lang], the same app for both renderers:
 /// its head (SEO, link previews), its theme (light: the html page is
 /// rendered before any script, so it cannot know the dark mode of the
-/// reader).
+/// reader) and its fonts (Poppins, JetBrains Mono).
 class FuniSiteApp extends StatelessWidget {
   /// Creates the app.
   const FuniSiteApp({
@@ -51,6 +52,7 @@ class FuniSiteApp extends StatelessWidget {
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: siteTheme,
       themeMode: ThemeMode.light,
+      fonts: siteFonts,
       home: SiteScope(
         lang: lang,
         config: config,

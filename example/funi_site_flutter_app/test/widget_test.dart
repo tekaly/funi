@@ -5,8 +5,6 @@ import 'package:funi_site/funi_site.dart';
 import 'package:funi_site_flutter_app/main.dart';
 import 'package:funi_ui_flutter/funi_ui_flutter.dart';
 
-import 'src/sdk_fonts.dart';
-
 /// A window of [width] x [height] logical pixels at [ratio].
 void _view(WidgetTester tester, double width, double height, double ratio) {
   tester.view.physicalSize = Size(width * ratio, height * ratio);
@@ -14,9 +12,10 @@ void _view(WidgetTester tester, double width, double height, double ratio) {
   addTearDown(tester.view.reset);
 }
 
-/// The font of the page (Roboto), drawn as on a device: the glyphs of
-/// the test font are squares, a line twice as wide.
-Future<void> _fonts(WidgetTester tester) => tester.runAsync(loadSdkRoboto);
+/// The fonts of the page (Poppins, JetBrains Mono), drawn as on a device:
+/// the glyphs of the test font are squares, a line twice as wide.
+Future<void> _fonts(WidgetTester tester) =>
+    tester.runAsync(() => funiUiFlutter.loadFonts(siteFonts));
 
 void main() {
   testWidgets('the page, the counter, the language switched in place', (
@@ -29,7 +28,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(siteCopyEn.heroTitle), findsOneWidget);
     expect(find.text(siteCopyEn.flutterProof), findsOneWidget);
-    // Drawn in Roboto, not in the square glyphs of the test font (three
+    // Drawn in Poppins, not in the square glyphs of the test font (three
     // squares of 112px, letter spacing -3.36px each): the fonts loaded.
     expect(tester.getSize(find.text('fun')).width, lessThan(250));
     // The heading of the page, for screen readers.

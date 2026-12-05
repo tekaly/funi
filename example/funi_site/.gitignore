@@ -1,0 +1,3 @@
+# The root .gitignore ignores the web/ folders (the platform ones): these
+# are the woff2 fonts of the html (tool/web_fonts.dart).
+!/lib/fonts/*/web/

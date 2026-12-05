@@ -2,8 +2,10 @@ import 'package:funi_ui/funi_ui_material.dart';
 
 import 'site_config.dart';
 import 'site_copy.dart';
+import 'site_fonts.dart';
 import 'site_head.dart';
 import 'site_style.dart';
+import 'site_theme.dart';
 import 'site_widgets.dart';
 
 /// The share image of [lang] (link previews, `og:image`): the wordmark,
@@ -22,6 +24,7 @@ class SiteShareApp extends StatelessWidget {
     debugShowCheckedModeBanner: false,
     theme: siteTheme,
     themeMode: ThemeMode.light,
+    fonts: siteFonts,
     home: _ShareCard(SiteCopy.of(lang)),
   );
 }

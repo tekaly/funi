@@ -1,5 +1,5 @@
 // Draws the share images of the html site (`og:image`, 1200 x 630): the
-// funi SiteShareApp painted by Flutter, in Roboto, into
+// funi SiteShareApp painted by Flutter, with its fonts, into
 // ../funi_site_jaspr_app/web/og/<lang>.png.
 //
 // `flutter test tool/share_images_test.dart`
@@ -12,8 +12,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:funi_site/funi_site.dart';
 import 'package:funi_ui_flutter/funi_ui_flutter.dart';
 
-import '../test/src/sdk_fonts.dart';
-
 void main() {
   for (final lang in SiteLang.values) {
     testWidgets('the share image in ${lang.code}', (tester) async {
@@ -23,7 +21,7 @@ void main() {
       );
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      await tester.runAsync(loadSdkRoboto);
+      await tester.runAsync(() => funiUiFlutter.loadFonts(siteFonts));
       final key = GlobalKey();
       await tester.pumpWidget(
         RepaintBoundary(

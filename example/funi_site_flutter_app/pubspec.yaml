@@ -31,3 +31,7 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # The fonts of the site (MaterialApp.fonts).
+  assets:
+    - packages/funi_site/fonts/poppins/
+    - packages/funi_site/fonts/jetbrains_mono/
