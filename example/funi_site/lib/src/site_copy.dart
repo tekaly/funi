@@ -296,8 +296,10 @@ const siteCopyEn = SiteCopy(
     (
       question: 'Can I use it today?',
       answer:
-          'Not yet: funi is an experiment by Tekartik and is not published. '
-          'Missing so far: dialogs, menus, sliders and animations.',
+          'Yes, from git: funi is open source (github.com/tekaly/funi) and '
+          'an app can depend on its packages today. It is an experiment '
+          'by Tekartik, not on pub.dev yet, and its api may still change. '
+          'Missing so far: dialogs, popup menus, sliders and animations.',
     ),
   ],
   legalNotice: 'Legal notice',
@@ -462,9 +464,11 @@ const siteCopyFr = SiteCopy(
     (
       question: 'Puis-je l’utiliser aujourd’hui ?',
       answer:
-          'Pas encore : funi est une expérience de Tekartik, non '
-          'publiée. Il manque encore les dialogues, les menus, les curseurs '
-          'et les animations.',
+          'Oui, par git : funi est open source (github.com/tekaly/funi) et '
+          'une app peut dépendre de ses packages dès aujourd’hui. C’est '
+          'une expérience de Tekartik, pas encore sur pub.dev, et son api '
+          'peut encore changer. Il manque encore les dialogues, les menus '
+          'contextuels, les curseurs et les animations.',
     ),
   ],
   legalNotice: 'Mentions légales',
