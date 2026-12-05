@@ -188,11 +188,11 @@ what the registration form of an event app needs beyond text fields.
   `controller`, label, hint, helper, error, leading and trailing icons,
   `showTrailingIcon`, `width`, `expandedInsets`, `textStyle`,
   `inputDecorationTheme`, `menuHeight`, `requestFocusOnTap`,
-  `selectOnly`, `enabled`): a stateless widget over the `RawDropdownMenu`
-  primitive (non generic: a generic callback read through a supertype
-  fails its type check). Not yet: `enableFilter`, `enableSearch` and
-  their callbacks, `menuStyle`, `focusNode`, `inputFormatters`,
-  `decorationBuilder`;
+  `selectOnly`, `enableSearch`, `enableFilter` (2026-12-05), `enabled`): a
+  stateless widget over the `RawDropdownMenu` primitive (non generic: a
+  generic callback read through a supertype fails its type check). Not
+  yet: `searchCallback`, `filterCallback`, `menuStyle`, `focusNode`,
+  `inputFormatters`, `decorationBuilder`;
 - 1 icon (arrow_drop_down).
 
 Pickers (2026-12-04, `pickers.dart`, `picker_dialogs.dart`, `date.dart`,
@@ -356,7 +356,7 @@ Material Symbols ligature for an unknown icon.
 | `CheckboxListTile`, `SwitchListTile`, `RadioListTile` | the same | the `ListTile` html with the role of its control (`checkbox`, `switch`, `radio`) and `aria-checked`: a click, Enter or Space on the tile toggles it; the control in it a `<span aria-hidden>` of its look, 40 high (Flutter's shrunk tap target), before or after the title by `controlAffinity` |
 | `FilterChip`, `ChoiceChip` | the same | a `<button aria-pressed>` 48 high, 48 wide at least; in its middle the visible box (38 high: 8 padding, 1px border, radius 8), a 20px svg check before the label (labelLarge, 8 padding each side); an ink layer on hover, focus and press; the content of a disabled chip at 38% |
 | `DropdownButtonFormField` (`RawDropdownField`) | `DropdownButtonFormField<Object?>` (its value the funi field's, through `initialValue`; its error the funi one) | the field of a `TextField` (the same decorator: label, border, helper, error) around the selected item or the hint (titleMedium), a 24px arrow at the padding of the field, and over the box a transparent native `<select>` (an `<option>` per item, its text): the list, the focus and the keys are the browser's |
-| `DropdownMenu` (`RawDropdownMenu`) | `DropdownMenu<Object?>`, its text in a native controller kept in step with the funi one | an outlined field (the same decorator; the theme's `InputDecorationTheme` not used, as Flutter's) showing the label of the picked entry (bodyLarge), the arrow in a 56px box (Flutter's `IconButton` in a 4px padding), a transparent native `<select>` over the box; sized as Flutter's: the widest entry of its menu (labelLarge, 16 before, 12 after, 64 at least) or label (bodyLarge, 4 on each side), plus 56 (the arrow) and 16 (40 with a leading icon), 112 at least, said to the browser by hidden rows of the entries (`contain: inline-size` keeps the text and the helper out of it); `width` fixed, `expandedInsets` the parent's width |
+| `DropdownMenu` (`RawDropdownMenu`) | `DropdownMenu<Object?>`, its text in a native controller kept in step with the funi one | an outlined field (the same decorator; the theme's `InputDecorationTheme` not used, as Flutter's) showing the label of the picked entry (bodyLarge), the arrow in a 56px box (Flutter's `IconButton` in a 4px padding), on a desktop (a fine pointer, a browser with popovers) an `<input>` (a combobox) opening Material 3's menu, typed to search or filter; as a button, on a phone or without popovers, a transparent native `<select>` over the box; sized as Flutter's: the widest entry of its menu (labelLarge, 16 before, 12 after, 64 at least) or label (bodyLarge, 4 on each side), plus 56 (the arrow) and 16 (40 with a leading icon), 112 at least, said to the browser by hidden rows of the entries (`contain: inline-size` keeps the text and the helper out of it); `width` fixed, `expandedInsets` the parent's width |
 | `IntrinsicHeight` | `IntrinsicHeight` | nothing: a css row stretches its children to the tallest by itself |
 | `Wrap` | `Wrap` | flex `wrap`, `column-gap` / `row-gap` |
 | `ListView`, `SingleChildScrollView` | the same | flex column `overflow-y: auto`, children at their own height |
@@ -614,15 +614,19 @@ Limits seen so far:
   ellipsis at its end, on both (Flutter's `helperMaxLines` and
   `errorMaxLines`, null, are not in funi yet; html wrapped them before
   2026-12-04).
-- **DropdownMenu (2026-12-04).** html: the menu is the browser's list
-  (the picker of a phone, a native list on a desktop): the entries are
-  their labels (no icons, no `labelWidget`, no Material menu look),
-  `menuHeight` and `selectedTrailingIcon` are not used, the text cannot
-  be typed to filter or search (the list searches as letters are typed),
-  the field takes the focus on a tap (Flutter: on a desktop only, unless
-  `requestFocusOnTap`). Width: Flutter measures the entries of its first
-  build only (an update of the entries in place keeps that width), html
-  the current ones.
+- **DropdownMenu (2026-12-04, typed 2026-12-05).** html, on a desktop (a
+  fine pointer, a browser with popovers): the field is an `<input>` (a
+  combobox) and a press opens Material 3's menu, its entries with their
+  icons and `labelWidget`, `menuHeight` high at most; the text can be
+  typed, as Flutter's (`enableSearch` highlights the first entry
+  containing it, `enableFilter` keeps only those). As a button
+  (`requestFocusOnTap` false or `selectOnly`) a transparent `<select>`
+  over the field keeps the focus, the value and the keys. On a phone or
+  a tablet (a coarse pointer) or in a browser without popovers the menu
+  is the list of the browser (its picker): the labels only (no icons, no
+  `labelWidget`), the text cannot be typed. Width: Flutter measures the
+  entries of its first build only (an update of the entries in place
+  keeps that width), html the current ones.
 - **Pickers (2026-12-04).** The html date picker is Flutter's portrait
   calendar only: no typed entry mode (no pencil button; the input modes
   show the calendar), no landscape layout (Flutter's when the window is
@@ -1144,7 +1148,13 @@ paints it with Flutter.
   family name saw nothing). Each asset load is now an `async` function's
   future (`_loadAsset`). The site's tests load its fonts
   (`tester.runAsync(() => funiUiFlutter.loadFonts(siteFonts))`) and check
-  a width the test font cannot give.
+  a width the test font cannot give. The tests of an app with fonts load
+  them before pumping it, once in a `setUpAll` (the demos:
+  `await funiUiFlutter.loadFonts(shopFonts)` after
+  `TestWidgetsFlutterBinding.ensureInitialized()`): a file the app loads
+  by itself arrives during a test, the texts ask for a frame to lay out
+  again and the test ends with it pending ("An animation is still
+  running even after the widget tree was disposed").
 - **Theme and fonts**: the site has its own theme
   (`example/funi_site/lib/src/site_theme.dart`), the neutral look of
   festenao_theme built on the mechanisms of §12: `SiteTokens` (a

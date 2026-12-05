@@ -213,8 +213,9 @@ void main() => funiUiJaspr.runApp(
 The DropdownMenu page (`/widgets/dropdown-menu`): Material 3's dropdown
 menu, as wide as its widest entry, a pick told, a controller with a helper
 and an error (Clear, Check), a fixed width, the width of its parent, a
-disabled one. Flutter shows its own menu; html the list of the browser
-over the same outlined field.
+disabled one. Flutter shows its own menu; html Material 3's menu too on
+a desktop, where the text can be typed to search or filter, and the
+list of the browser on a phone, over the same outlined field.
 
 The registration form (`/widgets/registration`) is what an event app
 asks: a contact and an address the browser or the device fills in
@@ -552,6 +553,13 @@ see Run).
 - `doc/landscape.md`: similar projects, how funi differs.
 - `doc/sylvora_demo.md`: the Sylvora demo, what it does and what is
   missing.
+- Agent skills ([package skills](https://dart.dev/ai/package-skills)), in
+  the `skills/` folder of each package, for a coding agent working on an
+  app that depends on it (`dart run skills@ get` installs them):
+  `funi_ui` (the app and its widgets, the theme and fonts, the router
+  and links, forms, localization, web pages), `funi_ui_flutter` (the
+  Flutter app, its tests), `funi_ui_jaspr` (the jaspr app, pages rendered
+  on a server, its tests).
 
 ## License
 

@@ -1,0 +1,339 @@
+---
+name: funi-ui-app
+description: >-
+  Use when starting or writing a funi app or screen with package:funi_ui
+  (funi_ui_material.dart, funi_ui.dart, services.dart): the shared pure Dart
+  app package and its Flutter and jaspr runner apps, the git dependency,
+  StatelessWidget, StatefulWidget, State, InheritedWidget, GlobalKey,
+  ChangeNotifier, ValueNotifier, ListenableBuilder, MaterialApp, Scaffold,
+  AppBar, Text, Text.rich, Row, Column, Container, Stack, ListView, Image,
+  Card, ListTile, InkWell, the buttons, MediaQuery, Clipboard, and what of
+  Flutter funi does not have. Not the theme and fonts, the router and links,
+  the forms, the localization nor the head of a web page: the other funi_ui
+  skills cover them.
+---
+
+# funi_ui app
+
+`funi_ui` is a Flutter-like widget api in pure Dart: an app is written once
+against it, then run by Flutter (`funi_ui_flutter`) or as html by jaspr
+(`funi_ui_jaspr`). A funi widget is an immutable configuration; funi has no
+element tree, each renderer hosts the widgets in its own. The names and the
+semantics are Flutter's, the classes are funi's own and the set is smaller.
+
+```dart
+import 'package:funi_ui/funi_ui_material.dart';
+
+class CounterApp extends StatelessWidget {
+  const CounterApp({super.key});
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    title: 'Counter',
+    theme: ThemeData(
+      colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+    ),
+    home: const CounterPage(),
+  );
+}
+
+class CounterPage extends StatefulWidget {
+  const CounterPage({super.key});
+
+  @override
+  State<CounterPage> createState() => _CounterPageState();
+}
+
+class _CounterPageState extends State<CounterPage> {
+  var _count = 0;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Counter'), centerTitle: false),
+    body: Center(
+      child: Text('$_count', style: Theme.of(context).textTheme.headlineMedium),
+    ),
+    floatingActionButton: FloatingActionButton(
+      onPressed: () => setState(() => _count++),
+      tooltip: 'Increment',
+      child: const Icon(Icons.add),
+    ),
+  );
+}
+```
+
+## Guidelines
+
+### Packages and setup
+
+* Write the app in a pure Dart package depending on `funi_ui` only: no
+  Flutter, no jaspr, no `dart:io`, no `dart:html`. Two thin runner apps
+  depend on it, one per renderer, each a one line `main`
+  (`funiUiFlutter.runApp(const MyApp())`, `funiUiJaspr.runApp(const
+  MyApp())`).
+* The packages are not on pub.dev: depend on them by git.
+
+  ```yaml
+  dependencies:
+    funi_ui:
+      git:
+        url: https://github.com/tekaly/funi
+        path: funi_ui
+  ```
+
+  The Flutter runner adds `funi_ui_flutter`, the jaspr runner
+  `funi_ui_jaspr`, the same way with `path: funi_ui_flutter` and
+  `path: funi_ui_jaspr`.
+* Usual layout, three packages side by side:
+
+  ```
+  my_app/              funi_ui only: the widgets, the models, the assets (lib/)
+  my_app_flutter_app/  funi_ui_flutter: lib/main.dart
+  my_app_jaspr_app/    funi_ui_jaspr: lib/main.client.dart, web/index.html
+  ```
+* What only one platform can do (the local storage of the browser, a
+  file) goes behind an interface of the shared package, implemented in
+  each runner app and given to the root widget (see the store example).
+
+### Libraries
+
+* Import `package:funi_ui/funi_ui_material.dart` in app code: Material
+  (`MaterialApp`, `Scaffold`, the buttons, the theme, `Icons`) and the
+  widgets layer it re-exports. `package:funi_ui/funi_ui.dart` alone is the
+  widgets layer (framework, layout, text, painting, `MediaQuery`,
+  `Localizations`, the router), as Flutter's `widgets.dart`.
+* Separate imports: `link.dart` (`Link`), `responsive.dart`
+  (`ResponsiveGrid`), `funi_ui_web.dart` (`DocumentHead`), `services.dart`
+  (`Clipboard`), `gen_l10n.dart` (a tool function).
+* Never import `funi_ui_renderer.dart` in app code: it is the side of the
+  renderers. A test may use its `funiPlatformServices`.
+* Never import `package:flutter/...` in the shared package, and never mix a
+  Flutter value with a funi one: `Color`, `TextStyle`, `EdgeInsets`,
+  `Widget` are funi's classes, converted by the renderer.
+
+### Flutter names, a subset
+
+* Write from the real signatures, not from Flutter memory: a class has
+  Flutter's name and often fewer parameters. The whole list is in
+  [references/widgets.md](references/widgets.md).
+* `Color`: `Color(0xAARRGGBB)`, `Color.fromARGB`, int `alpha`, `red`,
+  `green`, `blue`, `toARGB32()`, `withAlpha(int)`, `withValues(alpha:
+  0.12)`, `computeLuminance()`, `Color.alphaBlend`, `Color.lerp`. No `.a`,
+  `.r`, `withOpacity`, `Color.from`.
+* `Icons` holds forty icons; another `IconData` draws a question mark in
+  Flutter and its name as text in html. Check the list before using one.
+* `Colors` holds ten colors (`transparent`, `black`, `white`, `red`,
+  `deepPurple`, `indigo`, `blue`, `teal`, `green`, `orange`), no shades:
+  write `Color(0xFF...)` or read the `ColorScheme`.
+* Not in funi: `Navigator` and routes (screens follow the url with
+  `MaterialApp.router`), `showDialog`, `AlertDialog`, `SnackBar`,
+  `Drawer`, `BottomNavigationBar`, `TabBar`, `LayoutBuilder`, `GridView`,
+  `PageView`, `FutureBuilder`, `StreamBuilder`, `ValueListenableBuilder`,
+  `Opacity`, `Transform`, the animations, `CustomPaint`, `SafeArea`,
+  `AspectRatio`, `ConstrainedBox`, `Tooltip`, `Slider`, `FocusNode`,
+  `ScrollController`. Compose them from what exists (a bottom bar is a
+  `Row` given to `Scaffold.bottomNavigationBar`) or keep the feature out.
+
+### Framework
+
+* `StatelessWidget`, `StatefulWidget` and `State` are Flutter's: `initState`,
+  `didChangeDependencies`, `didUpdateWidget`, `reassemble`, `dispose`,
+  `setState`, `mounted`, `context`, `widget`. The state lives in the native
+  element: it survives a rebuild of its parent and a hot reload.
+* `setState` must not get an async callback (asserted): do the async work,
+  check `mounted`, then call it.
+* `BuildContext` has `widget`, `mounted` and
+  `dependOnInheritedWidgetOfExactType<T>()` only. Share data down with an
+  `InheritedWidget` and a static `of`; there is no `findAncestorStateOfType`
+  and no `context.size`.
+* `GlobalKey<T>` gives `currentState`, `currentContext`, `currentWidget`
+  for a `StatefulWidget` only (`GlobalKey<FormState>`). Other keys:
+  `ValueKey`. No `UniqueKey`, no `ObjectKey`.
+* Rebuild on a change with a `ChangeNotifier` or a `ValueNotifier` and a
+  `ListenableBuilder`; dispose of the notifiers a `State` creates.
+
+### Layout that holds on both renderers
+
+* Flutter passes constraints down, html sizes from the content up; funi
+  maps the widgets it has, tested on both sides. Stay with them.
+* `Expanded` and `Flexible` must be children of their `Row` or `Column`,
+  `Positioned` of its `Stack`: only stateless or stateful widgets may come
+  between, never a `Padding` or a `Container`.
+* A `Column` in a `Center` or an `Align`: give it `mainAxisSize:
+  MainAxisSize.min` (a max one takes the whole height in Flutter, only its
+  children's in html).
+* `Scaffold.body` does not scroll: put a `ListView` or a
+  `SingleChildScrollView` in it. Both scroll vertically only; `Wrap` is
+  horizontal only.
+* Do not rely on an overflow: a `Row` too wide is an error in Flutter, html
+  shrinks and wraps it. Wrap long texts in `Expanded` or `Flexible`.
+* `ListView.builder` and `ListView.separated` are lazy: Flutter builds what
+  is in view (and disposes of the rest), html builds by batches of 20 near
+  the end and keeps them. `itemCount` null: the list ends where the builder
+  returns null.
+* Set `AppBar.centerTitle` (null centers on iOS and macOS only).
+
+### Taps
+
+* A tappable area is an `InkWell` in a `Material` or a `Card` of the color
+  of the area: a colored `Container` between them hides the ink. A
+  `ListTile` with `onTap` follows the same rule.
+* `GestureDetector` has `onTap`, `onDoubleTap`, `onLongPress` only, no ink,
+  no keyboard: for a button use a Material button or an `InkWell`.
+* A null `onPressed` (and `onLongPress`) disables a button. Style one with
+  `FilledButton.styleFrom(...)` or a `ButtonStyle` of
+  `WidgetStateProperty`s; html follows the rest, hovered, focused, pressed
+  and disabled states, one at a time.
+
+### Images and assets
+
+* An asset is a file of the `lib/` folder of the shared package:
+  `Image.asset('assets/logo.webp', package: 'my_app')` is
+  `my_app/lib/assets/logo.webp`, its key `packages/my_app/assets/logo.webp`.
+* Declare the folder in both runner apps: `flutter: assets: -
+  packages/my_app/assets/` in the Flutter one, `funi: assets: -
+  packages/my_app/assets/` in the jaspr one.
+* `Image.asset` and `Image.network` are not const; `const Image(image:
+  AssetImage('assets/logo.webp', package: 'my_app'))` is. Give an image its
+  `width` and `height` (a failed one keeps its box, empty) and a
+  `semanticLabel` (the `alt` in html).
+
+### The platform
+
+* `MediaQuery` has `size`, `platformBrightness` and
+  `alwaysUse24HourFormat` only (`MediaQuery.sizeOf(context)`,
+  `MediaQuery.platformBrightnessOf(context)`). Without a browser (a server
+  render, a test on the VM) the size is 800 x 600 and the brightness light.
+* `Clipboard.setData(const ClipboardData(text: '...'))` from a tap: a
+  browser refuses a copy without a user gesture, and the call then throws.
+
+### Tests
+
+* funi_ui has no widget tester. Test the pure parts of the shared package
+  with `dart test`: models, routes, the values (`ThemeData` and the other
+  values compare by value).
+* A widget test goes through a renderer, in the runner apps:
+  `funiUiFlutter.widget(const MyApp())` with flutter_test,
+  `funiUiJaspr.component(const MyApp())` with jaspr_test (on the VM, no
+  Flutter needed). See the test skills of `funi_ui_flutter` and
+  `funi_ui_jaspr`.
+
+## Examples
+
+More in [references/widgets.md](references/widgets.md): a decorated box
+with a badge in a stack, the buttons and their styles, a rich text with a
+link, an inherited widget.
+
+### A screen: a list of cards with a tap
+
+```dart
+import 'package:funi_ui/funi_ui_material.dart';
+
+class NewsScreen extends StatelessWidget {
+  const NewsScreen({super.key, required this.titles, required this.onOpen});
+
+  final List<String> titles;
+  final ValueChanged<int> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Scaffold(
+      appBar: AppBar(title: const Text('News'), centerTitle: false),
+      body: ListView.builder(
+        padding: const EdgeInsets.all(16),
+        itemCount: titles.length,
+        itemBuilder: (context, index) => Card(
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: () => onOpen(index),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.article_outlined,
+                    color: theme.colorScheme.primary,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      titles[index],
+                      style: theme.textTheme.titleMedium,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+```
+
+### Testing the pure parts
+
+```dart
+import 'package:funi_ui/funi_ui_material.dart';
+import 'package:test/test.dart';
+
+void main() {
+  test('the theme of the app, light or dark', () {
+    final light = ThemeData.light();
+    final dark = ThemeData.dark();
+    final app = MaterialApp(theme: light, darkTheme: dark);
+    expect(app.themeFor(Brightness.dark), dark);
+    expect(app.themeFor(Brightness.light), light);
+    // Values: two themes of the same fields are equal.
+    expect(ThemeData.light(), light);
+    expect(const Color(0xFF3157D5).withValues(alpha: 0.12).alpha, 31);
+  });
+}
+```
+
+### More examples
+
+[references/examples.md](references/examples.md):
+* a setting kept by the platform: a store, a notifier, a builder
+
+## Common mistakes
+
+* `The getter 'a' isn't defined for the type 'Color'` (or `withOpacity`):
+  Flutter's newer or older `Color` api. Use `alpha` (an int),
+  `withValues(alpha:)`, `withAlpha`.
+* `const Image.asset(...)` does not compile: not a const constructor, drop
+  the `const`.
+* An `UnsupportedError` "is not a funi widget" at run time: a class
+  extending `Widget` directly. Extend `StatelessWidget`, `StatefulWidget`
+  or `InheritedWidget`; only funi's own primitives are mapped by the
+  renderers.
+* `showDatePicker needs the context of a widget in a funi app`: the
+  context given was not one a renderer built (a fake one of a test).
+* The ink of an `InkWell` or a `ListTile` does not show in Flutter: a
+  colored `Container` sits between it and the nearest `Material`. Give the
+  color to a `Material` or a `Card` right above it.
+* A screen looks right in Flutter and collapses in html (or the reverse): a
+  `Flexible` or `Positioned` under a `Padding`, a max `Column` in a
+  `Center`, a row relying on an overflow. See the layout rules.
+* An icon is a question mark (Flutter) or a word (html): its `IconData` is
+  not one of funi's `Icons`.
+
+## More
+
+* [references/widgets.md](references/widgets.md): every widget and value of
+  the widgets and Material layers, with its parameters and what differs
+  between the renderers.
+* [funi-ui-theme](../funi-ui-theme/SKILL.md) (theme, dark mode, fonts),
+  [funi-ui-router](../funi-ui-router/SKILL.md) (urls, links),
+  [funi-ui-forms](../funi-ui-forms/SKILL.md) (fields, forms, pickers),
+  [funi-ui-l10n](../funi-ui-l10n/SKILL.md) (messages),
+  [funi-ui-web-pages](../funi-ui-web-pages/SKILL.md) (the head, headings,
+  responsive grid).
+* The README and `doc/design.md` of https://github.com/tekaly/funi: the
+  examples, the architecture, the known differences between Flutter and
+  html.
