@@ -118,7 +118,7 @@ j.Component _toJaspr(funi.Widget widget, funi.BuildContext context) =>
       funi.RadioGroup() => _element(
         'div',
         key: _key(widget.key),
-        classes: 'funi-box',
+        classes: 'funi-box funi-pass-w',
         attributes: const {'role': 'radiogroup'},
         events: const {'keydown': _radioGroupKeyDown},
         children: [_FuniStatelessHost(widget)],
@@ -183,11 +183,19 @@ j.Component _box(
 /// allowed), a container without a width or a padding around one. A css
 /// flex item takes the width of its content instead in a center or an
 /// align (`max-width` content in a `Center`): these get `funi-fill-w`, they
-/// grow there.
+/// grow there. An infinite width (`double.infinity`, Flutter's "as wide as
+/// allowed") is one too.
 bool _fillsWidth(funi.Widget? widget) => switch (widget) {
   funi.Flex(
     direction: funi.Axis.vertical,
     crossAxisAlignment: funi.CrossAxisAlignment.stretch,
+  ) =>
+    true,
+  funi.SizedBox(width: double.infinity) => true,
+  funi.Container(width: double.infinity) => true,
+  funi.Container(
+    width: null,
+    constraints: funi.BoxConstraints(minWidth: double.infinity),
   ) =>
     true,
   funi.Container(width: null, :final child?) => _fillsWidth(child),
@@ -195,9 +203,38 @@ bool _fillsWidth(funi.Widget? widget) => switch (widget) {
   _ => false,
 };
 
-/// The classes of a box of a given size: it does not shrink.
-String _sizedClasses(double? width, double? height) =>
-    width != null || height != null ? 'funi-box funi-sized' : 'funi-box';
+/// Whether the width of [widget] is that of a widget built later (a
+/// stateless or stateful widget, the child of an inherited one), below a
+/// container without a width or a padding: [_fillsWidth] cannot tell here
+/// whether it fills, its build has not run. Such a box gets `funi-pass-w`
+/// and the page decides (css `:has()`): it fills when what was built does.
+bool _passesWidth(funi.Widget? widget) => switch (widget) {
+  null => false,
+  funi.Container(width: null, :final child?) => _passesWidth(child),
+  funi.Padding(:final child) => _passesWidth(child),
+  funi.PrimitiveWidget() => false,
+  _ => true,
+};
+
+/// The class of a box around [widget] for the width it takes: it fills
+/// (`funi-fill-w`), what is built below it says (`funi-pass-w`), or neither
+/// (null).
+String? _widthClass(funi.Widget? widget) => _fillsWidth(widget)
+    ? 'funi-fill-w'
+    : (_passesWidth(widget) ? 'funi-pass-w' : null);
+
+/// A size of a box given in pixels: neither null (the size of its child)
+/// nor infinite (the room allowed, a fill).
+bool _isFixed(double? size) => size != null && size.isFinite;
+
+/// The classes of a box of a given size: it does not shrink. An infinite
+/// size is not one: the box fills that way (`funi-fill-w`, `funi-fill-h`).
+String _sizedClasses(double? width, double? height) => [
+  'funi-box',
+  if (_isFixed(width) || _isFixed(height)) 'funi-sized',
+  if (width == double.infinity) 'funi-fill-w',
+  if (height == double.infinity) 'funi-fill-h',
+].join(' ');
 
 /// The default text of a Material surface (Flutter's `Material` sets it).
 Map<String, String> _materialTextCss(funi.BuildContext context) {
@@ -238,10 +275,14 @@ j.Component _primitive(funi.PrimitiveWidget widget, funi.BuildContext context) {
       return _element(
         'img',
         key: key,
-        classes: 'funi-image',
+        classes: [
+          'funi-image',
+          if (width == double.infinity) 'funi-fill-w',
+          if (height == double.infinity) 'funi-fill-h',
+        ].join(' '),
         styles: {
-          if (width != null) 'width': pxCss(width),
-          if (height != null) 'height': pxCss(height),
+          if (_isFixed(width)) 'width': pxCss(width!),
+          if (_isFixed(height)) 'height': pxCss(height!),
           'object-fit': boxFitCss(widget.fit),
         },
         attributes: {
@@ -297,8 +338,8 @@ j.Component _primitive(funi.PrimitiveWidget widget, funi.BuildContext context) {
         key: key,
         classes: _sizedClasses(width, height),
         styles: {
-          if (width != null) 'width': pxCss(width),
-          if (height != null) 'height': pxCss(height),
+          if (_isFixed(width)) 'width': pxCss(width!),
+          if (_isFixed(height)) 'height': pxCss(height!),
         },
       );
     case funi.Padding():
@@ -306,7 +347,7 @@ j.Component _primitive(funi.PrimitiveWidget widget, funi.BuildContext context) {
         widget.child,
         context,
         key: key,
-        classes: _fillsWidth(widget) ? 'funi-box funi-fill-w' : 'funi-box',
+        classes: ['funi-box', ?_widthClass(widget)].join(' '),
         styles: {'padding': edgeInsetsCss(widget.padding)},
       );
     case funi.Container():
@@ -683,12 +724,14 @@ j.Component _container(
     key: key,
     classes: [
       _sizedClasses(width, height),
-      if ((fill || _fillsWidth(container)) && width == null) 'funi-fill-w',
-      if (fill && height == null) 'funi-fill-h',
+      if (width == null)
+        if (fill) 'funi-fill-w' else ?_widthClass(container),
+      if (height == null && (fill || constraints?.minHeight == double.infinity))
+        'funi-fill-h',
     ].join(' '),
     styles: {
-      if (width != null) 'width': pxCss(width),
-      if (height != null) 'height': pxCss(height),
+      if (_isFixed(width)) 'width': pxCss(width!),
+      if (_isFixed(height)) 'height': pxCss(height!),
       if (constraints != null) ...boxConstraintsCss(constraints),
       if (padding != null) 'padding': edgeInsetsCss(padding),
       if (margin != null) 'margin': edgeInsetsCss(margin),

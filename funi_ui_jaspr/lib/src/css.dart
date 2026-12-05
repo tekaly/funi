@@ -26,7 +26,8 @@ import 'package:funi_ui/funi_ui_material.dart' as funi;
 /// bottom bar; the floating action button floats 16px from the bottom end
 /// of the body (Flutter elevation 6 shadow). Colors and type come from the
 /// theme as inline styles.
-const funiBaseCss = '''
+const funiBaseCss =
+    '''
 html, body { margin: 0; height: 100%; }
 .funi-app { position: fixed; inset: 0; display: flex; flex-direction: column;
   font-family: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -70,6 +71,8 @@ a.funi-anchor:focus-visible { outline: 2px solid currentColor;
 .funi-column > .funi-fill-w, .funi-row > .funi-fill-h,
   .funi-center > .funi-fill-h { align-self: stretch; }
 .funi-center > .funi-fill-w { flex: 1 1 auto; }
+.funi-column > .funi-pass-w:is($_hasFillCss) { align-self: stretch; }
+.funi-center > .funi-pass-w:is($_hasFillCss) { flex: 1 1 auto; }
 .funi-clip { overflow: hidden; max-width: 100%; min-width: 0; }
 .funi-align { display: flex; flex-direction: column; flex: 1 1 auto;
   align-self: stretch; min-width: 0; min-height: 0; }
@@ -79,8 +82,11 @@ a.funi-anchor:focus-visible { outline: 2px solid currentColor;
 .funi-align-row::before { content: ""; flex: var(--funi-align-x) 1 0px; }
 .funi-align-row::after { content: ""; flex: calc(1 - var(--funi-align-x)) 1 0px; }
 .funi-align-row > * { flex: 0 1 auto; min-width: 0; }
-.funi-align-row-fill::before, .funi-align-row-fill::after { flex: 0 0 0px; }
-.funi-align-row-fill > * { flex: 1 1 auto; }
+.funi-align-row-fill::before, .funi-align-row-fill::after,
+  .funi-align-row:is($_hasFillCss)::before,
+  .funi-align-row:is($_hasFillCss)::after { flex: 0 0 0px; }
+.funi-align-row-fill > *, .funi-align-row:is($_hasFillCss) > * {
+  flex: 1 1 auto; }
 .funi-stack { position: relative; display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
 .funi-stack-clip { overflow: clip; }
@@ -461,6 +467,20 @@ dialog.funi-modal::backdrop { background: rgba(0, 0, 0, .54); }
 .funi-fab:disabled { cursor: default; box-shadow: none; opacity: .38; }
 ''';
 
+/// A box around a widget built later (`funi-pass-w`: a container without a
+/// width, a padding), as a parent in a selector.
+const _passCss = '.funi-pass-w > ';
+
+/// The `:has()` selectors of an element holding one that fills the width
+/// (`funi-fill-w`), as its child or below up to four `funi-pass-w` boxes:
+/// css has no "any number of", and `:has()` does not nest.
+const _hasFillCss =
+    ':has(> .funi-fill-w), '
+    ':has(> $_passCss.funi-fill-w), '
+    ':has(> $_passCss$_passCss.funi-fill-w), '
+    ':has(> $_passCss$_passCss$_passCss.funi-fill-w), '
+    ':has(> $_passCss$_passCss$_passCss$_passCss.funi-fill-w)';
+
 /// A css color: `#rrggbb`, or `rgba()` when not opaque.
 String colorCss(funi.Color color) {
   if (color.alpha == 0xff) {
@@ -732,9 +752,11 @@ Map<String, String> boxDecorationCss(funi.BoxDecoration decoration) {
 
 /// The css declarations of box constraints (the infinite ones omitted).
 Map<String, String> boxConstraintsCss(funi.BoxConstraints constraints) => {
-  if (constraints.minWidth > 0) 'min-width': pxCss(constraints.minWidth),
+  if (constraints.minWidth > 0 && constraints.minWidth.isFinite)
+    'min-width': pxCss(constraints.minWidth),
   if (constraints.maxWidth.isFinite) 'max-width': pxCss(constraints.maxWidth),
-  if (constraints.minHeight > 0) 'min-height': pxCss(constraints.minHeight),
+  if (constraints.minHeight > 0 && constraints.minHeight.isFinite)
+    'min-height': pxCss(constraints.minHeight),
   if (constraints.maxHeight.isFinite)
     'max-height': pxCss(constraints.maxHeight),
 };

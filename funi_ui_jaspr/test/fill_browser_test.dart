@@ -89,6 +89,160 @@ web.Element _byColor(String id) {
   return web.document.querySelector('[style*="#${hex.padLeft(6, '0')}"]')!;
 }
 
+const _builtIds = [
+  'ba', 'bb', 'bc', 'bd', 'be', 'bf', 'bg', //
+  'box1', 'box3', 'box4', 'box7',
+];
+
+funi.Color _builtColor(String id) =>
+    funi.Color(0xFF00B100 + _builtIds.indexOf(id));
+
+/// A widget whose build is a stretched column around a bar of [color]: what
+/// an app writes (a form, a card), not a column given as a child.
+class _Stretched extends funi.StatelessWidget {
+  const _Stretched(this.color);
+
+  final funi.Color color;
+
+  @override
+  funi.Widget build(funi.BuildContext context) => funi.Column(
+    mainAxisSize: funi.MainAxisSize.min,
+    crossAxisAlignment: funi.CrossAxisAlignment.stretch,
+    children: [funi.Container(height: 20, color: color)],
+  );
+}
+
+/// A widget whose build is a column as wide as its bar of [color].
+class _Fitted extends funi.StatelessWidget {
+  const _Fitted(this.color);
+
+  final funi.Color color;
+
+  @override
+  funi.Widget build(funi.BuildContext context) => funi.Column(
+    mainAxisSize: funi.MainAxisSize.min,
+    crossAxisAlignment: funi.CrossAxisAlignment.start,
+    children: [funi.Container(width: 50, height: 20, color: color)],
+  );
+}
+
+funi.Widget _builtApp() => funi.MaterialApp(
+  home: funi.Column(
+    crossAxisAlignment: funi.CrossAxisAlignment.start,
+    children: [
+      // A built stretched column in a box in a center.
+      funi.SizedBox(
+        width: 600,
+        height: 60,
+        child: funi.Center(
+          child: funi.Container(
+            color: _builtColor('box1'),
+            constraints: const funi.BoxConstraints(maxWidth: 400),
+            padding: const funi.EdgeInsets.all(10),
+            child: _Stretched(_builtColor('ba')),
+          ),
+        ),
+      ),
+      // In a padding in an align.
+      funi.SizedBox(
+        width: 600,
+        height: 40,
+        child: funi.Align(
+          alignment: funi.Alignment.centerLeft,
+          child: funi.Padding(
+            padding: const funi.EdgeInsets.all(5),
+            child: _Stretched(_builtColor('bb')),
+          ),
+        ),
+      ),
+      // Two boxes around it.
+      funi.SizedBox(
+        width: 600,
+        height: 60,
+        child: funi.Center(
+          child: funi.Container(
+            color: _builtColor('box3'),
+            constraints: const funi.BoxConstraints(maxWidth: 400),
+            child: funi.Padding(
+              padding: const funi.EdgeInsets.all(10),
+              child: _Stretched(_builtColor('bc')),
+            ),
+          ),
+        ),
+      ),
+      // In a box of a column aligned at its start.
+      funi.SizedBox(
+        width: 600,
+        height: 40,
+        child: funi.Column(
+          crossAxisAlignment: funi.CrossAxisAlignment.start,
+          children: [
+            funi.Container(
+              color: _builtColor('box4'),
+              padding: const funi.EdgeInsets.all(5),
+              child: _Stretched(_builtColor('bd')),
+            ),
+          ],
+        ),
+      ),
+      // An infinite width is the width allowed.
+      funi.SizedBox(
+        width: 600,
+        height: 40,
+        child: funi.Center(
+          child: funi.Container(
+            constraints: const funi.BoxConstraints(maxWidth: 400),
+            child: funi.SizedBox(
+              width: double.infinity,
+              height: 20,
+              child: funi.Container(color: _builtColor('be')),
+            ),
+          ),
+        ),
+      ),
+      funi.SizedBox(
+        width: 600,
+        height: 40,
+        child: funi.Center(
+          child: funi.Container(
+            width: double.infinity,
+            height: 20,
+            color: _builtColor('bf'),
+            constraints: const funi.BoxConstraints(maxWidth: 300),
+          ),
+        ),
+      ),
+      // A built column that does not stretch keeps its box narrow.
+      funi.SizedBox(
+        width: 600,
+        height: 40,
+        child: funi.Center(
+          child: funi.Container(
+            color: _builtColor('box7'),
+            constraints: const funi.BoxConstraints(maxWidth: 400),
+            child: _Fitted(_builtColor('bg')),
+          ),
+        ),
+      ),
+    ],
+  ),
+);
+
+/// What [_builtApp] measures, in Flutter and in a page.
+const _builtRects = {
+  'box1': [100.0, 10, 400, 40],
+  'ba': [110.0, 20, 380, 20],
+  'bb': [5.0, 70, 590, 20],
+  'box3': [100.0, 110, 400, 40],
+  'bc': [110.0, 120, 380, 20],
+  'box4': [0.0, 160, 600, 30],
+  'bd': [5.0, 165, 590, 20],
+  'be': [100.0, 210, 400, 20],
+  'bf': [150.0, 250, 300, 20],
+  'box7': [275.0, 290, 50, 20],
+  'bg': [275.0, 290, 50, 20],
+};
+
 void main() {
   testClient('stretched columns fill, plain ones fit, one line is cut', (
     tester,
@@ -123,5 +277,28 @@ void main() {
     expect(text.textContent, _line);
     expect(text.getBoundingClientRect().width, 200);
     expect(text.scrollWidth, greaterThan(200));
+  });
+  testClient('a column built by a widget fills as one given as a child, '
+      'an infinite width is the width allowed', (tester) async {
+    tester.pumpComponent(funiUiJaspr.component(_builtApp()));
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    final origin = web.document
+        .querySelector('.funi-app')!
+        .getBoundingClientRect();
+    double round(num value) => (value * 10).round() / 10;
+    List<double> rect(String id) {
+      final hex = (_builtColor(id).toARGB32() & 0xffffff).toRadixString(16);
+      final rect = web.document
+          .querySelector('[style*="#${hex.padLeft(6, '0')}"]')!
+          .getBoundingClientRect();
+      return [
+        round(rect.left - origin.left),
+        round(rect.top - origin.top),
+        round(rect.width),
+        round(rect.height),
+      ];
+    }
+
+    expect({for (final id in _builtRects.keys) id: rect(id)}, _builtRects);
   });
 }
