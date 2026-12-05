@@ -7,12 +7,12 @@
 </defs>
 <rect width="600" height="840" fill="url(#bg)"/>
 <circle cx="480" cy="520" r="64" fill="#FFEA28" opacity="0.9"/>
-<text x="300" y="118" font-family="'Noto Sans', 'DejaVu Sans', sans-serif" font-size="56" font-weight="900" letter-spacing="2" text-anchor="middle" fill="#FFEA28">CHANTIER</text>
-<text x="300" y="168" font-family="'Noto Sans', 'DejaVu Sans', sans-serif" font-size="34" font-weight="800" letter-spacing="4" text-anchor="middle" fill="#FFEA28">PARTICIPATIF</text>
-<text x="300" y="256" font-family="'Noto Sans', 'DejaVu Sans', sans-serif" font-size="58" font-weight="800" text-anchor="middle" fill="#FFFFFF">13 décembre</text>
-<text x="300" y="304" font-family="'Noto Sans', 'DejaVu Sans', sans-serif" font-size="22" text-anchor="middle" fill="#E3F5E9">9 h 30 · terrasses du jardin · soupe à midi</text>
-<text x="300" y="396" font-family="'Noto Sans', 'DejaVu Sans', sans-serif" font-size="32" font-weight="700" text-anchor="middle" fill="#FFFFFF">Remontons ensemble</text>
-<text x="300" y="438" font-family="'Noto Sans', 'DejaVu Sans', sans-serif" font-size="32" font-weight="700" text-anchor="middle" fill="#FFFFFF">les murets du jardin</text>
+<text x="300" y="118" font-family="Poppins, sans-serif" font-size="56" font-weight="700" letter-spacing="2" text-anchor="middle" fill="#FFEA28">CHANTIER</text>
+<text x="300" y="168" font-family="Poppins, sans-serif" font-size="33.5" font-weight="700" letter-spacing="4" text-anchor="middle" fill="#FFEA28">PARTICIPATIF</text>
+<text x="300" y="256" font-family="Poppins, sans-serif" font-size="56.5" font-weight="700" text-anchor="middle" fill="#FFFFFF">13 décembre</text>
+<text x="300" y="304" font-family="Poppins, sans-serif" font-size="20.5" text-anchor="middle" fill="#E3F5E9">9 h 30 · terrasses du jardin · soupe à midi</text>
+<text x="300" y="396" font-family="Poppins, sans-serif" font-size="30.5" font-weight="700" text-anchor="middle" fill="#FFFFFF">Remontons ensemble</text>
+<text x="300" y="438" font-family="Poppins, sans-serif" font-size="30.5" font-weight="700" text-anchor="middle" fill="#FFFFFF">les murets du jardin</text>
 <path d="M70.0 530.0 C 93.3 543.6 99.2 570.8 85.6 588.3 C 79.7 596.1 70.0 600.0 70.0 600.0 C 70.0 600.0 60.3 596.1 53.7 588.3 C 40.8 570.8 46.7 543.6 70.0 530.0 Z" fill="#7CC593"/>
 <path d="M70.0 543.6 L 70.0 605.8" stroke="#155C39" stroke-width="3.9" stroke-linecap="round"/>
 <path d="M70.0 563.1 L 81.7 553.3 M70.0 574.7 L 83.6 565.0 M70.0 563.1 L 58.3 553.3 M70.0 574.7 L 56.4 565.0" stroke="#155C39" stroke-width="2.9" stroke-linecap="round"/>
@@ -95,5 +95,5 @@
 <rect x="466" y="741.5" width="76" height="21" rx="8" fill="#C9BBA2" stroke="#0B3B23" stroke-width="2"/>
 <rect x="545" y="740.5" width="52" height="23" rx="10" fill="#BFAF91" stroke="#0B3B23" stroke-width="2"/>
 <rect y="764" width="600" height="76" fill="#0B3B23"/>
-<text x="300" y="814" font-family="'Noto Sans', 'DejaVu Sans', sans-serif" font-size="26" font-weight="700" letter-spacing="8" text-anchor="middle" fill="#FFFFFF">SYLVORA</text>
+<text x="300" y="814" font-family="Poppins, sans-serif" font-size="25" font-weight="700" letter-spacing="8" text-anchor="middle" fill="#FFFFFF">SYLVORA</text>
 </svg>
