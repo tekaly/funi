@@ -4,7 +4,7 @@ description: >-
   the html site (funi_site_jaspr_app), the language switched in place;
   tool/share_images_test.dart draws the share images of the html site.
 publish_to: none
-version: 0.1.4+5
+version: 0.1.6+7
 environment:
   sdk: ^3.12.0
 resolution: workspace
@@ -33,5 +33,5 @@ flutter:
   uses-material-design: true
   # The fonts of the site (MaterialApp.fonts).
   assets:
-    - packages/funi_site/fonts/poppins/
-    - packages/funi_site/fonts/jetbrains_mono/
+    - packages/funi_demo_fonts/fonts/poppins/
+    - packages/funi_demo_fonts/fonts/jetbrains_mono/

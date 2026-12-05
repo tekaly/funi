@@ -1,0 +1,23 @@
+name: funi_demo_fonts
+description: >-
+  The fonts of the funi demos and of the landing site: Poppins and JetBrains
+  Mono (SIL Open Font License), as funi FontAssets, TTF files for Flutter
+  and woff2 subsets for the html, served with each app (no font host).
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: ^3.12.0
+resolution: workspace
+
+dependencies:
+  funi_ui:
+    path: ../../funi_ui
+
+dev_dependencies:
+  # tool/web_fonts.dart (pyftsubset through process_run).
+  dev_build: ">=1.1.15"
+  test: ">=1.25.0"
+  tekartik_lints:
+    git:
+      url: https://github.com/tekartik/common.dart
+      path: packages/lints

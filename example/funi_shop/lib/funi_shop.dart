@@ -10,5 +10,5 @@ export 'src/catalog.dart';
 export 'src/format.dart';
 export 'src/l10n.dart' show ShopLocalizations, shopLanguages, ShopL10nLabels;
 export 'src/navigation.dart';
-export 'src/style.dart' show shopTheme, shopSeedColor;
+export 'src/style.dart' show shopFonts, shopSeedColor, shopTheme;
 export 'src/widgets.dart' show ProductPicture, ShopLogo;

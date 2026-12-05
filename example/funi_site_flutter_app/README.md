@@ -13,7 +13,7 @@ place (`?lang=fr` on the web).
 - `flutter test tool/share_images_test.dart`: draws the share images of the
   html site (`../funi_site_jaspr_app/web/og/<lang>.png`, 1200 x 630), with
   the fonts of the site (Poppins, JetBrains Mono: assets of
-  `funi_site`).
+  `funi_demo_fonts`).
 
 Live: https://tkhostelio-dev.web.app/exp/funi_site_flutter/
 

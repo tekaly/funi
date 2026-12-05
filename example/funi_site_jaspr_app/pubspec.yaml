@@ -3,7 +3,7 @@ description: >-
   The landing page of funi (funi_site) as html: each page (en, fr, 404)
   rendered on the VM by tool/build_site.dart (search engines read it before
   any script), then hydrated by the jaspr client build of the same app.
-version: 0.1.5
+version: 0.1.7
 publish_to: none
 environment:
   sdk: ^3.12.0
@@ -42,5 +42,5 @@ jaspr:
 funi:
   assets:
     # Their woff2 subsets (the TTF files are Flutter's).
-    - packages/funi_site/fonts/poppins/web/
-    - packages/funi_site/fonts/jetbrains_mono/web/
+    - packages/funi_demo_fonts/fonts/poppins/web/
+    - packages/funi_demo_fonts/fonts/jetbrains_mono/web/

@@ -19,5 +19,6 @@ export 'src/themes.dart'
     show
         PlaygroundPreset,
         PlaygroundTokens,
+        playgroundFonts,
         playgroundPreset,
         playgroundPresets;

@@ -73,6 +73,7 @@ class _PlaygroundAppState extends State<PlaygroundApp> {
         theme: preset.light,
         darkTheme: preset.dark,
         themeMode: settings.themeMode,
+        fonts: playgroundFonts,
         locale: language == null ? null : Locale(language),
         supportedLocales: PlaygroundLocalizations.supportedLocales,
         localizationsDelegates: PlaygroundLocalizations.localizationsDelegates,

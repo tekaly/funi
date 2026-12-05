@@ -83,8 +83,9 @@ Live:
   transferred on the first load of the home, fonts and images included.
   The Flutter wasm build of the same code: 2.49 MB.
 - Headless Chrome at 390px, both deployed sites (home, news, article): the
-  same layout within a few pixels (Roboto both sides, the bold text a
-  little heavier in the browser); no console error.
+  same layout within a few pixels (Roboto both sides then, the bold text
+  a little heavier in the browser; in Poppins since 2026-12-05); no
+  console error.
 - Tests: the flow home → article → news → "Résidences" filter → a
   placeholder tab → home, with flutter_test (390×844 phone) and jaspr_test;
   the drawer at 1280×800 then a phone again (flutter_test);
@@ -95,7 +96,7 @@ Live:
 
 | A full app would have | the demo | funi phase |
 |---|---|---|
-| its own font | Roboto | 4 (theme, fonts; in funi since 2026-12-03, `MaterialApp.fonts`) |
+| its own font | done: Poppins, served with the app (`MaterialApp.fonts`, `example/funi_demo_fonts`) | 4 (theme, fonts) |
 | French and English | done: the language of the browser or the device, or the menu's choice (kept in the browser on jaspr); the news stay in French | 4 (localization, design.md §11) |
 | bold and links inside a paragraph | done: bold, italic, links to the app's screens; external links plain text | 1 (rich text), 3 (Link) |
 | a search field on the news | not shown | 2 (TextField, in funi since 2026-12-03) |

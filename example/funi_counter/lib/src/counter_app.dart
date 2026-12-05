@@ -1,3 +1,4 @@
+import 'package:funi_demo_fonts/funi_demo_fonts.dart';
 import 'package:funi_ui/funi_ui_material.dart';
 
 /// The counter app (`MyApp` of the Flutter template).
@@ -12,7 +13,10 @@ class CounterApp extends StatelessWidget {
       title: 'Funi Counter',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        fontFamily: poppinsFontFamily,
       ),
+      // The files of the font, served with the app.
+      fonts: poppinsFonts,
       home: const CounterHomePage(title: 'Funi Counter Home Page'),
     );
   }

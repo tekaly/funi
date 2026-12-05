@@ -2,7 +2,7 @@
 
 A Flutter-like UI api in pure Dart (`funi_ui`), rendered by Flutter
 (`funi_ui_flutter`) or by jaspr as html (`funi_ui_jaspr`). The goal: build
-a jaspr web app (light html, 98 KB first load for the counter, its font
+a jaspr web app (light html, 71 KB first load for the counter, its font
 included) while developing it with the Flutter tools on the host (desktop
 run, hot reload, DevTools, debugger), and optionally ship the same code
 natively with Flutter.
@@ -109,7 +109,8 @@ dependencies:
 
 Each example is a shared app package (pure Dart, written against
 `funi_ui`: no Flutter, no jaspr), a Flutter app (`_flutter_app`) and a
-jaspr app (`_jaspr_app`).
+jaspr app (`_jaspr_app`). They are all drawn in Poppins, from one
+package of fonts (`example/funi_demo_fonts`, see Themes and fonts).
 
 ### The counter
 
@@ -272,9 +273,8 @@ neutral look of festenao_theme, paper and ink with one accent, as tokens
 read from the context (`SiteTokens`, a `ThemeExtension`), the
 `ThemeData` built from them (`siteThemeData`: color scheme, type scale,
 component themes), in Poppins, the code in JetBrains Mono. The fonts
-come with the page (`siteFonts`, `lib/fonts/` with their OFL: TTF files
-for Flutter, woff2 subsets for the html, cut by `tool/web_fonts.dart`):
-no font host.
+come with the page (`siteFonts`: the ones of the demos,
+`example/funi_demo_fonts`): no font host.
 
 Each page is 5.5 KB of html (brotli; 7 KB gzip), its script 76 KB
 (brotli, 92 KB gzip; deferred, for the counter and the language link), its
@@ -335,6 +335,30 @@ the subsets a page uses); Flutter loads the TTF files with a `FontLoader`
 before `runApp` starts in them). The app declares the folders of its
 renderer as assets: the TTF ones in the Flutter app's `flutter: assets:`,
 the woff2 ones in the jaspr app's `funi: assets:`.
+
+The demos and the landing site do it with `example/funi_demo_fonts`:
+Poppins (regular, italic, 500, 600, 700) and JetBrains Mono, with their
+OFL, as TTF files and as woff2 subsets (latin, latin-ext, the rest; cut
+from the TTF files by its `tool/web_fonts.dart`, so the same glyphs and
+metrics in html), served with each app: no font host.
+
+```dart
+MaterialApp(
+  theme: ThemeData(
+    colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+    fontFamily: poppinsFontFamily,
+  ),
+  fonts: poppinsFonts,
+  home: const HomeScreen(),
+);
+```
+
+```yaml
+# The Flutter app (flutter: assets:)
+- packages/funi_demo_fonts/fonts/poppins/
+# The jaspr app (funi: assets:)
+- packages/funi_demo_fonts/fonts/poppins/web/
+```
 
 ## Localization
 
@@ -488,6 +512,7 @@ Flutter 3.50 resolve together.
 funi_ui            pure Dart api: framework, painting, theme, primitives
 funi_ui_flutter    Flutter renderer (material_ui), funiUiFlutter
 funi_ui_jaspr      jaspr renderer (html + css), funiUiJaspr
+example/funi_demo_fonts            Poppins, JetBrains Mono: the fonts of the examples
 example/funi_counter               the shared app code (funi_ui only)
 example/funi_counter_flutter_app   Flutter app (platform folders not kept)
 example/funi_counter_jaspr_app     jaspr app, client mode

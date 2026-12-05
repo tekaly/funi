@@ -62,8 +62,8 @@ html, css and js. None renders with Flutter. Sources:
 ### Flutter web itself
 
 The same code everywhere, but drawn on a canvas (CanvasKit or skwasm/wasm):
-MBs to download (the funi counter: 1.74 MB transferred, against 98 KB for
-its jaspr rendering, its font included; brotli, 2026-12-03), text not in
+MBs to download (the funi counter: 2.0 MB transferred, against 71 KB for
+its jaspr rendering, its font included; brotli, 2026-12-05), text not in
 the DOM, accessibility and SEO through the
 semantics tree. Flutter's own DOM renderer (the "html renderer") was
 deprecated and then removed in 2025 (not re-checked for this survey):

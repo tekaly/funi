@@ -47,6 +47,14 @@ Finder _field(String label) => find.ancestor(
 );
 
 void main() {
+  // The font of the app, loaded once before the tests: a font file
+  // arriving during a test changes its layout and leaves a frame
+  // callback behind.
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    await funiUiFlutter.loadFonts(playgroundFonts);
+  });
+
   testWidgets('home, a widget page, back', (tester) async {
     _phone(tester);
     await tester.pumpWidget(

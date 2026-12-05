@@ -194,19 +194,37 @@ void main() {
     });
   });
 
-  testComponents('the font of the platform: no font file', (tester) async {
+  testComponents('its font: Poppins, a @font-face per woff2 subset', (
+    tester,
+  ) async {
     tester.pumpComponent(
       funiUiJaspr.component(
         const PlaygroundApp(settings: PlaygroundSettings(language: 'en')),
       ),
     );
     await tester.pump();
+    // A rule per woff2 subset, at its asset key; no TTF (it is
+    // Flutter's), no font host.
+    final fontFaces = find.byComponentPredicate(
+      (component) =>
+          component is RawText &&
+          component.text.contains('@font-face') &&
+          component.text.contains(
+            'url("packages/funi_demo_fonts/fonts/poppins/web/'
+            'Poppins-SemiBold.latin.woff2") format("woff2"); '
+            'font-weight: 600; font-style: normal; unicode-range: U+0000-00FF',
+          ) &&
+          component.text.contains('Poppins-Italic.latin.woff2') &&
+          !component.text.contains('.ttf') &&
+          !component.text.contains('https:'),
+    );
+    expect(fontFaces, findsOneComponent);
     expect(
-      find.byComponentPredicate(
-        (component) =>
-            component is RawText && component.text.contains('@font-face'),
+      _styled(
+        'font-family',
+        '"Poppins", Roboto, system-ui, -apple-system, "Segoe UI", sans-serif',
       ),
-      findsNothing,
+      findsComponents,
     );
   });
 

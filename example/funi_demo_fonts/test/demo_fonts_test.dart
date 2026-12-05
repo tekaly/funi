@@ -6,20 +6,20 @@ library;
 
 import 'dart:io';
 
-import 'package:funi_site/funi_site.dart';
+import 'package:funi_demo_fonts/funi_demo_fonts.dart';
 import 'package:test/test.dart';
 
 import '../tool/src/font_ranges.dart';
 
 /// The file of a package asset key.
 File _file(String asset) =>
-    File('lib/${asset.substring('packages/funi_site/'.length)}');
+    File('lib/${asset.substring('packages/funi_demo_fonts/'.length)}');
 
 void main() {
   final latin = parseUnicodeRange(latinUnicodeRange);
   final latinExt = parseUnicodeRange(latinExtUnicodeRange);
 
-  for (final font in siteFonts) {
+  for (final font in demoFonts) {
     final name = font.asset.split('/').last;
     test('$name: its web subsets', () {
       expect(font.web.map((web) => web.asset.split('/').last), [

@@ -56,6 +56,14 @@ Future<void> _platform(WidgetTester tester, MethodCall call) async {
 }
 
 void main() {
+  // The font of the app, loaded once before the tests: a font file
+  // arriving during a test changes its layout and leaves a frame
+  // callback behind.
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    await funiUiFlutter.loadFonts(sylvoraFonts);
+  });
+
   testWidgets('home, article, news filtered, home', (tester) async {
     // A phone.
     tester.view.physicalSize = const Size(390 * 3, 844 * 3);

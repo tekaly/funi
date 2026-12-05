@@ -11,6 +11,9 @@ environment:
 resolution: workspace
 
 dependencies:
+  # Poppins.
+  funi_demo_fonts:
+    path: ../funi_demo_fonts
   funi_ui:
     path: ../../funi_ui
   # Pure Dart http (io on the host, fetch on the web): the shared content.

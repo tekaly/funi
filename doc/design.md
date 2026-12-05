@@ -31,10 +31,10 @@ Write the UI once against Flutter's api, in pure Dart, then:
   desktop, or a phone): hot reload, hot restart, DevTools, the debugger,
   widget tests;
 - **ship it to the web as jaspr html**: real DOM, native text, scrolling,
-  links and accessibility, a small download (the counter: 98 KB
-  transferred on first load, its Roboto font included, 54 KB without,
-  against 1.74 MB for the same app as a Flutter wasm build; brotli,
-  measured 2026-12-03);
+  links and accessibility, a small download (the counter: 71 KB
+  transferred on first load, its font included (Poppins), 63 KB without,
+  against 2.0 MB for the same app as a Flutter wasm build; brotli,
+  measured 2026-12-05);
 - optionally **ship it natively with Flutter** (stores, desktop), from the
   same code.
 
@@ -636,9 +636,12 @@ Limits seen so far:
   Material's English strings with its own dates. No `showDateRangePicker`,
   no picker theme (`DatePickerThemeData`) yet. No transition: Flutter's
   dialog fades and scales in, the html one appears.
-- **Text.** Browser fonts and line breaking against Flutter's; Roboto comes
-  from Google Fonts in the jaspr app's `index.html` (Flutter web fetches it
-  too). Close, not identical. A Flutter web build fetches Roboto Regular
+- **Text.** Browser fonts and line breaking against Flutter's. Close, not
+  identical. An app without a font of its own is drawn in Roboto: the
+  html names it first (the page has to load it, or the system font
+  draws), Flutter web fetches it. The examples bundle theirs (Poppins,
+  `MaterialApp.fonts`, `example/funi_demo_fonts`), each weight a file
+  in both renderers. A Flutter web build without one fetches Roboto Regular
   only (one file, unless the app bundles a `Roboto` family): its medium
   texts (w500: a title, a label, a button, a chip, the value of a
   dropdown) are drawn regular, where html and a device have the medium
@@ -664,12 +667,14 @@ Limits seen so far:
   a `PlatformView(name, params)` primitive resolved by builders registered in
   each `FuniUi` (`FuniUiFlutter(views: {...})`), which costs the one line
   main a parameter.
-- **Size.** The jaspr counter is 195 KB of js before compression (54 KB
-  transferred with the html in brotli, 98 KB with its font; 64 and 108 KB
-  in gzip; 171 KB and 58 KB before the themes and fonts work),
+- **Size.** The jaspr counter is 242 KB of js before compression (63 KB
+  transferred with the html in brotli, 71 KB with its font, the latin
+  woff2 subset of Poppins regular; 75 and 84 KB in gzip; 195 KB and 54 KB
+  on 2026-12-03, 98 KB with Roboto from a font host then),
   material_color_utilities included; a real app grows with each primitive
   it uses (one `Text`: 33 KB brotli, jaspr alone 30 KB), far below a
-  Flutter web build (1.74 MB for the counter; measured 2026-12-03).
+  Flutter web build (2.0 MB for the counter, its four Poppins files
+  included; measured 2026-12-05).
 
 ## 8. Roadmap (proposed)
 
@@ -1145,8 +1150,9 @@ paints it with Flutter.
   festenao_theme built on the mechanisms of §12: `SiteTokens` (a
   `ThemeExtension`: paper, card, lines, ink, one accent), `siteThemeData`
   (the color scheme, the type scale and the component themes from the
-  tokens), Poppins and JetBrains Mono (`siteFonts`: `FontAsset`s with
-  their woff2 subsets, `tool/web_fonts.dart`). The pages preload the
+  tokens), Poppins and JetBrains Mono (`siteFonts`: the `FontAsset`s of
+  `example/funi_demo_fonts`, shared with the demos, with their woff2
+  subsets, its `tool/web_fonts.dart`). The pages preload the
   latin subsets of the three weights of the first screen; nothing comes
   from a font host.
 - **Share images**: `SiteShareApp`, painted by Flutter with the same

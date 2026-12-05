@@ -51,6 +51,14 @@ Future<void> _start(WidgetTester tester) async {
 }
 
 void main() {
+  // The font of the app, loaded once before the tests: a font file
+  // arriving during a test changes its layout and leaves a frame
+  // callback behind.
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    await funiUiFlutter.loadFonts(shopFonts);
+  });
+
   testWidgets('an aisle, a product, the cart, the checkout, thanks', (
     tester,
   ) async {

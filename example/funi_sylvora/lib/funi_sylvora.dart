@@ -22,4 +22,5 @@ export 'src/navigation.dart'
         SylvoraTab,
         sylvoraRouteOfLink;
 export 'src/repository.dart';
-export 'src/style.dart' show SylvoraPalette, sylvoraDarkTheme, sylvoraTheme;
+export 'src/style.dart'
+    show SylvoraPalette, sylvoraDarkTheme, sylvoraFonts, sylvoraTheme;

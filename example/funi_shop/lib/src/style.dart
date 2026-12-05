@@ -1,3 +1,4 @@
+import 'package:funi_demo_fonts/funi_demo_fonts.dart';
 import 'package:funi_ui/funi_ui_material.dart';
 
 /// The russet red of the orchard's apples: the seed of the colors.
@@ -18,10 +19,14 @@ const shopLeaf = Color(0xFF5E8C3A);
 /// The lids and caps of the drawings.
 const shopLid = Color(0xFF4A3B30);
 
+/// The fonts of the shop (`MaterialApp.fonts`): Poppins.
+const shopFonts = poppinsFonts;
+
 /// The theme of the shop: Material 3 colors from [shopSeedColor], cream
-/// pages, flat cards with a line, outlined fields.
+/// pages, flat cards with a line, outlined fields, in Poppins.
 final shopTheme = ThemeData(
   colorScheme: ColorScheme.fromSeed(seedColor: shopSeedColor),
+  fontFamily: poppinsFontFamily,
   scaffoldBackgroundColor: shopCream,
   appBarTheme: const AppBarThemeData(
     backgroundColor: shopCream,

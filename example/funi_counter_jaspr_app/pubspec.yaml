@@ -2,7 +2,7 @@ name: funi_counter_jaspr_app
 description: >-
   The funi counter app (funi_counter) run by jaspr (client mode): html in
   the browser, the same app code as funi_counter_flutter_app.
-version: 0.1.5
+version: 0.1.7
 publish_to: none
 environment:
   sdk: ^3.12.0
@@ -32,3 +32,9 @@ dev_dependencies:
 
 jaspr:
   mode: client
+
+# The font of the app (Poppins: its woff2 subsets, the TTF files are
+# Flutter's), kept in the build by pruneFuniJasprBuild.
+funi:
+  assets:
+    - packages/funi_demo_fonts/fonts/poppins/web/

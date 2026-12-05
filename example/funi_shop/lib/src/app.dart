@@ -81,6 +81,7 @@ class _ShopAppState extends State<ShopApp> {
     title: 'Brumaverger',
     debugShowCheckedModeBanner: false,
     theme: shopTheme,
+    fonts: shopFonts,
     locale: switch (_language) {
       final language? => Locale(language),
       null => null,

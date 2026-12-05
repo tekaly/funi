@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:funi_demo_fonts/funi_demo_fonts.dart';
 import 'package:funi_ui/funi_ui_material.dart';
 
 /// The colors of Sylvora, a theme extension (as a festenao_theme palette):
@@ -368,9 +369,15 @@ class SylvoraPalette extends ThemeExtension<SylvoraPalette> {
   int get hashCode => Object.hashAll(_colors);
 }
 
-/// The theme of Sylvora: Material colors from its green and its palette.
+/// The fonts of Sylvora (`MaterialApp.fonts`): Poppins, with its italic
+/// (the news).
+const sylvoraFonts = <FontAsset>[...poppinsFonts, poppinsItalicFont];
+
+/// The theme of Sylvora: Material colors from its green and its palette,
+/// in Poppins.
 final sylvoraTheme = ThemeData(
   colorScheme: ColorScheme.fromSeed(seedColor: SylvoraPalette.light.primary),
+  fontFamily: poppinsFontFamily,
   extensions: const [SylvoraPalette.light],
 );
 
@@ -380,6 +387,7 @@ final sylvoraDarkTheme = ThemeData(
     seedColor: SylvoraPalette.light.primary,
     brightness: Brightness.dark,
   ),
+  fontFamily: poppinsFontFamily,
   extensions: const [SylvoraPalette.dark],
 );
 

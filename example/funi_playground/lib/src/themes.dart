@@ -1,3 +1,4 @@
+import 'package:funi_demo_fonts/funi_demo_fonts.dart';
 import 'package:funi_ui/funi_ui_material.dart';
 
 /// The design tokens of a preset beyond its colors: a theme extension,
@@ -74,8 +75,12 @@ class PlaygroundTokens extends ThemeExtension<PlaygroundTokens> {
   int get hashCode => Object.hash(radius, heroStart, heroEnd, onHero);
 }
 
-/// A theme preset: a light and a dark theme from one seed color, each
-/// with its [PlaygroundTokens].
+/// The fonts of the playground (`MaterialApp.fonts`): Poppins, with its
+/// italic (the text page).
+const playgroundFonts = <FontAsset>[...poppinsFonts, poppinsItalicFont];
+
+/// A theme preset: a light and a dark theme from one seed color, in
+/// Poppins, each with its [PlaygroundTokens].
 class PlaygroundPreset {
   /// Creates a preset.
   PlaygroundPreset(this.id, {required this.seed, required this.radius});
@@ -102,6 +107,7 @@ class PlaygroundPreset {
     );
     return ThemeData(
       colorScheme: scheme,
+      fontFamily: poppinsFontFamily,
       extensions: [
         PlaygroundTokens(
           radius: radius,

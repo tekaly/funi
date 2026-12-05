@@ -3,7 +3,7 @@ description: >-
   The funi counter app (funi_counter) run by Flutter, on every platform: the
   host target to develop with the Flutter tools (hot reload, DevTools).
 publish_to: none
-version: 0.1.4+5
+version: 0.1.6+7
 environment:
   sdk: ^3.12.0
 resolution: workspace
@@ -19,6 +19,9 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  # The font of the app, loaded by its test.
+  funi_demo_fonts:
+    path: ../funi_demo_fonts
   # The build tool.
   dev_build: ">=1.1.15"
   # The icons of the widget test.
@@ -30,3 +33,6 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # The font of the app (MaterialApp.fonts): Poppins.
+  assets:
+    - packages/funi_demo_fonts/fonts/poppins/

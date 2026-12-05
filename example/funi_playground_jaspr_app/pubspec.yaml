@@ -2,7 +2,7 @@ name: funi_playground_jaspr_app
 description: >-
   The funi playground (funi_playground) run by jaspr (client mode): html
   in the browser, the same app code as funi_playground_flutter_app.
-version: 0.1.8
+version: 0.1.9
 publish_to: none
 environment:
   sdk: ^3.12.0
@@ -42,3 +42,6 @@ jaspr:
 funi:
   assets:
     - packages/funi_playground/assets/
+    # The font of the app (Poppins: its woff2 subsets, the TTF files
+    # are Flutter's).
+    - packages/funi_demo_fonts/fonts/poppins/web/

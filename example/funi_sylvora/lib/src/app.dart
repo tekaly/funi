@@ -110,6 +110,7 @@ class _SylvoraAppState extends State<SylvoraApp> {
     theme: sylvoraTheme,
     darkTheme: sylvoraDarkTheme,
     themeMode: _themeMode,
+    fonts: sylvoraFonts,
     locale: switch (_language) {
       final language? => Locale(language),
       null => null,
