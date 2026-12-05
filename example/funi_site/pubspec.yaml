@@ -1,0 +1,22 @@
+name: funi_site
+description: >-
+  The landing page of funi, written once against funi_ui (en and fr): the
+  page, its copy and its head (title, description, canonical url,
+  languages, Open Graph, structured data); prerendered as html and
+  hydrated by funi_site_jaspr_app, painted by funi_site_flutter_app.
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: ^3.12.0
+resolution: workspace
+
+dependencies:
+  funi_ui:
+    path: ../../funi_ui
+
+dev_dependencies:
+  test: ">=1.25.0"
+  tekartik_lints:
+    git:
+      url: https://github.com/tekartik/common.dart
+      path: packages/lints

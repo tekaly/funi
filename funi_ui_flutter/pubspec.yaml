@@ -1,0 +1,36 @@
+name: funi_ui_flutter
+description: >-
+  The Flutter renderer of funi_ui: funiUiFlutter runs a funi app with
+  Flutter on every platform, with the Flutter tools (hot reload, DevTools).
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: ^3.12.0
+  flutter: ">=3.38.0"
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ">=1.5.0"
+  # funi's Link.
+  url_launcher: ">=6.3.0"
+  funi_ui:
+    # Git, not a path: a consumer taking this package from git gets the
+    # same funi_ui (the workspace member still wins here).
+    git:
+      url: https://github.com/tekaly/funi
+      path: funi_ui
+  # The url strategy of a web app, the page's query and meta honored.
+  tekartik_app_flutter_common_web_utils:
+    git:
+      url: https://github.com/tekartik/app_flutter_utils.dart
+      path: app_common_web
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  tekartik_lints_flutter:
+    git:
+      url: https://github.com/tekartik/common_flutter.dart
+      path: packages/lints_flutter

@@ -1,0 +1,44 @@
+name: funi_playground_jaspr_app
+description: >-
+  The funi playground (funi_playground) run by jaspr (client mode): html
+  in the browser, the same app code as funi_playground_flutter_app.
+version: 0.1.8
+publish_to: none
+environment:
+  sdk: ^3.12.0
+resolution: workspace
+
+dependencies:
+  # A caret: `jaspr build` refuses a constraint allowing the next minor.
+  jaspr: ^0.24.0-beta.0
+  funi_playground:
+    path: ../funi_playground
+  funi_ui_jaspr:
+    path: ../../funi_ui_jaspr
+  # The local storage of the browser (the settings).
+  universal_web: ">=1.1.0"
+
+dev_dependencies:
+  build_runner: ">=2.15.1"
+  build_web_compilers: ">=4.8.11"
+  jaspr_builder: ">=0.24.0-beta.0"
+  jaspr_cli: ">=0.24.0-beta.0"
+  # The build tool.
+  dev_build: ">=1.1.15"
+  funi_ui:
+    path: ../../funi_ui
+  jaspr_test: ">=0.24.0-beta.0"
+  path: ">=1.9.0"
+  tekartik_lints:
+    git:
+      url: https://github.com/tekartik/common.dart
+      path: packages/lints
+
+jaspr:
+  mode: client
+
+# The assets of the shared app (lib/assets of funi_playground), kept in the
+# build by pruneFuniJasprBuild: the list of the Flutter app's pubspec.
+funi:
+  assets:
+    - packages/funi_playground/assets/

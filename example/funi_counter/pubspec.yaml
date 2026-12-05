@@ -1,0 +1,20 @@
+name: funi_counter
+description: >-
+  The Flutter counter app written once against funi_ui (pure Dart), run by
+  funi_counter_flutter_app (Flutter) and funi_counter_jaspr_app (jaspr).
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: ^3.12.0
+resolution: workspace
+
+dependencies:
+  funi_ui:
+    path: ../../funi_ui
+
+dev_dependencies:
+  test: ">=1.25.0"
+  tekartik_lints:
+    git:
+      url: https://github.com/tekartik/common.dart
+      path: packages/lints

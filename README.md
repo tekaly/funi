@@ -1,0 +1,522 @@
+# funi
+
+A Flutter-like UI api in pure Dart (`funi_ui`), rendered by Flutter
+(`funi_ui_flutter`) or by jaspr as html (`funi_ui_jaspr`). The goal: build
+a jaspr web app (light html, 98 KB first load for the counter, its font
+included) while developing it with the Flutter tools on the host (desktop
+run, hot reload, DevTools, debugger), and optionally ship the same code
+natively with Flutter.
+
+The api is Flutter's own names and semantics: a Flutter screen moves to
+funi with a change of import. funi has no element tree of its own: each
+renderer hosts the funi widgets in its native one (Flutter's, jaspr's).
+
+Experimental: the api follows Flutter's names, the set of widgets grows,
+no pub.dev release yet.
+
+## Live demos
+
+The same app code each time, as html (jaspr) and painted by Flutter (wasm):
+
+- the landing site of funi, html, indexed: https://funi.wannahub.net/
+  (French: https://funi.wannahub.net/fr/)
+- the counter:
+  [html](https://tkhostelio-dev.web.app/exp/funi_ui_jaspr_counter/),
+  [Flutter](https://tkhostelio-dev.web.app/exp/funi_ui_flutter_counter/)
+- Sylvora, a fictional nature and culture place:
+  [html](https://tkhostelio-dev.web.app/exp/funi_ui_jaspr_sylvora/),
+  [Flutter](https://tkhostelio-dev.web.app/exp/funi_ui_flutter_sylvora/)
+- Brumaverger, a fictional orchard shop:
+  [html](https://tkhostelio-dev.web.app/exp/funi_ui_jaspr_shop/),
+  [Flutter](https://tkhostelio-dev.web.app/exp/funi_ui_flutter_shop/)
+- the playground, every widget:
+  [html](https://tkhostelio-dev.web.app/exp/funi_ui_jaspr_playground/),
+  [Flutter](https://tkhostelio-dev.web.app/exp/funi_ui_flutter_playground/)
+- the landing site, dev builds (`noindex`):
+  [html](https://tkhostelio-dev.web.app/exp/funi_site/),
+  [Flutter](https://tkhostelio-dev.web.app/exp/funi_site_flutter/)
+
+## Packages
+
+| Package | Role |
+|---|---|
+| `funi_ui` | the api, pure Dart: framework, painting, theme, primitives |
+| `funi_ui_flutter` | the Flutter renderer (material_ui): `funiUiFlutter` |
+| `funi_ui_jaspr` | the jaspr renderer (html + css): `funiUiJaspr` |
+
+An app is a pure Dart package written against `funi_ui`, plus one line
+per renderer:
+
+```dart
+// example/funi_counter_flutter_app/lib/main.dart
+void main() => funiUiFlutter.runApp(const CounterApp());
+
+// example/funi_counter_jaspr_app/lib/main.client.dart
+void main() => funiUiJaspr.runApp(const CounterApp());
+```
+
+`funiUiFlutter` and `funiUiJaspr` are the single object of each platform
+(`FuniUi`: `name`, `runApp`); they also convert a funi widget into a native
+one to embed it (`funiUiFlutter.widget(w)`, `funiUiJaspr.component(w)`).
+
+Two libraries, as Flutter's `widgets.dart` and `material.dart`:
+
+- `package:funi_ui/funi_ui.dart`: the widgets layer (framework, painting,
+  layout, text, icons data, `MediaQuery`, `Localizations`, routing);
+- `package:funi_ui/funi_ui_material.dart`: Material on top, and the
+  widgets layer re-exported: `MaterialApp`, `Scaffold`, `AppBar`, `Card`,
+  `ListTile`, `Divider`, `FloatingActionButton`, `Material`, `InkWell`,
+  the buttons, `TextField`/`InputDecoration`, `TextFormField`, `Checkbox`,
+  `Switch`, `Theme`/`ThemeData`/`ColorScheme`/`TextTheme`, the component
+  themes, `Icons`, `GlobalMaterialLocalizations`. An app imports this one.
+
+The whole list of widgets, and how each one is rendered on both sides:
+`doc/design.md` §3 and §5.
+
+### Using it from git
+
+No pub.dev release yet: take the packages from git. The shared app
+package depends on `funi_ui` only:
+
+```yaml
+dependencies:
+  funi_ui:
+    git:
+      url: https://github.com/tekaly/funi
+      path: funi_ui
+```
+
+Its Flutter app adds `funi_ui_flutter`, its jaspr app `funi_ui_jaspr`, the
+same way with their paths:
+
+```yaml
+dependencies:
+  funi_ui_flutter:
+    git:
+      url: https://github.com/tekaly/funi
+      path: funi_ui_flutter
+```
+
+```yaml
+dependencies:
+  funi_ui_jaspr:
+    git:
+      url: https://github.com/tekaly/funi
+      path: funi_ui_jaspr
+```
+
+## Examples
+
+Each example is a shared app package (pure Dart, written against
+`funi_ui`: no Flutter, no jaspr), a Flutter app (`_flutter_app`) and a
+jaspr app (`_jaspr_app`).
+
+### The counter
+
+`example/funi_counter/lib/src/counter_app.dart` is the `flutter create`
+counter template with `import 'package:funi_ui/funi_ui_material.dart';`
+(and the names `CounterApp`, `CounterHomePage`). Its two apps are the one
+line mains above.
+
+### Sylvora
+
+`example/funi_sylvora` is the home, the news list, a news article (rich
+text: bold, italic, links) and the menu (list tiles) of Sylvora, a
+**fictional** nature and culture place (a garden, workshops, residencies in
+an old mill by a river), with its own look (green bars, cards, chips, the
+bottom tab bar), bundled content and images. Each screen has its url
+(`/actualites/<id>`, the path url strategy), browser back and forward
+included. The other tabs show a placeholder. Its Flutter app (the jaspr
+one is the same call on `funiUiJaspr`, with stores keeping the choices of
+the menu in the local storage of the browser):
+
+```dart
+// example/funi_sylvora_flutter_app/lib/main.dart
+void main() =>
+    funiUiFlutter.runApp(const SylvoraApp(), urlStrategy: FuniUrlStrategy.path);
+```
+
+`FuniUrlStrategy.hash` (`/#/actualites/<id>`, the default) works on any
+static host; the path one needs a host serving the page for every path of
+the app, and a `<base href>` in the page. The page can enforce either:
+`?url-strategy=hash`, `<meta name="url-strategy" content="hash">`
+(`doc/design.md` §5.2).
+
+Its logo is an asset of the package (`Image.asset`), its news list a
+lazy `ListView.builder`. It speaks French and English (the language of
+the browser or the device, or the one chosen in the menu), light or dark
+(the device's, or the menu's choice: a `SylvoraPalette` theme extension).
+The jaspr build is 323 KB of js (86 KB brotli, 103 KB gzip). What it does
+and what is missing: `doc/sylvora_demo.md`.
+
+### The shop
+
+`example/funi_shop` is Brumaverger, a **fictional** orchard shop (jams,
+juices, honey from an orchard that does not exist): a catalog in a
+responsive grid with its aisles (chips), a product page (its format and
+quantity in two `DropdownMenu`s), a cart (quantities, removal, totals), a
+checkout form (name, email, pickup or home delivery, the address) and a
+thank you page. Each page at its path, the path url strategy:
+
+```
+/                        the catalog
+/category/<aisle>        spreads, drinks, pantry
+/product/<id>            /product/quince-jam
+/cart  /checkout  /thanks
+```
+
+A demo: the checkout asks for no payment, a note says nothing is sent and
+nothing is paid, the order stays in the app. The product pictures are
+drawn with boxes (a jar, a bottle, a bag), no image. English and French
+(the browser's or the device's, or the top bar's choice); the jaspr app
+keeps the language and the cart in the local storage of the browser
+(`ShopCartStore`), the Flutter app in memory. The product cards are links
+(`Link`: an `<a href>` in html, followed in place). Its Flutter app:
+
+```dart
+// example/funi_shop_flutter_app/lib/main.dart
+void main() =>
+    funiUiFlutter.runApp(const ShopApp(), urlStrategy: FuniUrlStrategy.path);
+```
+
+The jaspr build is 395 KB of js (122 KB gzip).
+
+### The playground
+
+`example/funi_playground` shows every funi widget, one page each (text,
+icons, images, Row and Column, boxes, Container, Wrap, Stack, scrolling,
+lazy lists, Scaffold, Material, ListTile, Divider, the buttons, text
+fields, DropdownMenu, checkboxes and switches, a contact form, a
+registration form, gestures, ListenableBuilder, Theme, MediaQuery,
+Localizations), the color roles of the theme and its type scale. Its
+settings page chooses one of five presets (a seed color and a corner
+radius each: baseline, forest, ocean, sunset, graphite), light, dark or
+the device's, English or French; the choices are kept (the local storage
+of the browser on jaspr). Each page has its url (`/widgets/list-tile`,
+`/colors`, `/settings`).
+
+```dart
+// example/funi_playground_flutter_app/lib/main.dart
+void main() => funiUiFlutter.runApp(
+  PlaygroundApp(renderer: funiUiFlutter.name),
+  urlStrategy: FuniUrlStrategy.path,
+);
+
+// example/funi_playground_jaspr_app/lib/main.client.dart
+void main() => funiUiJaspr.runApp(
+  PlaygroundApp(store: const _LocalStore(), renderer: funiUiJaspr.name),
+  urlStrategy: FuniUrlStrategy.path,
+);
+```
+
+The DropdownMenu page (`/widgets/dropdown-menu`): Material 3's dropdown
+menu, as wide as its widest entry, a pick told, a controller with a helper
+and an error (Clear, Check), a fixed width, the width of its parent, a
+disabled one. Flutter shows its own menu; html the list of the browser
+over the same outlined field.
+
+The registration form (`/widgets/registration`) is what an event app
+asks: a contact and an address the browser or the device fills in
+(`AutofillGroup`, an autofill hint on each field: given and family name,
+email, phone, organization, birthday, street, postal code, city), two
+dropdowns (`DropdownButtonFormField`: country, role), filter chips (the
+days, then the meals of the chosen days; the diets), choice chips (a
+size), a question with one answer as radio tiles with a free "another
+way" (`RadioGroup`, `RadioListTile`), a number with its usual answers a
+tap away, tiles with a checkbox or a switch, a consent asked only when
+health data is given, the errors of each required answer, and a recap of
+what is sent. Flutter draws its own menu for a dropdown, html shows the
+list of the browser. Its dates and times are picked (`showDatePicker`,
+`showTimePicker`): the date of birth typed or from a calendar button, the
+arrival day among the days of the event (only those chosen), the arrival
+time. Flutter shows its own dialogs, html draws them with funi, the same
+layout, in a modal `<dialog>`, dates and times in the browser's formats.
+
+The jaspr build was 546 KB of js (138 KB brotli, 168 KB gzip) with the
+pickers (local build, 2026-12-04; 510 KB, 129 KB brotli before them).
+
+### The landing site
+
+`example/funi_site` is funi's own landing page, in English and French: a
+funi app like the others, served as html pages rendered on the server
+(`example/funi_site_jaspr_app`, for search engines and a fast first paint)
+and painted by Flutter (`example/funi_site_flutter_app`, the same widgets;
+each page links to the other). Its counter is the code shown next to it,
+running in the page.
+
+What a search engine gets, before any script: the title, the description,
+`lang`, one `<h1>` and the `<h2>`/`<h3>` of the sections, real `<a href>`
+links, the canonical url, the `hreflang` alternates (en, fr, x-default),
+Open Graph and Twitter cards with a share image per language, JSON-LD
+(`WebPage` about a `SoftwareApplication`, the questions as an `FAQPage`),
+`sitemap.xml` and `robots.txt`, a 404 page. The script then hydrates the
+same html: nothing duplicated, nothing moves.
+
+The widgets it needed, web only where Flutter has no such thing (a mock
+on Flutter):
+
+```dart
+import 'package:funi_ui/link.dart';        // Link: <a href> / url_launcher's Link
+import 'package:funi_ui/responsive.dart';  // ResponsiveGrid: css grid / LayoutBuilder
+import 'package:funi_ui/funi_ui_web.dart'; // DocumentHead: <head> / the window title only
+
+Semantics(headingLevel: 1, child: Text(title)) // <h1> / a heading node
+```
+
+`package:funi_ui_jaspr/server.dart`: `renderFuniPage(app, base:, scripts:)`
+renders a funi app as a whole html page on the VM (a static site tool, a
+Dart cloud function).
+
+Its theme is a plain Material 3 one from a seed color (`siteSeedColor`,
+`siteTheme` in `example/funi_site/lib/src/site_style.dart`), in the font
+of the platform (Roboto): no font file is loaded. Each page is about
+5.5 KB of html (brotli; 7 KB gzip), its script 76 KB (brotli, 92 KB gzip;
+deferred, for the counter and the language link), measured 2026-12-03.
+
+The share images (`og/<lang>.png`, 1200 x 630) are the funi
+`SiteShareApp` painted by Flutter in a test, in Roboto loaded from the
+Flutter SDK (`loadSdkRoboto`,
+`example/funi_site_flutter_app/test/src/sdk_fonts.dart`):
+
+```sh
+cd example/funi_site_flutter_app && flutter test tool/share_images_test.dart  # ../funi_site_jaspr_app/web/og/<lang>.png
+```
+
+How it is built and what is missing: `doc/design.md` §13.
+
+## Themes and fonts
+
+A funi app themes itself as a Flutter app does: `ThemeData` from a seed
+color or its own `ColorScheme`, `darkTheme` and `themeMode`, component
+themes, and its own tokens as a `ThemeExtension` read from the context
+(Sylvora's `SylvoraPalette`, the playground's `PlaygroundTokens`). The
+design follows festenao_theme (a Flutter package:
+`tekaly/festenao`, `packages_flutter/festenao_theme`): a theme package of
+palettes, tokens and presets can be built on these (`doc/design.md` §12).
+
+Fonts are declared once, for both renderers, in `MaterialApp.fonts`:
+
+```dart
+MaterialApp(
+  theme: myTheme,
+  darkTheme: myDarkTheme,
+  fonts: const [
+    FontAsset(
+      'My Font',
+      'packages/my_theme/fonts/MyFont-Regular.ttf',
+      web: [
+        WebFontAsset(
+          'packages/my_theme/fonts/web/MyFont-Regular.latin.woff2',
+          unicodeRange: 'U+0000-00FF, U+0131',
+        ),
+      ],
+    ),
+  ],
+  home: const HomeScreen(),
+);
+```
+
+`FontAsset(family, asset, weight:, style:, web:)`: jaspr writes a
+`@font-face` per file, per web file when the font has some (woff2
+subsets with their `unicode-range`: the browser downloads the weights and
+the subsets a page uses); Flutter loads the TTF files with a `FontLoader`
+(all of them, at the first build; `await funiUiFlutter.loadFonts(fonts)`
+before `runApp` starts in them). The app declares the folders of its
+renderer as assets: the TTF ones in the Flutter app's `flutter: assets:`,
+the woff2 ones in the jaspr app's `funi: assets:`.
+
+## Localization
+
+Flutter's gen-l10n way (ARB files, `XxxLocalizations.of(context)`): the
+generated code compiles against funi once its Flutter imports are swapped
+for funi_ui's (`package:funi_ui/gen_l10n.dart`). Sylvora's messages are in
+`example/funi_sylvora/lib/l10n/*.arb`; after a change:
+
+```sh
+cd example/funi_sylvora && dart run tool/gen_l10n.dart
+```
+
+(the shop and the playground have the same tool). The package keeps no
+`l10n.yaml` and no `flutter: generate: true`: `flutter pub get` would
+generate the files again with Flutter's imports. How it works:
+`doc/design.md` §11.
+
+## In a Flutter app
+
+funi widgets also go in a plain Flutter app, anywhere in its tree: they
+see its theme and its locale.
+
+```dart
+MaterialApp(
+  theme: myTheme,
+  home: Scaffold(
+    body: FuniWidget(
+      const SomeFuniWidget(),
+      localizationsDelegates: [SomeFuniLocalizations.delegate],
+    ),
+  ),
+);
+```
+
+## Run, test, build
+
+From the root of the repository:
+
+```sh
+flutter pub get        # the whole workspace
+dart analyze           # must say "No issues found!"
+dart format .
+```
+
+### Run
+
+Develop on the host, then check the web. The Flutter apps keep no
+platform folder in git: create the one of the host first.
+
+```sh
+cd example/funi_counter_flutter_app && flutter create --platforms linux .  # once; or macos, windows
+cd example/funi_counter_flutter_app && flutter run -d linux
+cd example/funi_counter_jaspr_app && dart run jaspr_cli:jaspr serve
+cd example/funi_sylvora_flutter_app && flutter run -d linux
+cd example/funi_sylvora_jaspr_app && dart run jaspr_cli:jaspr serve
+cd example/funi_shop_flutter_app && flutter run -d linux
+cd example/funi_shop_jaspr_app && dart run jaspr_cli:jaspr serve
+cd example/funi_playground_flutter_app && flutter run -d linux
+cd example/funi_playground_jaspr_app && dart run jaspr_cli:jaspr serve
+cd example/funi_site_flutter_app && flutter run -d linux
+cd example/funi_site_jaspr_app && dart run jaspr_cli:jaspr serve  # client only: build_site renders the pages
+```
+
+Sylvora and the playground load network images: on Android add
+`<uses-permission android:name="android.permission.INTERNET"/>` to the
+manifest, on macOS `com.apple.security.network.client` to both
+entitlements files.
+
+### Test
+
+Per package:
+
+```sh
+cd funi_ui && dart test                              # core values
+cd funi_ui_flutter && flutter test                   # parity, lifecycle, hot reload
+cd funi_ui_jaspr && dart test -p vm,chrome           # lifecycle, css (VM); the lazy list (chrome)
+cd example/funi_counter_flutter_app && flutter test  # the counter on Flutter
+cd example/funi_counter_jaspr_app && dart test       # the counter on jaspr
+cd example/funi_sylvora && dart test                 # models, dates, article html, demo
+cd example/funi_sylvora_flutter_app && flutter test  # home, article, news
+cd example/funi_sylvora_jaspr_app && dart test       # the same on jaspr
+cd example/funi_shop && dart test                    # catalog, cart, prices, routes
+cd example/funi_shop_flutter_app && flutter test     # a purchase, a url, back
+cd example/funi_shop_jaspr_app && dart test -p vm,chrome  # the clicks (VM), a purchase typed in (chrome)
+cd example/funi_playground && dart test              # routes, presets, settings
+cd example/funi_playground_flutter_app && flutter test  # every page, settings
+cd example/funi_playground_jaspr_app && dart test    # the same on jaspr
+cd example/funi_site && dart test                    # copy, head, sitemap
+cd example/funi_site_jaspr_app && dart test          # the rendered pages, the counter
+cd example/funi_site_flutter_app && flutter test     # the page, the grid, the language
+```
+
+### Build
+
+Each app has a build tool; an unknown argument is refused. The result is
+a static folder, to host anywhere.
+
+The jaspr apps (counter, Sylvora, shop, playground): a static site in
+`build/jaspr` (the jaspr client build, then pruned with
+`pruneFuniJasprBuild`: the Dart sources out, the assets of the pubspec
+kept).
+
+```sh
+cd example/funi_counter_jaspr_app && dart run tool/build.dart
+cd example/funi_sylvora_jaspr_app && dart run tool/build.dart
+cd example/funi_shop_jaspr_app && dart run tool/build.dart
+cd example/funi_playground_jaspr_app && dart run tool/build.dart
+```
+
+The Flutter apps (counter, Sylvora, shop, playground, the landing site):
+`build/web`. The tool creates the untracked `web/` folder
+(`ensureFuniFlutterWeb`), then runs `flutter build web --release --wasm`;
+`--web-folder-only` only creates `web/`.
+
+```sh
+cd example/funi_counter_flutter_app && dart run tool/build.dart
+cd example/funi_sylvora_flutter_app && dart run tool/build.dart
+cd example/funi_shop_flutter_app && dart run tool/build.dart
+cd example/funi_playground_flutter_app && dart run tool/build.dart
+cd example/funi_site_flutter_app && dart run tool/build.dart
+cd example/funi_site_flutter_app && dart run tool/build.dart --web-folder-only
+```
+
+The landing site, html: `build/jaspr` (the client build, the pages
+rendered on the VM, `sitemap.xml`, `robots.txt`).
+
+```sh
+cd example/funi_site_jaspr_app && dart run tool/build_site.dart         # the dev address, not indexed
+cd example/funi_site_jaspr_app && dart run tool/build_site.dart --prod  # its own address (siteConfigProd), indexed
+cd example/funi_site_jaspr_app && dart run tool/build_site.dart --url <site url> [--flutter-url <url>] [--index]
+```
+
+The Sylvora images: `build/media` (the `.webp` files and an index page),
+to host at the `sylvoraMediaUrl` of the apps.
+
+```sh
+cd example/funi_sylvora && dart run tool/build_media.dart
+```
+
+Sylvora, the shop and the playground use the path url strategy: their
+host serves the page for every path of the app, and the `<base href>` of
+the page is the folder of the app (`/` in the jaspr apps'
+`web/index.html`; a host serving the app under a path writes that path).
+
+## Layout
+
+A pub workspace (root `pubspec.yaml`, `name: _`); jaspr 0.24 beta and
+Flutter 3.50 resolve together.
+
+```
+funi_ui            pure Dart api: framework, painting, theme, primitives
+funi_ui_flutter    Flutter renderer (material_ui), funiUiFlutter
+funi_ui_jaspr      jaspr renderer (html + css), funiUiJaspr
+example/funi_counter               the shared app code (funi_ui only)
+example/funi_counter_flutter_app   Flutter app (platform folders not kept)
+example/funi_counter_jaspr_app     jaspr app, client mode
+example/funi_sylvora               Sylvora home + news, shared (+ media/)
+example/funi_sylvora_flutter_app   Flutter app (platform folders not kept)
+example/funi_sylvora_jaspr_app     jaspr app, client mode
+example/funi_shop                  Brumaverger, a fictional shop, shared
+example/funi_shop_flutter_app      Flutter app (platform folders not kept)
+example/funi_shop_jaspr_app        jaspr app, client mode
+example/funi_playground            every widget, presets, light/dark, en/fr
+example/funi_playground_flutter_app   Flutter app (platform folders not kept)
+example/funi_playground_jaspr_app     jaspr app, client mode
+example/funi_site                  funi's landing page, en/fr, shared
+example/funi_site_jaspr_app        html pages rendered on the server
+example/funi_site_flutter_app      Flutter app (web); share images
+doc/design.md        architecture, decisions, limits, roadmap
+doc/landscape.md     similar projects, how funi differs
+doc/sylvora_demo.md  the phase 1 demo: a fictional nature place
+```
+
+The Flutter apps keep no platform folder in git (android, ios, linux,
+macos, web, windows); the jaspr apps keep their `web/`. The root
+`.gitignore` ignores `.*` and the platform folders (`web/`, `linux/`...),
+and each jaspr app re-includes its `web/` (`!/web/`). The build tool of a
+Flutter app creates its `web/` (`ensureFuniFlutterWeb` of
+`package:funi_ui_flutter/build.dart`: Flutter's template, the page's
+title, description and `noindex` set by the tool). To run one on a
+platform, create its folder first (`flutter create --platforms linux .`,
+see Run).
+
+## Docs
+
+- `doc/design.md`: the goal, the api (§3), the architecture (§4), the
+  primitive mapping (§5), the Flutter tools on the host (§6), the
+  differences between Flutter and html (§7), the roadmap (§8), the checks
+  done, localization (§11), themes (§12), pages for search engines (§13).
+- `doc/landscape.md`: similar projects, how funi differs.
+- `doc/sylvora_demo.md`: the Sylvora demo, what it does and what is
+  missing.
+
+## License
+
+License: BSD 2-Clause, see `LICENSE`.

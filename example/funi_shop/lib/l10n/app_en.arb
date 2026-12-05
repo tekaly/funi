@@ -1,0 +1,245 @@
+{
+  "@@locale": "en",
+  "appTagline": "Orchard pantry",
+  "@appTagline": {
+    "description": "Under the name of the shop."
+  },
+  "otherLanguage": "FR",
+  "@otherLanguage": {
+    "description": "The button switching to the other language."
+  },
+  "otherLanguageCode": "fr",
+  "@otherLanguageCode": {
+    "description": "The code of the other language."
+  },
+  "otherLanguageName": "Français",
+  "@otherLanguageName": {
+    "description": "The name of the other language, its tooltip."
+  },
+  "cartTooltip": "Cart",
+  "@cartTooltip": {
+    "description": "The tooltip of the cart button."
+  },
+  "heroTitle": "From our orchard to your table",
+  "@heroTitle": {
+    "description": "The title of the catalog."
+  },
+  "heroText": "Jams, juices and honey from an orchard that does not exist: a demo shop written once with funi, shown by Flutter or as html.",
+  "@heroText": {
+    "description": "The text of the catalog."
+  },
+  "categoryAll": "All",
+  "@categoryAll": {
+    "description": "The chip of every category."
+  },
+  "categorySpreads": "Spreads",
+  "@categorySpreads": {
+    "description": "A category of products."
+  },
+  "categoryDrinks": "Drinks",
+  "@categoryDrinks": {
+    "description": "A category of products."
+  },
+  "categoryPantry": "Pantry",
+  "@categoryPantry": {
+    "description": "A category of products."
+  },
+  "fromPrice": "From {price}",
+  "@fromPrice": {
+    "description": "The lowest price of a product.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "backToShop": "Back to the shop",
+  "@backToShop": {
+    "description": "A button back to the catalog."
+  },
+  "format": "Format",
+  "@format": {
+    "description": "The label of the format menu."
+  },
+  "quantity": "Quantity",
+  "@quantity": {
+    "description": "The label of the quantity menu."
+  },
+  "addToCart": "Add to cart",
+  "@addToCart": {
+    "description": "The button of the product page."
+  },
+  "added": "Added to your cart: {item}",
+  "@added": {
+    "description": "After a product is added.",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "viewCart": "View the cart",
+  "@viewCart": {
+    "description": "A button to the cart."
+  },
+  "cartTitle": "Your cart",
+  "@cartTitle": {
+    "description": "The title of the cart."
+  },
+  "cartEmpty": "Your cart is empty.",
+  "@cartEmpty": {
+    "description": "An empty cart."
+  },
+  "decrease": "One less",
+  "@decrease": {
+    "description": "The tooltip of the minus button."
+  },
+  "increase": "One more",
+  "@increase": {
+    "description": "The tooltip of the plus button."
+  },
+  "removeLine": "Remove",
+  "@removeLine": {
+    "description": "The tooltip of the remove button."
+  },
+  "subtotal": "Subtotal",
+  "@subtotal": {
+    "description": "A line of the totals."
+  },
+  "shipping": "Delivery",
+  "@shipping": {
+    "description": "A line of the totals."
+  },
+  "total": "Total",
+  "@total": {
+    "description": "A line of the totals."
+  },
+  "shippingAtCheckout": "Chosen at checkout",
+  "@shippingAtCheckout": {
+    "description": "The delivery in the cart."
+  },
+  "shippingNote": "Free pickup at the orchard, or home delivery for {price}, free from {free}.",
+  "@shippingNote": {
+    "description": "Under the totals of the cart.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "free": {
+        "type": "String"
+      }
+    }
+  },
+  "checkout": "Checkout",
+  "@checkout": {
+    "description": "The button of the cart."
+  },
+  "checkoutTitle": "Your order",
+  "@checkoutTitle": {
+    "description": "The title of the checkout."
+  },
+  "demoNote": "A demo shop: no order is sent, nothing is paid.",
+  "@demoNote": {
+    "description": "The note of the checkout."
+  },
+  "fieldName": "Name",
+  "@fieldName": {
+    "description": "A field of the checkout."
+  },
+  "fieldEmail": "Email",
+  "@fieldEmail": {
+    "description": "A field of the checkout."
+  },
+  "fieldStreet": "Street and number",
+  "@fieldStreet": {
+    "description": "A field of the checkout."
+  },
+  "fieldPostalCode": "Postal code",
+  "@fieldPostalCode": {
+    "description": "A field of the checkout."
+  },
+  "fieldCity": "City",
+  "@fieldCity": {
+    "description": "A field of the checkout."
+  },
+  "required": "Required",
+  "@required": {
+    "description": "The error of an empty field."
+  },
+  "emailInvalid": "Not an email address",
+  "@emailInvalid": {
+    "description": "The error of an email field."
+  },
+  "deliveryTitle": "Delivery",
+  "@deliveryTitle": {
+    "description": "A section of the checkout."
+  },
+  "pickup": "Pickup at the orchard",
+  "@pickup": {
+    "description": "A way of delivery."
+  },
+  "pickupDetail": "Free, on Saturday mornings",
+  "@pickupDetail": {
+    "description": "Under the pickup."
+  },
+  "homeDelivery": "Home delivery",
+  "@homeDelivery": {
+    "description": "A way of delivery."
+  },
+  "homeDeliveryDetail": "{price}, free from {free}",
+  "@homeDeliveryDetail": {
+    "description": "Under the home delivery.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "free": {
+        "type": "String"
+      }
+    }
+  },
+  "free": "Free",
+  "@free": {
+    "description": "A delivery that costs nothing."
+  },
+  "placeOrder": "Place the order",
+  "@placeOrder": {
+    "description": "The button of the checkout."
+  },
+  "thanksTitle": "Thank you, {name}!",
+  "@thanksTitle": {
+    "description": "The title of the confirmation.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "thanksDemo": "This was a demo: nothing was sent, nothing was paid.",
+  "@thanksDemo": {
+    "description": "The text of the confirmation."
+  },
+  "thanksNone": "No order yet.",
+  "@thanksNone": {
+    "description": "The confirmation without an order."
+  },
+  "footer": "Brumaverger is a fictional shop: a demo of funi, the same Dart code shown by Flutter or as html.",
+  "@footer": {
+    "description": "The footer of every page."
+  },
+  "lineItem": "{quantity} × {name}, {format}",
+  "@lineItem": {
+    "description": "A line of an order.",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "format": {
+        "type": "String"
+      }
+    }
+  }
+}

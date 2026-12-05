@@ -1,0 +1,33 @@
+name: funi_site_flutter_app
+description: >-
+  The landing page of funi (funi_site) painted by Flutter: the same app as
+  the html site (funi_site_jaspr_app), the language switched in place;
+  tool/share_images_test.dart draws the share images of the html site.
+publish_to: none
+version: 0.1.4+5
+environment:
+  sdk: ^3.12.0
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  funi_site:
+    path: ../funi_site
+  funi_ui:
+    path: ../../funi_ui
+  funi_ui_flutter:
+    path: ../../funi_ui_flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  # The build tool.
+  dev_build: ">=1.1.15"
+  tekartik_lints_flutter:
+    git:
+      url: https://github.com/tekartik/common_flutter.dart
+      path: packages/lints_flutter
+
+flutter:
+  uses-material-design: true

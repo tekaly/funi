@@ -1,0 +1,1252 @@
+{
+  "@@locale": "en",
+  "appTitle": "funi playground",
+  "@appTitle": {
+    "description": "The title of the app."
+  },
+  "tabWidgets": "Widgets",
+  "@tabWidgets": {
+    "description": "A tab: the widget gallery."
+  },
+  "tabColors": "Colors",
+  "@tabColors": {
+    "description": "A tab: the color scheme."
+  },
+  "tabTypography": "Typography",
+  "@tabTypography": {
+    "description": "A tab: the text styles."
+  },
+  "tabSettings": "Settings",
+  "@tabSettings": {
+    "description": "A tab: the theme and the language."
+  },
+  "back": "Back",
+  "@back": {
+    "description": "The back button of a widget page."
+  },
+  "homeTitle": "One app, two renderers",
+  "@homeTitle": {
+    "description": "The title of the home card."
+  },
+  "homeText": "Written once against funi_ui, a Flutter-like api in pure Dart: Flutter draws it on every platform, jaspr renders it as html.",
+  "@homeText": {
+    "description": "The text of the home card."
+  },
+  "homeRenderer": "Rendered by {renderer}",
+  "@homeRenderer": {
+    "description": "The renderer of the app (Flutter, jaspr).",
+    "placeholders": {
+      "renderer": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTheme": "Theme: {preset}, {mode}",
+  "@homeTheme": {
+    "description": "The theme preset and its brightness.",
+    "placeholders": {
+      "preset": {
+        "type": "String"
+      },
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "groupBasics": "Basics",
+  "@groupBasics": {
+    "description": "A group of widgets."
+  },
+  "groupLayout": "Layout",
+  "@groupLayout": {
+    "description": "A group of widgets."
+  },
+  "groupScrolling": "Scrolling",
+  "@groupScrolling": {
+    "description": "A group of widgets."
+  },
+  "groupMaterial": "Material",
+  "@groupMaterial": {
+    "description": "A group of widgets."
+  },
+  "groupState": "State and context",
+  "@groupState": {
+    "description": "A group of widgets."
+  },
+  "demoText": "Styles, alignment, overflow, rich text with a link.",
+  "@demoText": {
+    "description": "What the Text page shows."
+  },
+  "demoIcon": "The Material icons of funi, their sizes and colors.",
+  "@demoIcon": {
+    "description": "What the Icon page shows."
+  },
+  "demoImage": "An asset of the package, the fits, a network image.",
+  "@demoImage": {
+    "description": "What the Image page shows."
+  },
+  "demoFlex": "Row and Column alignments, Flexible, Expanded, Spacer.",
+  "@demoFlex": {
+    "description": "What the flex page shows."
+  },
+  "demoBox": "Center, SizedBox, Padding, IntrinsicHeight.",
+  "@demoBox": {
+    "description": "What the box page shows."
+  },
+  "demoContainer": "Colors, borders, corners, shadows, gradients, constraints.",
+  "@demoContainer": {
+    "description": "What the Container page shows."
+  },
+  "demoWrap": "Children flowing on several runs.",
+  "@demoWrap": {
+    "description": "What the Wrap page shows."
+  },
+  "demoScroll": "A box whose content scrolls.",
+  "@demoScroll": {
+    "description": "What the scroll view page shows."
+  },
+  "demoList": "A list built on demand, and a fixed one.",
+  "@demoList": {
+    "description": "What the ListView page shows."
+  },
+  "demoScaffold": "The frame of a screen: app bar, body, bottom bar, button.",
+  "@demoScaffold": {
+    "description": "What the Scaffold page shows."
+  },
+  "demoMaterial": "Material elevations, ink wells, cards.",
+  "@demoMaterial": {
+    "description": "What the Material page shows."
+  },
+  "demoListTile": "The rows of a list: leading, title, subtitle, trailing.",
+  "@demoListTile": {
+    "description": "What the ListTile page shows."
+  },
+  "demoDivider": "Lines between contents.",
+  "@demoDivider": {
+    "description": "What the Divider page shows."
+  },
+  "demoListenable": "A ValueNotifier and a ListenableBuilder.",
+  "@demoListenable": {
+    "description": "What the ListenableBuilder page shows."
+  },
+  "demoTheme": "Theme.of, a Theme around a part, a theme extension.",
+  "@demoTheme": {
+    "description": "What the Theme page shows."
+  },
+  "demoMediaQuery": "The brightness of the platform.",
+  "@demoMediaQuery": {
+    "description": "What the MediaQuery page shows."
+  },
+  "demoLocalizations": "The locale of the app, plurals.",
+  "@demoLocalizations": {
+    "description": "What the Localizations page shows."
+  },
+  "textStyles": "Styles",
+  "@textStyles": {
+    "description": "A section: text styles."
+  },
+  "textAlignment": "Alignment",
+  "@textAlignment": {
+    "description": "A section: text alignment."
+  },
+  "textOverflow": "Overflow",
+  "@textOverflow": {
+    "description": "A section: text overflow."
+  },
+  "textRich": "Rich text",
+  "@textRich": {
+    "description": "A section: rich text."
+  },
+  "sampleSentence": "The quick brown fox jumps over the lazy dog.",
+  "@sampleSentence": {
+    "description": "A sample sentence (a pangram)."
+  },
+  "styleBold": "Bold",
+  "@styleBold": {
+    "description": "A text style."
+  },
+  "styleItalic": "Italic",
+  "@styleItalic": {
+    "description": "A text style."
+  },
+  "styleUnderline": "Underlined",
+  "@styleUnderline": {
+    "description": "A text style."
+  },
+  "styleColor": "In the primary color",
+  "@styleColor": {
+    "description": "A text style."
+  },
+  "styleBackground": "On a background",
+  "@styleBackground": {
+    "description": "A text style."
+  },
+  "styleSpacing": "Letter spacing",
+  "@styleSpacing": {
+    "description": "A text style."
+  },
+  "styleHeight": "A taller line height, on a text long enough to take two lines.",
+  "@styleHeight": {
+    "description": "A text style."
+  },
+  "longSentence": "A long sentence that does not fit on one line, cut with an ellipsis when its lines run out, here or there.",
+  "@longSentence": {
+    "description": "A text cut by its maximum lines."
+  },
+  "richBefore": "A text with ",
+  "@richBefore": {
+    "description": "Rich text, before the bold part."
+  },
+  "richBold": "bold",
+  "@richBold": {
+    "description": "Rich text, the bold part."
+  },
+  "richMiddle": ", ",
+  "@richMiddle": {
+    "description": "Rich text, between bold and italic."
+  },
+  "richItalic": "italic",
+  "@richItalic": {
+    "description": "Rich text, the italic part."
+  },
+  "richAnd": " and a ",
+  "@richAnd": {
+    "description": "Rich text, before the link."
+  },
+  "richLink": "tappable link",
+  "@richLink": {
+    "description": "Rich text, the link."
+  },
+  "richAfter": ".",
+  "@richAfter": {
+    "description": "Rich text, after the link."
+  },
+  "linkTaps": "{count, plural, =0{The link was not tapped yet} =1{The link was tapped once} other{The link was tapped {count} times}}",
+  "@linkTaps": {
+    "description": "How many times the link was tapped.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "iconAll": "All the icons",
+  "@iconAll": {
+    "description": "A section: the icons."
+  },
+  "iconSizes": "Sizes",
+  "@iconSizes": {
+    "description": "A section: icon sizes."
+  },
+  "iconColors": "Colors",
+  "@iconColors": {
+    "description": "A section: icon colors."
+  },
+  "imageAsset": "An asset",
+  "@imageAsset": {
+    "description": "A section: an asset image."
+  },
+  "imageFit": "Fits",
+  "@imageFit": {
+    "description": "A section: how an image fits its box."
+  },
+  "imageClip": "Rounded corners",
+  "@imageClip": {
+    "description": "A section: an image in a ClipRRect."
+  },
+  "imageNetwork": "A network image",
+  "@imageNetwork": {
+    "description": "A section: an image from the network."
+  },
+  "imageNetworkNote": "A Flutter web build reads it with fetch: the host of the image must allow the page (CORS).",
+  "@imageNetworkNote": {
+    "description": "A note under the network image."
+  },
+  "imageAlt": "Hills under a sun",
+  "@imageAlt": {
+    "description": "The description of the sample image."
+  },
+  "containerColor": "Color",
+  "@containerColor": {
+    "description": "A section of the Container page."
+  },
+  "containerBorder": "Borders and corners",
+  "@containerBorder": {
+    "description": "A section of the Container page."
+  },
+  "containerShadow": "Shadows",
+  "@containerShadow": {
+    "description": "A section of the Container page."
+  },
+  "containerGradient": "Gradient",
+  "@containerGradient": {
+    "description": "A section of the Container page."
+  },
+  "containerConstraints": "Margin, padding, constraints",
+  "@containerConstraints": {
+    "description": "A section of the Container page."
+  },
+  "containerConstraintsText": "At least 64 high, at most 220 wide.",
+  "@containerConstraintsText": {
+    "description": "The text of a constrained box."
+  },
+  "intrinsicShort": "Short.",
+  "@intrinsicShort": {
+    "description": "A short text."
+  },
+  "intrinsicLong": "A longer text: both boxes take the height of the tallest one.",
+  "@intrinsicLong": {
+    "description": "A long text."
+  },
+  "wrapSpacing": "Spacing",
+  "@wrapSpacing": {
+    "description": "A section of the Wrap page."
+  },
+  "wrapAlignment": "Alignment",
+  "@wrapAlignment": {
+    "description": "A section of the Wrap page."
+  },
+  "wrapWords": "Dart Flutter jaspr html css funi widgets themes routes locales",
+  "@wrapWords": {
+    "description": "Words shown as chips, separated by spaces."
+  },
+  "scrollText": "This box is 160 high and its text is longer: it scrolls. funi has no element tree of its own: each renderer hosts the funi widgets in its native one, Flutter in its widget tree, jaspr in its component tree. The same build methods run on both. A Flutter build is the host target to develop with the Flutter tools (hot reload, DevTools, the debugger); a jaspr build is the light html one for the web.",
+  "@scrollText": {
+    "description": "A long text in a scroll view."
+  },
+  "listBuilderText": "{count} items, each built when it comes into view.",
+  "@listBuilderText": {
+    "description": "The note of the lazy list.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listItem": "Item {number}",
+  "@listItem": {
+    "description": "An item of the list.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "listFixed": "A fixed list",
+  "@listFixed": {
+    "description": "A section: a ListView of children."
+  },
+  "listLazy": "A list built on demand",
+  "@listLazy": {
+    "description": "A section: a ListView.builder."
+  },
+  "scaffoldText": "This page is a Scaffold: its app bar, its body, the bottom bar and the round button at the bottom right.",
+  "@scaffoldText": {
+    "description": "The text of the Scaffold page."
+  },
+  "scaffoldFrame": "The frame",
+  "@scaffoldFrame": {
+    "description": "A section of the Scaffold page."
+  },
+  "fabTaps": "{count, plural, =0{Tap the round button} =1{The button was tapped once} other{The button was tapped {count} times}}",
+  "@fabTaps": {
+    "description": "How many times the floating button was tapped.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appBars": "App bars",
+  "@appBars": {
+    "description": "A section: app bars."
+  },
+  "appBarTitle": "A title",
+  "@appBarTitle": {
+    "description": "The title of a sample app bar."
+  },
+  "appBarCentered": "Centered",
+  "@appBarCentered": {
+    "description": "The title of a centered app bar."
+  },
+  "add": "Add",
+  "@add": {
+    "description": "The floating button."
+  },
+  "materialElevation": "Elevation",
+  "@materialElevation": {
+    "description": "A section of the Material page."
+  },
+  "inkWell": "Ink well",
+  "@inkWell": {
+    "description": "A section of the Material page."
+  },
+  "inkTaps": "{count, plural, =0{Tap the surface} =1{Tapped once} other{Tapped {count} times}}",
+  "@inkTaps": {
+    "description": "How many times the ink well was tapped.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cards": "Cards",
+  "@cards": {
+    "description": "A section of the Material page."
+  },
+  "cardDefault": "A card",
+  "@cardDefault": {
+    "description": "A sample card."
+  },
+  "cardElevated": "Elevation 4",
+  "@cardElevated": {
+    "description": "A sample card."
+  },
+  "cardColored": "A color and square corners",
+  "@cardColored": {
+    "description": "A sample card."
+  },
+  "tileTitle": "Inbox",
+  "@tileTitle": {
+    "description": "A sample list tile."
+  },
+  "tileSubtitle": "3 new messages",
+  "@tileSubtitle": {
+    "description": "A sample list tile."
+  },
+  "tileDense": "Dense",
+  "@tileDense": {
+    "description": "A sample list tile."
+  },
+  "tileThreeLine": "Three lines",
+  "@tileThreeLine": {
+    "description": "A sample list tile."
+  },
+  "tileThreeLineSubtitle": "A subtitle long enough to need its two lines, below the title of the tile.",
+  "@tileThreeLineSubtitle": {
+    "description": "A sample list tile."
+  },
+  "tileSelect": "Tap a row to select it",
+  "@tileSelect": {
+    "description": "A section of the ListTile page."
+  },
+  "tileDisabled": "Disabled",
+  "@tileDisabled": {
+    "description": "A sample list tile."
+  },
+  "builtOnce": "This text is the child: built once.",
+  "@builtOnce": {
+    "description": "The child of a ListenableBuilder."
+  },
+  "counter": "A counter",
+  "@counter": {
+    "description": "A section of the ListenableBuilder page."
+  },
+  "decrement": "Minus",
+  "@decrement": {
+    "description": "A button."
+  },
+  "increment": "Plus",
+  "@increment": {
+    "description": "A button."
+  },
+  "themeOverride": "A Theme around a part",
+  "@themeOverride": {
+    "description": "A section of the Theme page."
+  },
+  "themeOverrideText": "Below this Theme, the colors come from another seed.",
+  "@themeOverrideText": {
+    "description": "The text below a theme override."
+  },
+  "themeExtension": "A theme extension",
+  "@themeExtension": {
+    "description": "A section of the Theme page."
+  },
+  "themeExtensionText": "PlaygroundTokens, read with Theme.of(context).extension: the corners and the colors of the home card of the preset.",
+  "@themeExtensionText": {
+    "description": "The text of the theme extension section."
+  },
+  "mediaQueryNote": "With the automatic brightness, the app follows the dark mode of the device or the browser.",
+  "@mediaQueryNote": {
+    "description": "A note of the MediaQuery page."
+  },
+  "localeNote": "The language is chosen in the settings.",
+  "@localeNote": {
+    "description": "A note of the Localizations page."
+  },
+  "plurals": "Plurals",
+  "@plurals": {
+    "description": "A section of the Localizations page."
+  },
+  "itemCount": "{count, plural, =0{No apple} =1{One apple} other{{count} apples}}",
+  "@itemCount": {
+    "description": "A plural message.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "colorsText": "The color scheme of the theme: {preset}, {mode}.",
+  "@colorsText": {
+    "description": "The text of the colors tab.",
+    "placeholders": {
+      "preset": {
+        "type": "String"
+      },
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "typographyText": "The 15 styles of the text theme.",
+  "@typographyText": {
+    "description": "The text of the typography tab."
+  },
+  "typographySample": "Sphinx of black quartz",
+  "@typographySample": {
+    "description": "A sample text for the text styles."
+  },
+  "settingsPreset": "Theme",
+  "@settingsPreset": {
+    "description": "A section of the settings: the theme preset."
+  },
+  "settingsMode": "Brightness",
+  "@settingsMode": {
+    "description": "A section of the settings: light or dark."
+  },
+  "settingsLanguage": "Language",
+  "@settingsLanguage": {
+    "description": "A section of the settings."
+  },
+  "settingsKept": "Your choices are kept on this device.",
+  "@settingsKept": {
+    "description": "A note of the settings."
+  },
+  "modeSystem": "Automatic",
+  "@modeSystem": {
+    "description": "The brightness of the platform."
+  },
+  "modeLight": "Light",
+  "@modeLight": {
+    "description": "The light brightness."
+  },
+  "modeDark": "Dark",
+  "@modeDark": {
+    "description": "The dark brightness."
+  },
+  "languageSystem": "Automatic",
+  "@languageSystem": {
+    "description": "The language of the platform."
+  },
+  "presetBaseline": "Baseline",
+  "@presetBaseline": {
+    "description": "A theme preset: the Material baseline."
+  },
+  "presetForest": "Forest",
+  "@presetForest": {
+    "description": "A theme preset."
+  },
+  "presetOcean": "Ocean",
+  "@presetOcean": {
+    "description": "A theme preset."
+  },
+  "presetSunset": "Sunset",
+  "@presetSunset": {
+    "description": "A theme preset."
+  },
+  "presetGraphite": "Graphite",
+  "@presetGraphite": {
+    "description": "A theme preset."
+  },
+  "groupInput": "Input",
+  "@groupInput": {
+    "description": "A group of widgets."
+  },
+  "demoButtons": "The Material 3 buttons, their icons, disabled ones, the icon buttons.",
+  "@demoButtons": {
+    "description": "What a demo shows."
+  },
+  "demoTextField": "Text fields: a floating label, a hint, a helper or an error, icons, a counter, a password.",
+  "@demoTextField": {
+    "description": "What a demo shows."
+  },
+  "demoDropdownMenu": "A Material 3 dropdown menu: as wide as its widest entry, a label, icons, a helper or an error. Flutter shows its own menu, html the list of the browser.",
+  "@demoDropdownMenu": {
+    "description": "What a demo shows."
+  },
+  "ddPickTitle": "A pick",
+  "@ddPickTitle": {
+    "description": "A section of the dropdown menu demo."
+  },
+  "ddCity": "City",
+  "@ddCity": {
+    "description": "The label of a dropdown menu."
+  },
+  "ddNone": "No city picked yet",
+  "@ddNone": {
+    "description": "Nothing picked in the dropdown menu."
+  },
+  "ddPicked": "Picked: {city}",
+  "@ddPicked": {
+    "description": "The city picked in the dropdown menu.",
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "ddControllerTitle": "A controller, a helper, an error",
+  "@ddControllerTitle": {
+    "description": "A section of the dropdown menu demo."
+  },
+  "ddSize": "Size",
+  "@ddSize": {
+    "description": "The label of a dropdown menu."
+  },
+  "ddSizeHelp": "As on the label of the garment",
+  "@ddSizeHelp": {
+    "description": "The helper of a dropdown menu."
+  },
+  "ddSizeError": "Pick a size",
+  "@ddSizeError": {
+    "description": "The error of an empty dropdown menu."
+  },
+  "ddSizeSmall": "Small",
+  "@ddSizeSmall": {
+    "description": "An entry of a dropdown menu."
+  },
+  "ddSizeMedium": "Medium",
+  "@ddSizeMedium": {
+    "description": "An entry of a dropdown menu."
+  },
+  "ddSizeLarge": "Large",
+  "@ddSizeLarge": {
+    "description": "An entry of a dropdown menu."
+  },
+  "ddSizeExtraLarge": "Extra large",
+  "@ddSizeExtraLarge": {
+    "description": "An entry of a dropdown menu."
+  },
+  "ddClear": "Clear",
+  "@ddClear": {
+    "description": "A button clearing a dropdown menu."
+  },
+  "ddCheck": "Check",
+  "@ddCheck": {
+    "description": "A button checking a dropdown menu."
+  },
+  "ddFilterTitle": "Type to filter",
+  "@ddFilterTitle": {
+    "description": "A section of the dropdown menu demo."
+  },
+  "ddFilterHint": "Type a city",
+  "@ddFilterHint": {
+    "description": "The hint of a dropdown menu filtered by its text."
+  },
+  "ddWidthsTitle": "Widths",
+  "@ddWidthsTitle": {
+    "description": "A section of the dropdown menu demo."
+  },
+  "ddWidthFixed": "240 wide",
+  "@ddWidthFixed": {
+    "description": "The label of a dropdown menu."
+  },
+  "ddWidthParent": "The width of its parent",
+  "@ddWidthParent": {
+    "description": "The label of a dropdown menu."
+  },
+  "ddDisabledHint": "Disabled",
+  "@ddDisabledHint": {
+    "description": "The hint of a disabled dropdown menu."
+  },
+  "demoToggles": "Checkboxes, one of three values, and switches.",
+  "@demoToggles": {
+    "description": "What a demo shows."
+  },
+  "demoForm": "A form checked as a whole: each field shows its error.",
+  "@demoForm": {
+    "description": "What a demo shows."
+  },
+  "demoGesture": "Taps, double taps and long presses on any widget.",
+  "@demoGesture": {
+    "description": "What a demo shows."
+  },
+  "demoStack": "Widgets on top of each other: aligned, or placed by their edges.",
+  "@demoStack": {
+    "description": "What a demo shows."
+  },
+  "buttonKinds": "The kinds",
+  "@buttonKinds": {
+    "description": "A section of the buttons demo."
+  },
+  "buttonFilled": "Filled",
+  "@buttonFilled": {
+    "description": "A button label."
+  },
+  "buttonTonal": "Tonal",
+  "@buttonTonal": {
+    "description": "A button label."
+  },
+  "buttonElevated": "Elevated",
+  "@buttonElevated": {
+    "description": "A button label."
+  },
+  "buttonOutlined": "Outlined",
+  "@buttonOutlined": {
+    "description": "A button label."
+  },
+  "buttonText": "Text",
+  "@buttonText": {
+    "description": "A button label."
+  },
+  "buttonPresses": "{count, plural, =0{Press a button} =1{A button was pressed once} other{The buttons were pressed {count} times}}",
+  "@buttonPresses": {
+    "description": "How many times the buttons were pressed.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "buttonIcons": "With an icon",
+  "@buttonIcons": {
+    "description": "A section of the buttons demo."
+  },
+  "buttonAdd": "Add",
+  "@buttonAdd": {
+    "description": "A button label."
+  },
+  "buttonNext": "Next",
+  "@buttonNext": {
+    "description": "A button label."
+  },
+  "buttonIconButtons": "Icon buttons",
+  "@buttonIconButtons": {
+    "description": "A section of the buttons demo."
+  },
+  "buttonDisabled": "Disabled",
+  "@buttonDisabled": {
+    "description": "A section of the buttons demo."
+  },
+  "fieldBorders": "The borders",
+  "@fieldBorders": {
+    "description": "A section of the text field demo."
+  },
+  "fieldUnderline": "Underlined",
+  "@fieldUnderline": {
+    "description": "A field label."
+  },
+  "fieldFilled": "Filled",
+  "@fieldFilled": {
+    "description": "A field label."
+  },
+  "fieldOutlined": "Outlined",
+  "@fieldOutlined": {
+    "description": "A field label."
+  },
+  "fieldDecorations": "The decoration",
+  "@fieldDecorations": {
+    "description": "A section of the text field demo."
+  },
+  "fieldName": "Name",
+  "@fieldName": {
+    "description": "A field label."
+  },
+  "fieldNameHint": "Ada Lovelace",
+  "@fieldNameHint": {
+    "description": "The hint of the name field."
+  },
+  "fieldNameHelper": "As on your badge",
+  "@fieldNameHelper": {
+    "description": "The helper of the name field."
+  },
+  "fieldEmail": "Email",
+  "@fieldEmail": {
+    "description": "A field label."
+  },
+  "fieldEmailInvalid": "Enter a valid email address",
+  "@fieldEmailInvalid": {
+    "description": "The error of an invalid email."
+  },
+  "fieldPassword": "Password",
+  "@fieldPassword": {
+    "description": "A field label."
+  },
+  "fieldShow": "Show the password",
+  "@fieldShow": {
+    "description": "The tooltip of the eye button."
+  },
+  "fieldHide": "Hide the password",
+  "@fieldHide": {
+    "description": "The tooltip of the eye button."
+  },
+  "fieldSearch": "Search",
+  "@fieldSearch": {
+    "description": "The hint of a search field."
+  },
+  "fieldMore": "Several lines, disabled",
+  "@fieldMore": {
+    "description": "A section of the text field demo."
+  },
+  "fieldMessage": "Message",
+  "@fieldMessage": {
+    "description": "A field label."
+  },
+  "fieldDisabled": "Disabled",
+  "@fieldDisabled": {
+    "description": "A field label."
+  },
+  "fieldDisabledText": "Read only text",
+  "@fieldDisabledText": {
+    "description": "The text of a disabled field."
+  },
+  "toggleCheckboxes": "Checkboxes",
+  "@toggleCheckboxes": {
+    "description": "A section of the toggles demo."
+  },
+  "toggleNews": "Send me the news",
+  "@toggleNews": {
+    "description": "A checkbox label."
+  },
+  "toggleTerms": "I accept the terms",
+  "@toggleTerms": {
+    "description": "A checkbox label."
+  },
+  "toggleSome": "Some of them (tristate)",
+  "@toggleSome": {
+    "description": "A checkbox label."
+  },
+  "toggleSwitches": "Switches",
+  "@toggleSwitches": {
+    "description": "A section of the toggles demo."
+  },
+  "toggleWifi": "Wi-Fi",
+  "@toggleWifi": {
+    "description": "A switch label."
+  },
+  "toggleBluetooth": "Bluetooth",
+  "@toggleBluetooth": {
+    "description": "A switch label."
+  },
+  "formContact": "A contact form",
+  "@formContact": {
+    "description": "A section of the form demo."
+  },
+  "formRequired": "Required",
+  "@formRequired": {
+    "description": "The error of an empty field."
+  },
+  "formConsent": "I agree to be contacted back",
+  "@formConsent": {
+    "description": "A checkbox label."
+  },
+  "formConsentRequired": "Please agree first",
+  "@formConsentRequired": {
+    "description": "The error of the consent checkbox."
+  },
+  "formSend": "Send",
+  "@formSend": {
+    "description": "A button label."
+  },
+  "formReset": "Reset",
+  "@formReset": {
+    "description": "A button label."
+  },
+  "formSent": "Sent, thank you {name}!",
+  "@formSent": {
+    "description": "After the form was sent.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gestureBox": "A box",
+  "@gestureBox": {
+    "description": "A section of the gesture demo."
+  },
+  "gestureTap": "Tap",
+  "@gestureTap": {
+    "description": "The last gesture."
+  },
+  "gestureDoubleTap": "Double tap",
+  "@gestureDoubleTap": {
+    "description": "The last gesture."
+  },
+  "gestureLongPress": "Long press",
+  "@gestureLongPress": {
+    "description": "The last gesture."
+  },
+  "gestureHint": "Tap, double tap or hold",
+  "@gestureHint": {
+    "description": "The text of the gesture box."
+  },
+  "stackBadge": "A badge",
+  "@stackBadge": {
+    "description": "A section of the stack demo."
+  },
+  "stackCaption": "A caption over a picture",
+  "@stackCaption": {
+    "description": "A section of the stack demo."
+  },
+  "stackCaptionText": "Placed by its edges",
+  "@stackCaptionText": {
+    "description": "The caption of the stack demo."
+  },
+  "demoRegistration": "A registration form as an event needs it: a contact and an address the browser fills in, dropdowns, radios, chips, tiles with a checkbox or a switch.",
+  "@demoRegistration": {
+    "description": "What a demo shows."
+  },
+  "regContact": "Contact",
+  "@regContact": {
+    "description": "A section of the registration form."
+  },
+  "regAutofillNote": "AutofillGroup, autofillHints: the browser or the device proposes your saved name, email, phone and address.",
+  "@regAutofillNote": {
+    "description": "Under the contact section of the registration form."
+  },
+  "regFirstName": "First name",
+  "@regFirstName": {
+    "description": "A field label."
+  },
+  "regLastName": "Last name",
+  "@regLastName": {
+    "description": "A field label."
+  },
+  "regPhone": "Phone",
+  "@regPhone": {
+    "description": "A field label."
+  },
+  "regPhoneInvalid": "Enter a valid phone number",
+  "@regPhoneInvalid": {
+    "description": "The error of the phone field."
+  },
+  "regOrganization": "Organization (optional)",
+  "@regOrganization": {
+    "description": "A field label."
+  },
+  "regBirthday": "Date of birth",
+  "@regBirthday": {
+    "description": "A field label."
+  },
+  "regBirthdayHint": "YYYY-MM-DD",
+  "@regBirthdayHint": {
+    "description": "The hint of the date of birth."
+  },
+  "regBirthdayInvalid": "Use the format YYYY-MM-DD",
+  "@regBirthdayInvalid": {
+    "description": "The error of the date of birth."
+  },
+  "regBirthdayPick": "Pick the date",
+  "@regBirthdayPick": {
+    "description": "The tooltip of the calendar button of the date of birth."
+  },
+  "regAddress": "Address",
+  "@regAddress": {
+    "description": "A section of the registration form."
+  },
+  "regStreet": "Street and number",
+  "@regStreet": {
+    "description": "A field label."
+  },
+  "regPostalCode": "Postal code",
+  "@regPostalCode": {
+    "description": "A field label."
+  },
+  "regCity": "City",
+  "@regCity": {
+    "description": "A field label."
+  },
+  "regCountry": "Country",
+  "@regCountry": {
+    "description": "A field label."
+  },
+  "regCountryBe": "Belgium",
+  "@regCountryBe": {
+    "description": "A country."
+  },
+  "regCountryCa": "Canada",
+  "@regCountryCa": {
+    "description": "A country."
+  },
+  "regCountryFr": "France",
+  "@regCountryFr": {
+    "description": "A country."
+  },
+  "regCountryDe": "Germany",
+  "@regCountryDe": {
+    "description": "A country."
+  },
+  "regCountryCh": "Switzerland",
+  "@regCountryCh": {
+    "description": "A country."
+  },
+  "regCountryUk": "United Kingdom",
+  "@regCountryUk": {
+    "description": "A country."
+  },
+  "regStay": "Your stay",
+  "@regStay": {
+    "description": "A section of the registration form."
+  },
+  "regRole": "Role",
+  "@regRole": {
+    "description": "A field label."
+  },
+  "regRoleHint": "Choose a role",
+  "@regRoleHint": {
+    "description": "The hint of the role dropdown."
+  },
+  "regRoleVolunteer": "Volunteer",
+  "@regRoleVolunteer": {
+    "description": "A role."
+  },
+  "regRoleArtist": "Artist",
+  "@regRoleArtist": {
+    "description": "A role."
+  },
+  "regRoleTechnician": "Technician",
+  "@regRoleTechnician": {
+    "description": "A role."
+  },
+  "regRoleGuest": "Guest",
+  "@regRoleGuest": {
+    "description": "A role."
+  },
+  "regDays": "Days on site",
+  "@regDays": {
+    "description": "A question of the registration form."
+  },
+  "regDayFri": "Friday",
+  "@regDayFri": {
+    "description": "A day."
+  },
+  "regDaySat": "Saturday",
+  "@regDaySat": {
+    "description": "A day."
+  },
+  "regDaySun": "Sunday",
+  "@regDaySun": {
+    "description": "A day."
+  },
+  "regMeals": "Meals",
+  "@regMeals": {
+    "description": "A question of the registration form."
+  },
+  "regMealLunch": "{day} lunch",
+  "@regMealLunch": {
+    "description": "A meal of a day.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "regMealDinner": "{day} dinner",
+  "@regMealDinner": {
+    "description": "A meal of a day.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "regMealsNone": "Choose your days first",
+  "@regMealsNone": {
+    "description": "When no day is chosen."
+  },
+  "regArrival": "Arrival",
+  "@regArrival": {
+    "description": "A question of the registration form: the day and the time of arrival."
+  },
+  "regArrivalDay": "Day",
+  "@regArrivalDay": {
+    "description": "The label of the field of the arrival day."
+  },
+  "regArrivalDayHelp": "Arrival day",
+  "@regArrivalDayHelp": {
+    "description": "The title of the date picker of the arrival day."
+  },
+  "regArrivalDayPick": "Pick the day",
+  "@regArrivalDayPick": {
+    "description": "The tooltip of the calendar button of the arrival day."
+  },
+  "regArrivalDayNote": "One of your days",
+  "@regArrivalDayNote": {
+    "description": "The help under the arrival day."
+  },
+  "regArrivalTime": "Time",
+  "@regArrivalTime": {
+    "description": "The label of the field of the arrival time."
+  },
+  "regArrivalTimeHelp": "Arrival time",
+  "@regArrivalTimeHelp": {
+    "description": "The title of the time picker of the arrival time."
+  },
+  "regArrivalTimePick": "Pick the time",
+  "@regArrivalTimePick": {
+    "description": "The tooltip of the clock button of the arrival time."
+  },
+  "regSize": "T-shirt size",
+  "@regSize": {
+    "description": "A question of the registration form."
+  },
+  "regTransport": "How do you come?",
+  "@regTransport": {
+    "description": "A question of the registration form."
+  },
+  "regTransportCar": "By car",
+  "@regTransportCar": {
+    "description": "A choice."
+  },
+  "regTransportCarNote": "Free seats can be offered to the other volunteers",
+  "@regTransportCarNote": {
+    "description": "Under the car choice."
+  },
+  "regTransportTrain": "By train",
+  "@regTransportTrain": {
+    "description": "A choice."
+  },
+  "regTransportBike": "By bike",
+  "@regTransportBike": {
+    "description": "A choice."
+  },
+  "regTransportOther": "Another way",
+  "@regTransportOther": {
+    "description": "A choice."
+  },
+  "regTransportOtherLabel": "Which one?",
+  "@regTransportOtherLabel": {
+    "description": "The field of the other choice."
+  },
+  "regChoiceRequired": "Choose an answer",
+  "@regChoiceRequired": {
+    "description": "The error of a question without an answer."
+  },
+  "regGuests": "People coming with you",
+  "@regGuests": {
+    "description": "A question of the registration form."
+  },
+  "regGuestsRange": "A number from {min} to {max}",
+  "@regGuestsRange": {
+    "description": "The error of a number out of its range.",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "regFood": "Food and health",
+  "@regFood": {
+    "description": "A section of the registration form."
+  },
+  "regDiets": "Diet",
+  "@regDiets": {
+    "description": "A question of the registration form."
+  },
+  "regDietVegetarian": "Vegetarian",
+  "@regDietVegetarian": {
+    "description": "A diet."
+  },
+  "regDietVegan": "Vegan",
+  "@regDietVegan": {
+    "description": "A diet."
+  },
+  "regDietGlutenFree": "Gluten free",
+  "@regDietGlutenFree": {
+    "description": "A diet."
+  },
+  "regDietNoPork": "No pork",
+  "@regDietNoPork": {
+    "description": "A diet."
+  },
+  "regHealth": "Allergies, health information (optional)",
+  "@regHealth": {
+    "description": "A field label."
+  },
+  "regHealthConsent": "I agree that this health information is kept for the event",
+  "@regHealthConsent": {
+    "description": "A checkbox label."
+  },
+  "regHealthConsentNote": "Asked because you gave a diet or health information",
+  "@regHealthConsentNote": {
+    "description": "Under the health consent."
+  },
+  "regPreferences": "Preferences",
+  "@regPreferences": {
+    "description": "A section of the registration form."
+  },
+  "regTasks": "I can help with",
+  "@regTasks": {
+    "description": "A question of the registration form."
+  },
+  "regTaskBar": "The bar",
+  "@regTaskBar": {
+    "description": "A task."
+  },
+  "regTaskWelcome": "The welcome desk",
+  "@regTaskWelcome": {
+    "description": "A task."
+  },
+  "regTaskSetup": "Setting up",
+  "@regTaskSetup": {
+    "description": "A task."
+  },
+  "regTaskCleanup": "Cleaning up",
+  "@regTaskCleanup": {
+    "description": "A task."
+  },
+  "regSchedule": "Email me my schedule",
+  "@regSchedule": {
+    "description": "A switch label."
+  },
+  "regScheduleNote": "A week before the event",
+  "@regScheduleNote": {
+    "description": "Under the schedule switch."
+  },
+  "regSharePhone": "Share my phone number with my team",
+  "@regSharePhone": {
+    "description": "A switch label."
+  },
+  "regNote": "A note for the organizers",
+  "@regNote": {
+    "description": "A field label."
+  },
+  "regCharter": "I have read and accept the volunteer charter",
+  "@regCharter": {
+    "description": "A checkbox label."
+  },
+  "regSubmit": "Register",
+  "@regSubmit": {
+    "description": "A button label."
+  },
+  "regFix": "Some answers are missing or wrong",
+  "@regFix": {
+    "description": "After a submit with errors."
+  },
+  "regDone": "Registered, thank you {name}!",
+  "@regDone": {
+    "description": "After the registration.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "regRecap": "What was sent",
+  "@regRecap": {
+    "description": "A section of the registration form."
+  },
+  "regYes": "Yes",
+  "@regYes": {
+    "description": "A value of the recap."
+  },
+  "regNo": "No",
+  "@regNo": {
+    "description": "A value of the recap."
+  }
+}

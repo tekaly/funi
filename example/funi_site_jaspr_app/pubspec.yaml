@@ -1,0 +1,39 @@
+name: funi_site_jaspr_app
+description: >-
+  The landing page of funi (funi_site) as html: each page (en, fr, 404)
+  rendered on the VM by tool/build_site.dart (search engines read it before
+  any script), then hydrated by the jaspr client build of the same app.
+version: 0.1.5
+publish_to: none
+environment:
+  sdk: ^3.12.0
+resolution: workspace
+
+dependencies:
+  # A caret: `jaspr build` refuses a constraint allowing the next minor.
+  jaspr: ^0.24.0-beta.0
+  funi_site:
+    path: ../funi_site
+  funi_ui_jaspr:
+    path: ../../funi_ui_jaspr
+  # The language of the page (<html lang>).
+  universal_web: ">=1.1.0"
+
+dev_dependencies:
+  build_runner: ">=2.15.1"
+  build_web_compilers: ">=4.8.11"
+  jaspr_builder: ">=0.24.0-beta.0"
+  jaspr_cli: ">=0.24.0-beta.0"
+  # The build tool.
+  dev_build: ">=1.1.15"
+  funi_ui:
+    path: ../../funi_ui
+  jaspr_test: ">=0.24.0-beta.0"
+  path: ">=1.9.0"
+  tekartik_lints:
+    git:
+      url: https://github.com/tekartik/common.dart
+      path: packages/lints
+
+jaspr:
+  mode: client

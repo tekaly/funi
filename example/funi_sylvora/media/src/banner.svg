@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="360" viewBox="0 0 1080 360">
+<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#145A37"/>
+    <stop offset="0.6" stop-color="#1F7A4D"/>
+    <stop offset="1" stop-color="#2E9460"/>
+  </linearGradient>
+</defs>
+<rect width="1080" height="360" fill="url(#sky)"/>
+<circle cx="905" cy="92" r="84" fill="#FFEA28" opacity="0.16"/>
+<circle cx="905" cy="92" r="54" fill="#FFEA28"/>
+<path d="M0 330 C 240 316 480 280 700 262 C 860 250 980 256 1080 246 V360 H0 Z" fill="#2E9460" opacity="0.6"/>
+<path d="M730.0 172 L 748.24 225.76 H 740.26 L 758.5 300 H 701.5 L 719.74 225.76 H 711.76 Z" fill="#0B3B23"/>
+<path d="M788.0 193 L 806.56 237.94 H 798.44 L 817.0 300 H 759.0 L 777.56 237.94 H 769.44 Z" fill="#0B3B23"/>
+<path d="M1000.0 192 L 1015.04 237.36 H 1008.46 L 1023.5 300 H 976.5 L 991.54 237.36 H 984.96 Z" fill="#0B3B23"/>
+<path d="M1052.0 143 L 1070.88 208.94 H 1062.62 L 1081.5 300 H 1022.5 L 1041.38 208.94 H 1033.12 Z" fill="#0B3B23"/>
+<rect x="940" y="146" width="16" height="70" fill="#0B3B23"/>
+<path d="M818 214 L 898 172 L 978 214 Z" fill="#0B3B23"/>
+<rect x="826" y="210" width="144" height="92" fill="#0B3B23"/>
+<rect x="840" y="226" width="12" height="18" rx="2" fill="#FFEA28" opacity="0.85"/>
+<rect x="866" y="226" width="12" height="18" rx="2" fill="#FFEA28" opacity="0.85"/>
+<rect x="892" y="226" width="12" height="18" rx="2" fill="#FFEA28" opacity="0.85"/>
+<rect x="918" y="226" width="12" height="18" rx="2" fill="#FFEA28" opacity="0.85"/>
+<rect x="944" y="226" width="12" height="18" rx="2" fill="#FFEA28" opacity="0.85"/>
+<rect x="840" y="258" width="12" height="18" rx="2" fill="#FFEA28" opacity="0.85"/>
+<rect x="866" y="258" width="12" height="18" rx="2" fill="#FFEA28" opacity="0.85"/>
+<rect x="892" y="258" width="12" height="18" rx="2" fill="#FFEA28" opacity="0.85"/>
+<rect x="918" y="258" width="12" height="18" rx="2" fill="#FFEA28" opacity="0.85"/>
+<rect x="944" y="258" width="12" height="18" rx="2" fill="#FFEA28" opacity="0.85"/>
+<path d="M0 352 C 300 344 560 312 800 300 C 940 294 1020 298 1080 294 V360 H0 Z" fill="#0F4A2D"/>
+<path d="M0 346 C 320 338 620 320 1080 314 L 1080 324 C 620 330 320 348 0 356 Z" fill="#8FD3F0" opacity="0.6"/>
+<text x="60" y="88" font-family="'Noto Sans', 'DejaVu Sans', sans-serif" font-size="26" font-weight="700" letter-spacing="1.5" fill="#FFEA28">TIERS-LIEU NATURE ET CULTURE</text>
+<text x="58" y="168" font-family="'Noto Sans', 'DejaVu Sans', sans-serif" font-size="58" font-weight="800" fill="#FFFFFF">Un jardin, des ateliers</text>
+<text x="58" y="236" font-family="'Noto Sans', 'DejaVu Sans', sans-serif" font-size="58" font-weight="800" fill="#FFFFFF">au bord de la rivière</text>
+<text x="60" y="290" font-family="'Noto Sans', 'DejaVu Sans', sans-serif" font-size="26" fill="#E3F5E9">Jardin partagé, résidences, cantine : venez à Sylvora</text>
+</svg>

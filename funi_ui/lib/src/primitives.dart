@@ -1,0 +1,1327 @@
+import 'dart:math' as math;
+
+import 'package:meta/meta.dart';
+
+import 'button_style.dart';
+import 'decoration.dart';
+import 'foundation.dart';
+import 'framework.dart';
+import 'geometry.dart';
+import 'icons.dart';
+import 'input_decoration.dart';
+import 'localizations.dart';
+import 'painting.dart';
+import 'router.dart';
+import 'text_input.dart';
+import 'text_span.dart';
+import 'theme.dart';
+import 'widget_state.dart';
+
+part 'buttons.dart';
+part 'inputs.dart';
+part 'selection.dart';
+
+/// A widget each renderer maps to its native equivalent.
+///
+/// Sealed: a renderer switches over the primitives with no default case, so
+/// adding a primitive is a compile error in every renderer until it maps it.
+sealed class PrimitiveWidget extends Widget {
+  const PrimitiveWidget({super.key});
+}
+
+// ---------------------------------------------------------------------------
+// Text and icons.
+
+/// A run of text with a single style, or a rich text ([Text.rich]), as a
+/// Flutter `Text`.
+class Text extends PrimitiveWidget {
+  /// Creates a text widget.
+  const Text(
+    String this.data, {
+    super.key,
+    this.style,
+    this.textAlign,
+    this.maxLines,
+    this.overflow,
+  }) : textSpan = null;
+
+  /// Creates a rich text: spans of their own styles (bold words, links...),
+  /// on top of [style] and the inherited style.
+  const Text.rich(
+    InlineSpan this.textSpan, {
+    super.key,
+    this.style,
+    this.textAlign,
+    this.maxLines,
+    this.overflow,
+  }) : data = null;
+
+  /// The text to display, null for a rich text.
+  final String? data;
+
+  /// The spans to display, null for a plain text.
+  final InlineSpan? textSpan;
+
+  /// Overrides the inherited text style (only its non null fields).
+  final TextStyle? style;
+
+  /// How the lines are aligned (start by default).
+  final TextAlign? textAlign;
+
+  /// The maximum number of lines, unlimited when null.
+  final int? maxLines;
+
+  /// How a text cut by [maxLines] ends.
+  final TextOverflow? overflow;
+}
+
+/// A Material icon, as a Flutter `Icon`.
+class Icon extends PrimitiveWidget {
+  /// Creates an icon.
+  const Icon(this.icon, {super.key, this.size, this.color, this.semanticLabel});
+
+  /// The icon to display.
+  final IconData? icon;
+
+  /// The size in logical pixels (24 by default).
+  final double? size;
+
+  /// The color (the inherited icon color by default).
+  final Color? color;
+
+  /// The label read by screen readers.
+  final String? semanticLabel;
+}
+
+/// An image, as a Flutter `Image`: loaded from the network
+/// ([Image.network]) or bundled with the app ([Image.asset]).
+class Image extends PrimitiveWidget {
+  /// An image of [image].
+  const Image({
+    super.key,
+    required this.image,
+    this.width,
+    this.height,
+    this.fit,
+    this.semanticLabel,
+  });
+
+  /// An image loaded from the url [src].
+  Image.network(
+    String src, {
+    super.key,
+    this.width,
+    this.height,
+    this.fit,
+    this.semanticLabel,
+  }) : image = NetworkImage(src);
+
+  /// An image bundled with the app: [name] in the `lib/` folder of
+  /// [package] (see [AssetImage]).
+  Image.asset(
+    String name, {
+    super.key,
+    String? package,
+    this.width,
+    this.height,
+    this.fit,
+    this.semanticLabel,
+  }) : image = AssetImage(name, package: package);
+
+  /// Where the image comes from.
+  final ImageProvider image;
+
+  /// The width, the image's own (scaled to fit) when null.
+  final double? width;
+
+  /// The height, the image's own (scaled to fit) when null.
+  final double? height;
+
+  /// How the image fits its box ([BoxFit.scaleDown] when null, as Flutter).
+  final BoxFit? fit;
+
+  /// The description read by screen readers.
+  final String? semanticLabel;
+}
+
+// ---------------------------------------------------------------------------
+// Layout.
+
+/// Centers its child, as a Flutter `Center`: it takes all the space it can.
+class Center extends PrimitiveWidget {
+  /// Creates a widget that centers its child.
+  const Center({super.key, this.child});
+
+  /// The widget below this widget in the tree.
+  final Widget? child;
+}
+
+/// How the children of a [Flex] are placed along its main axis.
+enum MainAxisAlignment {
+  /// At the start.
+  start,
+
+  /// At the end.
+  end,
+
+  /// In the middle.
+  center,
+
+  /// Free space evenly between the children.
+  spaceBetween,
+
+  /// Free space evenly between the children, half of it before the first
+  /// and after the last.
+  spaceAround,
+
+  /// Free space evenly between, before and after the children.
+  spaceEvenly,
+}
+
+/// How the children of a [Flex] are placed along its cross axis.
+enum CrossAxisAlignment {
+  /// At the start.
+  start,
+
+  /// At the end.
+  end,
+
+  /// In the middle.
+  center,
+
+  /// Filling the cross axis.
+  stretch,
+}
+
+/// How much space a [Flex] takes along its main axis.
+enum MainAxisSize {
+  /// As little as its children need.
+  min,
+
+  /// All the space it can.
+  max,
+}
+
+/// A direction of layout.
+enum Axis {
+  /// Left to right.
+  horizontal,
+
+  /// Top to bottom.
+  vertical,
+}
+
+/// Lays out its children in a line, as a Flutter `Flex`: a [Row] or a
+/// [Column].
+sealed class Flex extends PrimitiveWidget {
+  const Flex({
+    super.key,
+    this.mainAxisAlignment = MainAxisAlignment.start,
+    this.crossAxisAlignment = CrossAxisAlignment.center,
+    this.mainAxisSize = MainAxisSize.max,
+    this.children = const <Widget>[],
+  });
+
+  /// The main axis.
+  Axis get direction;
+
+  /// How the children are placed along the main axis.
+  final MainAxisAlignment mainAxisAlignment;
+
+  /// How the children are placed along the cross axis.
+  final CrossAxisAlignment crossAxisAlignment;
+
+  /// How much space the line takes along its main axis.
+  final MainAxisSize mainAxisSize;
+
+  /// The widgets below this widget in the tree; an [Expanded] child shares
+  /// the free space.
+  final List<Widget> children;
+}
+
+/// Lays out its children horizontally, as a Flutter `Row`.
+class Row extends Flex {
+  /// Creates a horizontal array of children.
+  const Row({
+    super.key,
+    super.mainAxisAlignment,
+    super.crossAxisAlignment,
+    super.mainAxisSize,
+    super.children,
+  });
+
+  @override
+  Axis get direction => Axis.horizontal;
+}
+
+/// Lays out its children vertically, as a Flutter `Column`.
+class Column extends Flex {
+  /// Creates a vertical array of children.
+  const Column({
+    super.key,
+    super.mainAxisAlignment,
+    super.crossAxisAlignment,
+    super.mainAxisSize,
+    super.children,
+  });
+
+  @override
+  Axis get direction => Axis.vertical;
+}
+
+/// How a [Flexible] child uses its share of the free space, as a Flutter
+/// `FlexFit`.
+enum FlexFit {
+  /// It fills its share.
+  tight,
+
+  /// It is at most its share (and may shrink to it).
+  loose,
+}
+
+/// A child of a [Row] or a [Column] that is at most a share of its free
+/// space, as a Flutter `Flexible`: a text that wraps or shrinks instead of
+/// overflowing. It must be a child of the [Flex] (only stateless and
+/// stateful widgets may come between them).
+class Flexible extends PrimitiveWidget {
+  /// Creates a flexible child.
+  const Flexible({
+    super.key,
+    this.flex = 1,
+    this.fit = FlexFit.loose,
+    required this.child,
+  });
+
+  /// The share of the free space, relative to the other flexible children.
+  final int flex;
+
+  /// Whether the child fills its share.
+  final FlexFit fit;
+
+  /// The widget below this widget in the tree.
+  final Widget child;
+}
+
+/// A child of a [Row] or a [Column] that fills a share of its free space,
+/// as a Flutter `Expanded` (a tight [Flexible]).
+class Expanded extends Flexible {
+  /// Creates a child filling a share of the free space.
+  const Expanded({super.key, super.flex, required super.child})
+    : super(fit: FlexFit.tight);
+}
+
+/// A box of a given size, as a Flutter `SizedBox`: a gap without child.
+class SizedBox extends PrimitiveWidget {
+  /// Creates a box of a fixed size (each null dimension follows the child).
+  const SizedBox({super.key, this.width, this.height, this.child});
+
+  /// A box of size zero.
+  const SizedBox.shrink({super.key, this.child}) : width = 0, height = 0;
+
+  /// A square box of side [dimension] (null follows the child).
+  const SizedBox.square({super.key, this.child, double? dimension})
+    : width = dimension,
+      height = dimension;
+
+  /// The width.
+  final double? width;
+
+  /// The height.
+  final double? height;
+
+  /// The widget below this widget in the tree, given the box size.
+  final Widget? child;
+}
+
+/// Insets its child by [padding], as a Flutter `Padding`.
+class Padding extends PrimitiveWidget {
+  /// Creates a padding.
+  const Padding({super.key, required this.padding, this.child});
+
+  /// The space around the child.
+  final EdgeInsets padding;
+
+  /// The widget below this widget in the tree.
+  final Widget? child;
+}
+
+/// A box with a size, constraints, a padding, a margin and a decoration, as
+/// a Flutter `Container`.
+class Container extends PrimitiveWidget {
+  /// Creates a container ([color] and [decoration] are exclusive).
+  const Container({
+    super.key,
+    this.padding,
+    this.margin,
+    this.color,
+    this.decoration,
+    this.width,
+    this.height,
+    this.constraints,
+    this.child,
+  }) : assert(
+         color == null || decoration == null,
+         'color is a shorthand of BoxDecoration(color: color)',
+       );
+
+  /// The space inside the decoration, around the child.
+  final EdgeInsets? padding;
+
+  /// The space outside the decoration.
+  final EdgeInsets? margin;
+
+  /// The background color.
+  final Color? color;
+
+  /// The background, border, corners and shadows.
+  final BoxDecoration? decoration;
+
+  /// The width, margin excluded.
+  final double? width;
+
+  /// The height, margin excluded.
+  final double? height;
+
+  /// Extra size limits, margin excluded.
+  final BoxConstraints? constraints;
+
+  /// The widget below this widget in the tree.
+  final Widget? child;
+}
+
+/// Clips its child to a rounded rectangle, as a Flutter `ClipRRect`.
+class ClipRRect extends PrimitiveWidget {
+  /// Creates a rounded rectangle clip.
+  const ClipRRect({
+    super.key,
+    this.borderRadius = BorderRadius.zero,
+    this.child,
+  });
+
+  /// The corners of the clip.
+  final BorderRadius borderRadius;
+
+  /// The widget below this widget in the tree.
+  final Widget? child;
+}
+
+/// Sizes its child to its intrinsic height, as a Flutter `IntrinsicHeight`:
+/// a [Row] child with [CrossAxisAlignment.stretch] gives its children the
+/// height of the tallest.
+class IntrinsicHeight extends PrimitiveWidget {
+  /// Creates an intrinsic height box.
+  const IntrinsicHeight({super.key, this.child});
+
+  /// The widget below this widget in the tree.
+  final Widget? child;
+}
+
+/// How the runs of a [Wrap] and the children of a run are placed along the
+/// main axis, as a Flutter `WrapAlignment`.
+enum WrapAlignment {
+  /// At the start.
+  start,
+
+  /// At the end.
+  end,
+
+  /// In the middle.
+  center,
+
+  /// Free space evenly between the children.
+  spaceBetween,
+
+  /// Free space evenly between, half of it at the ends.
+  spaceAround,
+
+  /// Free space evenly between and at the ends.
+  spaceEvenly,
+}
+
+/// How the children of a run of a [Wrap] are placed along the cross axis,
+/// as a Flutter `WrapCrossAlignment`.
+enum WrapCrossAlignment {
+  /// At the start.
+  start,
+
+  /// At the end.
+  end,
+
+  /// In the middle.
+  center,
+}
+
+/// Lays out its children in horizontal runs, starting a new run when there
+/// is no room left, as a Flutter `Wrap` (horizontal only).
+class Wrap extends PrimitiveWidget {
+  /// Creates a wrap.
+  const Wrap({
+    super.key,
+    this.alignment = WrapAlignment.start,
+    this.spacing = 0,
+    this.runSpacing = 0,
+    this.crossAxisAlignment = WrapCrossAlignment.start,
+    this.children = const <Widget>[],
+  });
+
+  /// How the children of a run are placed horizontally.
+  final WrapAlignment alignment;
+
+  /// The gap between the children of a run.
+  final double spacing;
+
+  /// The gap between the runs.
+  final double runSpacing;
+
+  /// How the children of a run are placed vertically.
+  final WrapCrossAlignment crossAxisAlignment;
+
+  /// The widgets below this widget in the tree.
+  final List<Widget> children;
+}
+
+/// Places its child at [alignment] within itself, as a Flutter `Align`: it
+/// takes all the space it can ([Center] is an `Align` at the center).
+class Align extends PrimitiveWidget {
+  /// Creates an alignment box.
+  const Align({super.key, this.alignment = Alignment.center, this.child});
+
+  /// Where the child goes.
+  final Alignment alignment;
+
+  /// The widget below this widget in the tree, at its own size.
+  final Widget? child;
+}
+
+/// How a [Stack] sizes its children that are not [Positioned], as a Flutter
+/// `StackFit`.
+enum StackFit {
+  /// At most the size of the stack, their own size within it.
+  loose,
+
+  /// The size of the stack.
+  expand,
+}
+
+/// Whether a widget clips what its children paint outside of it, as a
+/// Flutter `Clip`.
+enum Clip {
+  /// No clip: a child may paint outside.
+  none,
+
+  /// Clipped, without anti-aliasing.
+  hardEdge,
+
+  /// Clipped, with anti-aliasing.
+  antiAlias,
+}
+
+/// Puts its children on top of each other, as a Flutter `Stack`: the first
+/// child at the bottom; the [Positioned] ones placed from its edges, the
+/// others at [alignment]. It is as big as its largest child that is not
+/// positioned.
+///
+/// On the web, a css grid of a single cell holds the children that are not
+/// positioned, the positioned ones are `position: absolute`; all of them
+/// paint in their order, as Flutter's.
+class Stack extends PrimitiveWidget {
+  /// Creates a stack.
+  const Stack({
+    super.key,
+    this.alignment = Alignment.topLeft,
+    this.fit = StackFit.loose,
+    this.clipBehavior = Clip.hardEdge,
+    this.children = const <Widget>[],
+  });
+
+  /// Where the children that are not positioned go.
+  final Alignment alignment;
+
+  /// How the children that are not positioned are sized.
+  final StackFit fit;
+
+  /// Whether what the children paint outside of the stack is clipped.
+  final Clip clipBehavior;
+
+  /// The widgets below this widget in the tree, bottom first.
+  final List<Widget> children;
+}
+
+/// Places a child of a [Stack] from the edges of the stack, as a Flutter
+/// `Positioned`. It must be a child of the stack (only stateless and
+/// stateful widgets may come between them). Without a width nor both a
+/// left and a right, the child has its own width (the same for the
+/// height).
+class Positioned extends PrimitiveWidget {
+  /// Creates a positioned child: at most two of [left], [right] and
+  /// [width], at most two of [top], [bottom] and [height].
+  const Positioned({
+    super.key,
+    this.left,
+    this.top,
+    this.right,
+    this.bottom,
+    this.width,
+    this.height,
+    required this.child,
+  }) : assert(left == null || right == null || width == null),
+       assert(top == null || bottom == null || height == null);
+
+  /// A child filling the stack, less the given distances.
+  const Positioned.fill({
+    super.key,
+    double this.left = 0,
+    double this.top = 0,
+    double this.right = 0,
+    double this.bottom = 0,
+    required this.child,
+  }) : width = null,
+       height = null;
+
+  /// The distance from the left edge of the stack.
+  final double? left;
+
+  /// The distance from the top edge of the stack.
+  final double? top;
+
+  /// The distance from the right edge of the stack.
+  final double? right;
+
+  /// The distance from the bottom edge of the stack.
+  final double? bottom;
+
+  /// The width of the child.
+  final double? width;
+
+  /// The height of the child.
+  final double? height;
+
+  /// The widget below this widget in the tree.
+  final Widget child;
+}
+
+/// Calls its callbacks on the gestures of the pointer on its child, as a
+/// Flutter `GestureDetector`: no ink, no cursor, no keyboard (a button is an
+/// `InkWell` or a Material button).
+///
+/// With an [onDoubleTap], a tap is reported once the double tap time is
+/// over (300ms, as Flutter's), so a double tap is not two taps first. A long
+/// press is a pointer held 500ms without moving away (18px).
+class GestureDetector extends PrimitiveWidget {
+  /// Creates a gesture detector.
+  const GestureDetector({
+    super.key,
+    this.onTap,
+    this.onDoubleTap,
+    this.onLongPress,
+    this.child,
+  });
+
+  /// Called on a tap.
+  final VoidCallback? onTap;
+
+  /// Called on two taps in a row.
+  final VoidCallback? onDoubleTap;
+
+  /// Called on a long press.
+  final VoidCallback? onLongPress;
+
+  /// The widget below this widget in the tree.
+  final Widget? child;
+}
+
+// ---------------------------------------------------------------------------
+// Scrolling.
+
+/// A box in which a single widget can be scrolled vertically, as a Flutter
+/// `SingleChildScrollView`.
+class SingleChildScrollView extends PrimitiveWidget {
+  /// Creates a scrolling box.
+  const SingleChildScrollView({super.key, this.padding, this.child});
+
+  /// The space around the child, scrolled with it.
+  final EdgeInsets? padding;
+
+  /// The widget below this widget in the tree, as tall as it needs.
+  final Widget? child;
+}
+
+/// A vertical scrolling list, as a Flutter `ListView`: of [children] (all
+/// built), or of the items of an [itemBuilder] ([ListView.builder],
+/// [ListView.separated]), built as they come into view.
+class ListView extends PrimitiveWidget {
+  /// Creates a scrolling list of [children].
+  const ListView({super.key, this.padding, this.children = const <Widget>[]})
+    : itemBuilder = null,
+      itemCount = null;
+
+  /// Creates a scrolling list whose items are built when they come into
+  /// view (Flutter builds what the list shows and 250px more, the web
+  /// renderer by batches near the end): [itemCount] items, or until
+  /// [itemBuilder] returns null.
+  const ListView.builder({
+    super.key,
+    this.padding,
+    required NullableIndexedWidgetBuilder this.itemBuilder,
+    this.itemCount,
+  }) : children = const <Widget>[];
+
+  /// Creates a scrolling list of [itemCount] items with a separator between
+  /// two, both built when they come into view.
+  ListView.separated({
+    super.key,
+    this.padding,
+    required IndexedWidgetBuilder itemBuilder,
+    required IndexedWidgetBuilder separatorBuilder,
+    required int itemCount,
+  }) : children = const <Widget>[],
+       itemCount = math.max(0, itemCount * 2 - 1),
+       itemBuilder = ((context, index) => index.isEven
+           ? itemBuilder(context, index ~/ 2)
+           : separatorBuilder(context, index ~/ 2));
+
+  /// The space around the children, scrolled with them.
+  final EdgeInsets? padding;
+
+  /// The widgets of the list, each as wide as the list (unless built by
+  /// [itemBuilder]).
+  final List<Widget> children;
+
+  /// Builds the item of an index ([ListView.builder]), null past the end.
+  final NullableIndexedWidgetBuilder? itemBuilder;
+
+  /// The number of items of [itemBuilder], unbounded when null.
+  final int? itemCount;
+}
+
+// ---------------------------------------------------------------------------
+// Material.
+
+/// A Material Design app, as a Flutter `MaterialApp`: the root of the app,
+/// it applies [theme] to [home], or to the screens of a router
+/// ([MaterialApp.router]).
+class MaterialApp extends PrimitiveWidget {
+  /// Creates a Material app.
+  const MaterialApp({
+    super.key,
+    this.title = '',
+    this.theme,
+    this.darkTheme,
+    this.themeMode = ThemeMode.system,
+    this.home,
+    this.debugShowCheckedModeBanner = true,
+    this.locale,
+    this.supportedLocales = const <Locale>[Locale('en', 'US')],
+    this.localizationsDelegates,
+    this.localeResolutionCallback,
+    this.fonts = const [],
+  }) : routeInformationParser = null,
+       routerDelegate = null;
+
+  /// Creates a Material app whose screens follow the url: [routerDelegate]
+  /// builds the current one; with a [routeInformationParser], the app
+  /// starts at the url it is opened with and shows the url of each screen
+  /// (the hash of the page on the web, `#/actualites/42`; the browser back
+  /// and forward buttons move in the history).
+  const MaterialApp.router({
+    super.key,
+    this.title = '',
+    this.theme,
+    this.darkTheme,
+    this.themeMode = ThemeMode.system,
+    this.routeInformationParser,
+    required RouterDelegate<Object> this.routerDelegate,
+    this.debugShowCheckedModeBanner = true,
+    this.locale,
+    this.supportedLocales = const <Locale>[Locale('en', 'US')],
+    this.localizationsDelegates,
+    this.localeResolutionCallback,
+    this.fonts = const [],
+  }) : home = null;
+
+  /// The title of the app (the window or the browser tab).
+  final String title;
+
+  /// The theme of the app ([ThemeData.fallback] by default).
+  final ThemeData? theme;
+
+  /// The theme in dark mode ([themeMode]), [theme] when null.
+  final ThemeData? darkTheme;
+
+  /// Which theme is used: [darkTheme] when dark, or when [ThemeMode.system]
+  /// and the platform is dark (the device's setting, the browser's
+  /// `prefers-color-scheme`).
+  final ThemeMode themeMode;
+
+  /// The theme used for [platformBrightness], as Flutter's `MaterialApp`
+  /// chooses (the renderers call it).
+  ThemeData themeFor(Brightness platformBrightness) {
+    final darkTheme = this.darkTheme;
+    final dark =
+        themeMode == ThemeMode.dark ||
+        (themeMode == ThemeMode.system &&
+            platformBrightness == Brightness.dark);
+    if (dark && darkTheme != null) {
+      return darkTheme;
+    }
+    return theme ?? ThemeData.fallback();
+  }
+
+  /// The first screen of the app.
+  final Widget? home;
+
+  /// The url of each configuration of [routerDelegate] and back.
+  final RouteInformationParser<Object>? routeInformationParser;
+
+  /// Holds and builds the current screen ([MaterialApp.router]).
+  final RouterDelegate<Object>? routerDelegate;
+
+  /// The locale of the app, the user's (the device, the browser) resolved
+  /// against [supportedLocales] when null.
+  final Locale? locale;
+
+  /// The locales of the app, the first one the default.
+  final Iterable<Locale> supportedLocales;
+
+  /// The delegates of the messages of the app (gen-l10n's
+  /// `localizationsDelegates`), read with `Localizations.of` below the app.
+  final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
+
+  /// Chooses the locale for the user's first preferred one, the basic
+  /// resolution when null (or when it returns null).
+  final LocaleResolutionCallback? localeResolutionCallback;
+
+  /// Whether Flutter shows its debug banner (ignored by the web renderers).
+  final bool debugShowCheckedModeBanner;
+
+  /// The font files of the app, by family (funi only, see [FontAsset]):
+  /// the text styles name the families, these files back them on both
+  /// renderers.
+  final List<FontAsset> fonts;
+}
+
+/// The basic Material layout of a screen, as a Flutter `Scaffold`: an app
+/// bar on top, the body filling the rest, a bottom navigation bar, a
+/// floating action button at the bottom end of the body.
+class Scaffold extends PrimitiveWidget {
+  /// Creates a scaffold.
+  const Scaffold({
+    super.key,
+    this.appBar,
+    this.body,
+    this.floatingActionButton,
+    this.bottomNavigationBar,
+    this.backgroundColor,
+  });
+
+  /// The bar on top, usually an [AppBar].
+  final Widget? appBar;
+
+  /// The content of the screen, given the space between the bars (it does
+  /// not scroll by itself: use a [ListView]).
+  final Widget? body;
+
+  /// The button floating above the body, at the bottom end.
+  final Widget? floatingActionButton;
+
+  /// The bar at the bottom, as tall as it needs.
+  final Widget? bottomNavigationBar;
+
+  /// The background (the theme surface by default).
+  final Color? backgroundColor;
+}
+
+/// A Material app bar, as a Flutter `AppBar`.
+class AppBar extends PrimitiveWidget {
+  /// Creates an app bar.
+  const AppBar({
+    super.key,
+    this.title,
+    this.actions,
+    this.backgroundColor,
+    this.foregroundColor,
+    this.toolbarHeight,
+    this.centerTitle,
+  });
+
+  /// The main widget of the bar, usually a [Text], on one line.
+  final Widget? title;
+
+  /// The widgets after the title, usually icon buttons.
+  final List<Widget>? actions;
+
+  /// The background (the theme surface by default).
+  final Color? backgroundColor;
+
+  /// The color of the title and the icons (the theme on surface by default).
+  final Color? foregroundColor;
+
+  /// The height of the bar (56 by default).
+  final double? toolbarHeight;
+
+  /// Whether the title is centered (null: as the platform, so set it for
+  /// the same bar everywhere; Flutter centers it on iOS and macOS).
+  final bool? centerTitle;
+}
+
+/// A Material floating action button, as a Flutter `FloatingActionButton`.
+class FloatingActionButton extends PrimitiveWidget {
+  /// Creates a floating action button.
+  const FloatingActionButton({
+    super.key,
+    required this.onPressed,
+    this.tooltip,
+    this.backgroundColor,
+    this.foregroundColor,
+    this.child,
+  });
+
+  /// Called when the button is pressed; null disables the button.
+  final VoidCallback? onPressed;
+
+  /// The text shown on hover or long press, and read by screen readers.
+  final String? tooltip;
+
+  /// The background (the theme primary container by default).
+  final Color? backgroundColor;
+
+  /// The color of the child (the theme on primary container by default).
+  final Color? foregroundColor;
+
+  /// The content of the button, usually an [Icon].
+  final Widget? child;
+}
+
+/// A Material surface, as a Flutter `Material`: the ink of an [InkWell]
+/// below is painted on it.
+class Material extends PrimitiveWidget {
+  /// Creates a Material surface.
+  const Material({
+    super.key,
+    this.color,
+    this.elevation = 0,
+    this.borderRadius,
+    this.child,
+  });
+
+  /// The color (the theme surface when null).
+  final Color? color;
+
+  /// The elevation, the size of the shadow.
+  final double elevation;
+
+  /// The corners.
+  final BorderRadius? borderRadius;
+
+  /// The widget below this widget in the tree.
+  final Widget? child;
+}
+
+/// A rectangular area that responds to touch with an ink reaction, as a
+/// Flutter `InkWell`. Put it in a [Material] (or a [Card]) of the color of
+/// the area: Flutter paints the ink on the nearest Material below, a
+/// colored [Container] in between hides it.
+class InkWell extends PrimitiveWidget {
+  /// Creates an ink well.
+  const InkWell({super.key, this.onTap, this.borderRadius, this.child});
+
+  /// Called on a tap (a click, or Enter and Space on the web); null
+  /// disables it.
+  final VoidCallback? onTap;
+
+  /// The corners of the ink reaction.
+  final BorderRadius? borderRadius;
+
+  /// The widget below this widget in the tree.
+  final Widget? child;
+}
+
+/// A Material card, as a Flutter `Card`: a rounded surface with a shadow.
+class Card extends PrimitiveWidget {
+  /// Creates a card.
+  const Card({
+    super.key,
+    this.color,
+    this.elevation,
+    this.shape,
+    this.margin,
+    this.child,
+  });
+
+  /// The color (the theme surface container low by default).
+  final Color? color;
+
+  /// The elevation (1 by default).
+  final double? elevation;
+
+  /// The shape (12 rounded corners by default).
+  final ShapeBorder? shape;
+
+  /// The space around the card (4 by default).
+  final EdgeInsets? margin;
+
+  /// The widget below this widget in the tree.
+  final Widget? child;
+}
+
+/// A thin horizontal line with padding on each side, as a Flutter
+/// `Divider`.
+class Divider extends PrimitiveWidget {
+  /// Creates a divider.
+  const Divider({
+    super.key,
+    this.height,
+    this.thickness,
+    this.indent,
+    this.endIndent,
+    this.color,
+  });
+
+  /// The height of the divider, the line in its middle (16 by default).
+  final double? height;
+
+  /// The thickness of the line (1 by default).
+  final double? thickness;
+
+  /// The space before the line.
+  final double? indent;
+
+  /// The space after the line.
+  final double? endIndent;
+
+  /// The color of the line (the theme outline variant by default).
+  final Color? color;
+}
+
+/// A circular progress indicator, as Flutter's (Material 3, its 2023
+/// look): a spinning arc while [value] is null, the arc of [value] (0 to 1)
+/// otherwise. 36 x 36 by default, the size of its box when it gets one (a
+/// `SizedBox.square(dimension: 18)` around it).
+class CircularProgressIndicator extends PrimitiveWidget {
+  /// Creates a circular progress indicator.
+  const CircularProgressIndicator({
+    super.key,
+    this.value,
+    this.backgroundColor,
+    this.color,
+    this.strokeWidth,
+    this.semanticsLabel,
+  });
+
+  /// The progress, 0 to 1; null spins (indeterminate).
+  final double? value;
+
+  /// The color of the circle under the arc (none by default).
+  final Color? backgroundColor;
+
+  /// The color of the arc (the theme primary by default).
+  final Color? color;
+
+  /// The width of the arc (4 by default).
+  final double? strokeWidth;
+
+  /// What a screen reader says.
+  final String? semanticsLabel;
+}
+
+/// A row of a list: a title, an optional subtitle, a leading and a trailing
+/// widget, as a Flutter `ListTile` (Material 3 sizes: 56 high on one line,
+/// 72 on two, 88 on three; 16 before, 24 after).
+///
+/// Tappable, it paints its ink on the nearest [Material] ancestor, as the
+/// [InkWell]: put it in a [Material] (or a [Card]); a colored [Container]
+/// in between hides the ink (and Flutter reports it in debug).
+class ListTile extends PrimitiveWidget {
+  /// Creates a list tile.
+  const ListTile({
+    super.key,
+    this.leading,
+    this.title,
+    this.subtitle,
+    this.trailing,
+    this.isThreeLine,
+    this.dense,
+    this.shape,
+    this.selectedColor,
+    this.iconColor,
+    this.textColor,
+    this.contentPadding,
+    this.enabled = true,
+    this.onTap,
+    this.selected = false,
+    this.tileColor,
+    this.selectedTileColor,
+    this.horizontalTitleGap,
+    this.minVerticalPadding,
+    this.minLeadingWidth,
+    this.minTileHeight,
+  });
+
+  /// The widget before the title, usually an [Icon].
+  final Widget? leading;
+
+  /// The main content, usually a [Text] (the theme body large style,
+  /// on surface).
+  final Widget? title;
+
+  /// The content below the title, usually a [Text] (body medium, on
+  /// surface variant).
+  final Widget? subtitle;
+
+  /// The widget after the title, usually an [Icon].
+  final Widget? trailing;
+
+  /// Whether the subtitle takes two lines: an 88 high tile, the leading and
+  /// trailing widgets at its top (false by default).
+  final bool? isThreeLine;
+
+  /// Whether the tile is smaller (48 high on one line, a 13 title).
+  final bool? dense;
+
+  /// The shape of the background and of the ink (a rectangle by default).
+  final ShapeBorder? shape;
+
+  /// The color of the texts and the icons of a [selected] tile (the theme
+  /// primary by default).
+  final Color? selectedColor;
+
+  /// The color of the icons (the theme on surface variant by default).
+  final Color? iconColor;
+
+  /// The color of the texts (the colors of the title and subtitle styles by
+  /// default).
+  final Color? textColor;
+
+  /// The space around the content (16 before, 24 after by default).
+  final EdgeInsets? contentPadding;
+
+  /// Whether the tile can be tapped; a disabled tile is grayed out.
+  final bool enabled;
+
+  /// Called on a tap; null makes the tile inert (not grayed out).
+  final VoidCallback? onTap;
+
+  /// Whether the tile is selected: its texts and icons in [selectedColor].
+  final bool selected;
+
+  /// The background (transparent by default).
+  final Color? tileColor;
+
+  /// The background of a [selected] tile (transparent by default).
+  final Color? selectedTileColor;
+
+  /// The gap between the leading widget, the title and the trailing widget
+  /// (16 by default).
+  final double? horizontalTitleGap;
+
+  /// The space above and below the texts (8 by default).
+  final double? minVerticalPadding;
+
+  /// The minimum width of the leading widget (24 by default).
+  final double? minLeadingWidth;
+
+  /// The minimum height, the Material height of its number of lines by
+  /// default.
+  final double? minTileHeight;
+}
+
+// ---------------------------------------------------------------------------
+// Links (package:funi_ui/link.dart).
+
+/// Where a [Link] opens its page, as url_launcher's `LinkTarget`.
+enum LinkTarget {
+  /// The platform's choice: the same tab on the web.
+  defaultTarget,
+
+  /// The same tab, the same window.
+  self,
+
+  /// A new tab, or the browser.
+  blank,
+}
+
+/// Opens the page of a [Link].
+typedef FollowLink = Future<void> Function();
+
+/// Builds the content of a [Link], given the function that opens its page
+/// (null when the platform follows the link by itself).
+typedef LinkWidgetBuilder =
+    Widget Function(BuildContext context, FollowLink? followLink);
+
+/// A link to a page, as url_launcher's `Link`
+/// (`package:url_launcher/link.dart`): its content calls `followLink` on a
+/// tap.
+///
+/// Flutter: url_launcher's `Link` (the browser, or a new tab on the web).
+/// jaspr: an `<a href>` around the content (the browser follows it,
+/// search engines see it; `followLink` is null, so an `InkWell` inside is
+/// not a button of its own).
+class Link extends PrimitiveWidget {
+  /// Creates a link.
+  const Link({
+    super.key,
+    required this.uri,
+    this.target = LinkTarget.defaultTarget,
+    required this.builder,
+  });
+
+  /// The page, null for no link (`followLink` is null then).
+  final Uri? uri;
+
+  /// Where the page opens.
+  final LinkTarget target;
+
+  /// Builds the content.
+  final LinkWidgetBuilder builder;
+}
+// ---------------------------------------------------------------------------
+// Semantics.
+
+/// What its child means, for screen readers and search engines, as a
+/// Flutter `Semantics`: a heading (its level), a label.
+///
+/// Flutter: a `Semantics` (an `<h1>`... in Flutter web's semantics tree).
+/// jaspr: a heading element (`<h1>` to `<h6>`, looking as its child: no
+/// margin, the font of its child), and an `aria-label`.
+class Semantics extends PrimitiveWidget {
+  /// Creates the semantics of [child].
+  const Semantics({
+    super.key,
+    this.header,
+    this.headingLevel,
+    this.label,
+    this.child,
+  }) : assert(
+         headingLevel == null || (headingLevel >= 1 && headingLevel <= 6),
+         'headingLevel: 1 to 6',
+       );
+
+  /// A heading (of the level 2 when [headingLevel] is not given).
+  final bool? header;
+
+  /// The level of the heading, 1 (the title of the page) to 6.
+  final int? headingLevel;
+
+  /// What it is, read instead of its text.
+  final String? label;
+
+  /// The widget below this widget in the tree.
+  final Widget? child;
+
+  /// The heading level of the semantics, null when not a heading.
+  int? get effectiveHeadingLevel => headingLevel ?? (header == true ? 2 : null);
+}
+
+// ---------------------------------------------------------------------------
+// The web only (package:funi_ui/funi_ui_web.dart).
+
+/// The head of the page, for search engines and link previews: its title,
+/// its description, its canonical url, the same page in other languages,
+/// its Open Graph tags and its structured data. The deepest one wins (its
+/// title, its description and each named meta; the links and the scripts
+/// add up).
+///
+/// jaspr: the `<head>` of the document, rendered on the server too.
+/// Flutter: a mock, a `Title` (the tab of the browser, the task switcher)
+/// when [title] is given, the rest ignored.
+class DocumentHead extends PrimitiveWidget {
+  /// Creates the head of the page around [child].
+  const DocumentHead({
+    super.key,
+    this.title,
+    this.description,
+    this.canonical,
+    this.alternates = const {},
+    this.robots,
+    this.meta = const {},
+    this.properties = const {},
+    this.jsonLd = const [],
+    required this.child,
+  });
+
+  /// The title of the page (`<title>`).
+  final String? title;
+
+  /// What the page is about, as search results show it
+  /// (`<meta name="description">`).
+  final String? description;
+
+  /// The url of the page (`<link rel="canonical">`).
+  final Uri? canonical;
+
+  /// The same page in other languages (`<link rel="alternate" hreflang>`):
+  /// a language tag, or `x-default`, to its url.
+  final Map<String, Uri> alternates;
+
+  /// Whether search engines index it (`<meta name="robots">`: `noindex`...).
+  final String? robots;
+
+  /// Other named metas (`<meta name>`: `twitter:card`...).
+  final Map<String, String> meta;
+
+  /// Metas by property (`<meta property>`): Open Graph (`og:title`,
+  /// `og:image`...).
+  final Map<String, String> properties;
+
+  /// Structured data (schema.org objects encodable in json), each in a
+  /// `<script type="application/ld+json">`.
+  final List<Map<String, Object?>> jsonLd;
+
+  /// The page.
+  final Widget child;
+}
+// ---------------------------------------------------------------------------
+// funi's own layouts (package:funi_ui/responsive.dart): no Flutter
+// equivalent, a css layout both renderers give.
+
+/// Items in as many columns as fit, each at least [minItemWidth] wide (a
+/// single column when narrower), sharing the width of their row; the items
+/// of a row as tall as its tallest.
+///
+/// The responsive layout of a page rendered on the server: css grid's
+/// `repeat(auto-fill, minmax(min(100%, minItemWidth), 1fr))` lays it out
+/// before any script, so nothing moves once the page is hydrated (a layout
+/// of `MediaQuery.sizeOf` moves: the server does not know the width).
+///
+/// jaspr: that css grid. Flutter: a `LayoutBuilder`, the same number of
+/// columns ([responsiveGridColumns]), each row the `Expanded` items of a
+/// stretched `Row` in an `IntrinsicHeight` (so an item cannot hold a
+/// `LayoutBuilder`; an item moving to another row loses its state, as a
+/// Flutter widget moving to another parent).
+class ResponsiveGrid extends PrimitiveWidget {
+  /// Creates the grid of [children].
+  const ResponsiveGrid({
+    super.key,
+    required this.minItemWidth,
+    this.spacing = 0,
+    this.runSpacing = 0,
+    this.children = const [],
+  }) : assert(minItemWidth > 0, 'minItemWidth > 0');
+
+  /// The narrowest an item gets, but in a single column narrower.
+  final double minItemWidth;
+
+  /// The space between the columns.
+  final double spacing;
+
+  /// The space between the rows.
+  final double runSpacing;
+
+  /// The items, row by row.
+  final List<Widget> children;
+}
+
+/// The number of columns of a [ResponsiveGrid] [width] wide, as css grid's
+/// `auto-fill`: as many as fit, at least one.
+int responsiveGridColumns(
+  double width, {
+  required double minItemWidth,
+  double spacing = 0,
+}) {
+  if (!width.isFinite) {
+    return 1 << 20;
+  }
+  // A css layout unit is 1/64 px: a width just at a column boundary fits it.
+  final columns = ((width + spacing) / (minItemWidth + spacing) + 1e-6).floor();
+  return math.max(1, columns);
+}

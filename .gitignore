@@ -1,0 +1,12 @@
+pubspec.lock
+.*
+!.gitignore
+!.github/
+pubspec_overrides.yaml
+build/
+windows/
+macos/
+ios/
+android/
+linux/
+web/

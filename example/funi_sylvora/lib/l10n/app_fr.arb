@@ -1,0 +1,293 @@
+{
+  "@@locale": "fr",
+  "appSubtitle": "Jardin • Ateliers • Résidences",
+  "@appSubtitle": {
+    "description": "Below the name, in the top bar."
+  },
+  "refreshNews": "Actualiser les publications",
+  "@refreshNews": {
+    "description": "The refresh button of the top bar (screen readers)."
+  },
+  "notifications": "Notifications",
+  "@notifications": {
+    "description": "The notifications button of the top bar (screen readers)."
+  },
+  "loading": "Chargement…",
+  "@loading": {
+    "description": "While the content loads."
+  },
+  "loadError": "Les publications sont indisponibles ; vérifiez la connexion.",
+  "@loadError": {
+    "description": "The content could not be loaded."
+  },
+  "retry": "Réessayer",
+  "@retry": {
+    "description": "Loads the content again."
+  },
+  "tabHome": "Accueil",
+  "@tabHome": {
+    "description": "A tab of the bottom bar."
+  },
+  "tabNews": "Actus",
+  "@tabNews": {
+    "description": "A tab of the bottom bar."
+  },
+  "tabAgenda": "Agenda",
+  "@tabAgenda": {
+    "description": "A tab of the bottom bar."
+  },
+  "tabPlace": "Le lieu",
+  "@tabPlace": {
+    "description": "The place tab of the bottom bar."
+  },
+  "tabVisit": "Venir",
+  "@tabVisit": {
+    "description": "The visit tab of the bottom bar."
+  },
+  "tabMenu": "Menu",
+  "@tabMenu": {
+    "description": "A tab of the bottom bar."
+  },
+  "homeQuickAccess": "Accès rapides",
+  "@homeQuickAccess": {
+    "description": "A section of the home screen."
+  },
+  "homeHeadlines": "À la une",
+  "@homeHeadlines": {
+    "description": "A section of the home screen: the last news."
+  },
+  "homeNextDates": "Les prochaines dates",
+  "@homeNextDates": {
+    "description": "A section of the home screen: the next events."
+  },
+  "seeAll": "Tout voir",
+  "@seeAll": {
+    "description": "The link of a section to its screen."
+  },
+  "screenNews": "Actualités",
+  "@screenNews": {
+    "description": "The news screen (title, tiles)."
+  },
+  "screenNewsSubtitle": "Les nouvelles du lieu",
+  "@screenNewsSubtitle": {
+    "description": "The subtitle of the news tile."
+  },
+  "screenCalendar": "Calendrier",
+  "@screenCalendar": {
+    "description": "The calendar tile of the home screen."
+  },
+  "screenAgenda": "Agenda",
+  "@screenAgenda": {
+    "description": "The calendar screen (menu, title)."
+  },
+  "screenCalendarSubtitle": "Concerts, ateliers, sorties",
+  "@screenCalendarSubtitle": {
+    "description": "The subtitle of the calendar tile."
+  },
+  "screenPlace": "Le lieu",
+  "@screenPlace": {
+    "description": "The place tile and screen."
+  },
+  "screenPlaceSubtitle": "Jardin, ateliers, cantine",
+  "@screenPlaceSubtitle": {
+    "description": "Below the place tile."
+  },
+  "screenVisit": "Venir",
+  "@screenVisit": {
+    "description": "The visit tile and screen."
+  },
+  "screenVisitSubtitle": "Horaires et accès",
+  "@screenVisitSubtitle": {
+    "description": "Below the visit tile."
+  },
+  "screenWorkshops": "Les ateliers",
+  "@screenWorkshops": {
+    "description": "The workshops tile and screen."
+  },
+  "screenWorkshopsSubtitle": "Bois, céramique, réparation",
+  "@screenWorkshopsSubtitle": {
+    "description": "Below the workshops tile."
+  },
+  "screenResidencies": "Résidences",
+  "@screenResidencies": {
+    "description": "The residencies tile and screen."
+  },
+  "screenResidenciesSubtitle": "Des artistes accueillis au lieu",
+  "@screenResidenciesSubtitle": {
+    "description": "Below the residencies tile."
+  },
+  "screenSupport": "Soutenir le lieu",
+  "@screenSupport": {
+    "description": "The support tile and screen."
+  },
+  "screenSupportSubtitle": "Bénévolat et dons",
+  "@screenSupportSubtitle": {
+    "description": "Below the support tile."
+  },
+  "screenRooms": "Location de salles",
+  "@screenRooms": {
+    "description": "A tile of the menu, not available yet."
+  },
+  "screenRoomsSubtitle": "Bientôt dans l’application",
+  "@screenRoomsSubtitle": {
+    "description": "The subtitle of a tile to come."
+  },
+  "helpChip": "Nature et culture",
+  "@helpChip": {
+    "description": "The chip of the help card."
+  },
+  "helpTitle": "Envie de passer ?\nLe lieu est ouvert.",
+  "@helpTitle": {
+    "description": "The title of the help card (two lines)."
+  },
+  "helpText": "Un jardin partagé, des ateliers, des artistes en résidence et une cantine, dans une ancienne filature au bord de la rivière.",
+  "@helpText": {
+    "description": "The text of the help card."
+  },
+  "helpAgenda": "Voir l’agenda",
+  "@helpAgenda": {
+    "description": "The first button of the help card."
+  },
+  "helpVisit": "Comment venir",
+  "@helpVisit": {
+    "description": "The second button of the help card."
+  },
+  "readArticle": "Lire l’article",
+  "@readArticle": {
+    "description": "The button of a news card."
+  },
+  "newsDefaultTag": "Actualité",
+  "@newsDefaultTag": {
+    "description": "The category of a news without one."
+  },
+  "coverLabel": "Illustration de {title}",
+  "@coverLabel": {
+    "description": "The image of an article (screen readers).",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "eventPlaceUnknown": "Lieu non communiqué",
+  "@eventPlaceUnknown": {
+    "description": "An event without a place."
+  },
+  "eventUntil": "jusqu’au {date}",
+  "@eventUntil": {
+    "description": "The end of an event of several days.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "back": "Retour",
+  "@back": {
+    "description": "The back button (screen readers)."
+  },
+  "footer": "Application Sylvora • Une démo de funi : le lieu et ses actualités sont imaginaires.",
+  "@footer": {
+    "description": "The note at the bottom of every screen."
+  },
+  "newsDescription": "Les nouvelles de Sylvora, tiers-lieu nature et culture.",
+  "@newsDescription": {
+    "description": "Below the title of the news screen."
+  },
+  "newsDemoNotice": "Une démo de funi : Sylvora est un lieu imaginaire, ses actualités et ses dates sont fictives.",
+  "@newsDemoNotice": {
+    "description": "The notice of the news screen."
+  },
+  "newsAllTags": "Toutes",
+  "@newsAllTags": {
+    "description": "The filter of all the categories."
+  },
+  "newsNoResult": "Aucun résultat",
+  "@newsNoResult": {
+    "description": "No news in the category."
+  },
+  "newsNoResultText": "Sélectionnez une autre catégorie.",
+  "@newsNoResultText": {
+    "description": "No news in the category."
+  },
+  "articleNotFound": "Actualité introuvable",
+  "@articleNotFound": {
+    "description": "An article that does not exist."
+  },
+  "articleNotFoundText": "Cette publication a peut-être été modifiée.",
+  "@articleNotFoundText": {
+    "description": "An article that does not exist."
+  },
+  "articleAllNews": "Toutes les actualités",
+  "@articleAllNews": {
+    "description": "The button at the end of an article."
+  },
+  "placeholderNotPorted": "Pas encore porté",
+  "@placeholderNotPorted": {
+    "description": "A screen not written yet."
+  },
+  "placeholderText": "Cet écran de l’application n’est pas encore écrit avec funi (phase 1 : l’accueil et les actualités).",
+  "@placeholderText": {
+    "description": "A screen not written yet."
+  },
+  "menuDescription": "Toutes les rubriques de l’application.",
+  "@menuDescription": {
+    "description": "Below the title of the menu."
+  },
+  "menuPlace": "À Sylvora",
+  "@menuPlace": {
+    "description": "The first section of the menu."
+  },
+  "menuActivities": "Activités",
+  "@menuActivities": {
+    "description": "The second section of the menu."
+  },
+  "menuAbout": "À propos",
+  "@menuAbout": {
+    "description": "A section of the menu."
+  },
+  "menuLanguage": "Langue",
+  "@menuLanguage": {
+    "description": "A section of the menu: the language of the app."
+  },
+  "languageAuto": "Automatique",
+  "@languageAuto": {
+    "description": "The language of the browser or the device."
+  },
+  "menuTheme": "Thème",
+  "@menuTheme": {
+    "description": "A section of the menu: light or dark."
+  },
+  "themeAuto": "Automatique",
+  "@themeAuto": {
+    "description": "The theme of the device or the browser (light or dark)."
+  },
+  "themeLight": "Clair",
+  "@themeLight": {
+    "description": "The light theme."
+  },
+  "themeDark": "Sombre",
+  "@themeDark": {
+    "description": "The dark theme."
+  },
+  "aboutPlace": " est un lieu ",
+  "@aboutPlace": {
+    "description": "After the name in the about card (spaces kept)."
+  },
+  "aboutFictional": "imaginaire",
+  "@aboutFictional": {
+    "description": "In italics in the about card."
+  },
+  "aboutDemo": " : une démo de funi, une interface écrite une fois en Dart et rendue par Flutter et par jaspr. Ses actualités et ses dates sont fictives. Pour commencer, lisez ",
+  "@aboutDemo": {
+    "description": "The about card, before its link (spaces kept)."
+  },
+  "aboutFirstArticle": "l’article de la grainothèque",
+  "@aboutFirstArticle": {
+    "description": "The link to the first article in the about card."
+  },
+  "aboutEnd": ".",
+  "@aboutEnd": {
+    "description": "The end of the about card."
+  }
+}

@@ -1,0 +1,26 @@
+# funi: a Flutter-like ui api in pure Dart (funi_ui) rendered by Flutter
+# (funi_ui_flutter) or jaspr (funi_ui_jaspr), so a jaspr app can be
+# developed with the Flutter tools on the host (hot reload, DevTools).
+name: _
+publish_to: none
+environment:
+  sdk: ^3.12.0
+workspace:
+  - funi_ui
+  - funi_ui_flutter
+  - funi_ui_jaspr
+  - example/funi_counter
+  - example/funi_counter_flutter_app
+  - example/funi_counter_jaspr_app
+  - example/funi_sylvora
+  - example/funi_sylvora_flutter_app
+  - example/funi_sylvora_jaspr_app
+  - example/funi_playground
+  - example/funi_playground_flutter_app
+  - example/funi_playground_jaspr_app
+  - example/funi_site
+  - example/funi_site_jaspr_app
+  - example/funi_site_flutter_app
+  - example/funi_shop
+  - example/funi_shop_flutter_app
+  - example/funi_shop_jaspr_app

@@ -1,0 +1,43 @@
+name: funi_sylvora_jaspr_app
+description: >-
+  The Sylvora home and news screens (funi_sylvora) run by jaspr
+  (client mode): html in the browser, the same app code as
+  funi_sylvora_flutter_app.
+version: 0.1.11
+publish_to: none
+environment:
+  sdk: ^3.12.0
+resolution: workspace
+
+dependencies:
+  # A caret: `jaspr build` refuses a constraint allowing the next minor.
+  jaspr: ^0.24.0-beta.0
+  funi_sylvora:
+    path: ../funi_sylvora
+  funi_ui_jaspr:
+    path: ../../funi_ui_jaspr
+  # The local storage of the browser (the language chosen).
+  universal_web: ">=1.1.0"
+
+dev_dependencies:
+  build_runner: ">=2.15.1"
+  build_web_compilers: ">=4.8.11"
+  jaspr_builder: ">=0.24.0-beta.0"
+  jaspr_cli: ">=0.24.0-beta.0"
+  # The build tool.
+  dev_build: ">=1.1.15"
+  jaspr_test: ">=0.24.0-beta.0"
+  path: ">=1.9.0"
+  tekartik_lints:
+    git:
+      url: https://github.com/tekartik/common.dart
+      path: packages/lints
+
+jaspr:
+  mode: client
+
+# The assets of the shared app (lib/assets of funi_sylvora), kept in the
+# build by pruneFuniJasprBuild: the list of the Flutter app's pubspec.
+funi:
+  assets:
+    - packages/funi_sylvora/assets/

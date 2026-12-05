@@ -1,0 +1,34 @@
+name: funi_ui_jaspr
+description: >-
+  The jaspr renderer of funi_ui: funiUiJaspr runs a funi app as html in the
+  browser (jaspr client mode).
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: ^3.12.0
+resolution: workspace
+
+dependencies:
+  # Runtime only: a floor (jaspr has no dependencies of its own).
+  jaspr: ">=0.24.0-beta.0"
+  # The keyboard event of the ink wells (stubs on the VM).
+  universal_web: ">=1.1.0"
+  funi_ui:
+    # Git, not a path: a consumer taking this package from git gets the
+    # same funi_ui (the workspace member still wins here).
+    git:
+      url: https://github.com/tekaly/funi
+      path: funi_ui
+  # package:funi_ui_jaspr/build.dart only (dart:io, the build tools).
+  path: ">=1.9.0"
+  yaml: ">=3.1.0"
+
+dev_dependencies:
+  # run_ci runs the browser tests (test/*_browser_test.dart) in chrome too.
+  build_web_compilers: ">=4.8.11"
+  jaspr_test: ">=0.24.0-beta.0"
+  test: ">=1.25.0"
+  tekartik_lints:
+    git:
+      url: https://github.com/tekartik/common.dart
+      path: packages/lints
