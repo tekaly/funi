@@ -29,8 +29,8 @@
 <rect x="944" y="258" width="12" height="18" rx="2" fill="#FFEA28" opacity="0.85"/>
 <path d="M0 352 C 300 344 560 312 800 300 C 940 294 1020 298 1080 294 V360 H0 Z" fill="#0F4A2D"/>
 <path d="M0 346 C 320 338 620 320 1080 314 L 1080 324 C 620 330 320 348 0 356 Z" fill="#8FD3F0" opacity="0.6"/>
-<text x="60" y="88" font-family="'Noto Sans', 'DejaVu Sans', sans-serif" font-size="26" font-weight="700" letter-spacing="1.5" fill="#FFEA28">TIERS-LIEU NATURE ET CULTURE</text>
-<text x="58" y="168" font-family="'Noto Sans', 'DejaVu Sans', sans-serif" font-size="58" font-weight="800" fill="#FFFFFF">Un jardin, des ateliers</text>
-<text x="58" y="236" font-family="'Noto Sans', 'DejaVu Sans', sans-serif" font-size="58" font-weight="800" fill="#FFFFFF">au bord de la rivière</text>
-<text x="60" y="290" font-family="'Noto Sans', 'DejaVu Sans', sans-serif" font-size="26" fill="#E3F5E9">Jardin partagé, résidences, cantine : venez à Sylvora</text>
+<text x="60" y="88" font-family="Poppins, sans-serif" font-size="26" font-weight="700" letter-spacing="1.5" fill="#FFEA28">TIERS-LIEU NATURE ET CULTURE</text>
+<text x="58" y="168" font-family="Poppins, sans-serif" font-size="57" font-weight="700" fill="#FFFFFF">Un jardin, des ateliers</text>
+<text x="58" y="236" font-family="Poppins, sans-serif" font-size="57" font-weight="700" fill="#FFFFFF">au bord de la rivière</text>
+<text x="60" y="290" font-family="Poppins, sans-serif" font-size="24" fill="#E3F5E9">Jardin partagé, résidences, cantine : venez à Sylvora</text>
 </svg>

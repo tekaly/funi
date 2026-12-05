@@ -2,7 +2,9 @@
 
 Drawn for the demo (Sylvora is a fictional nature and culture place): `src/*.svg`
 are the sources, the `.webp` files their rendering at their own size by
-headless Chrome (quality 88, in Noto Sans). The apps read them from
+headless Chrome (quality 88; the banner in Poppins, the font of the app,
+with the files of `example/funi_demo_fonts`, the others in Noto Sans).
+The apps read them from
 `https://tkhostelio-dev.web.app/exp/funi_sylvora_media/`
 (`sylvoraMediaUrl`): a static folder, built in `build/media` by
 `dart run tool/build_media.dart` (in `example/funi_sylvora`), to host
