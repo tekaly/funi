@@ -4,7 +4,7 @@ description: >-
   every platform: the host target to develop it with the Flutter tools
   (hot reload, DevTools).
 publish_to: none
-version: 0.1.3+4
+version: 0.1.4+5
 environment:
   sdk: ^3.12.0
 resolution: workspace

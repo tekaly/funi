@@ -2,7 +2,7 @@ name: funi_playground_jaspr_app
 description: >-
   The funi playground (funi_playground) run by jaspr (client mode): html
   in the browser, the same app code as funi_playground_flutter_app.
-version: 0.1.11
+version: 0.1.12
 publish_to: none
 environment:
   sdk: ^3.12.0

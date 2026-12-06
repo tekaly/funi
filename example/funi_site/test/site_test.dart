@@ -83,9 +83,9 @@ void main() {
       );
       expect(
         '${SiteDemo.sylvora.htmlUrl}',
-        'https://tkhostelio-dev.web.app/exp/funi_ui_jaspr_sylvora/',
+        'https://funi-sylvora.wannahub.net/',
       );
-      // The playground: on prod.
+      // The demos: on prod.
       expect(
         '${SiteDemo.playground.htmlUrl}',
         'https://funi-playground.wannahub.net/',

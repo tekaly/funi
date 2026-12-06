@@ -1226,10 +1226,11 @@ Gaps:
   slash, `siteBaseTagFixed`). Checked live: both pages, `robots.txt`
   (allow, the sitemap), `sitemap.xml`, the share images, a 404
   (`noindex`); hydrated in headless Chrome (the counter counts), no
-  error. The Flutter page and the demos stay at the dev address, but
-  the playground (2026-12-06): https://funi-playground.wannahub.net/
-  and https://funi-playground-flutter.wannahub.net/, linked by the
-  site.
+  error. The Flutter page stays at the dev address. The demos are on
+  prod since 2026-12-06, linked by the site:
+  `https://funi-<demo>.wannahub.net/` (html) and
+  `https://funi-<demo>-flutter.wannahub.net/` (counter, sylvora,
+  shop, playground; Sylvora's images stay on the dev host).
 - On Flutter, an item of a `ResponsiveGrid` that moves to another row (a
   window resized across a breakpoint) loses its state, as any widget moved
   to another parent; an item cannot hold a `LayoutBuilder` (the

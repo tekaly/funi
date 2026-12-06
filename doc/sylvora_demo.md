@@ -12,8 +12,10 @@ place's, and every news screen says it is imaginary.
 
 Live:
 
-- jaspr: https://tkhostelio-dev.web.app/exp/funi_ui_jaspr_sylvora/
-- Flutter (wasm): https://tkhostelio-dev.web.app/exp/funi_ui_flutter_sylvora/
+- jaspr: https://funi-sylvora.wannahub.net/ (dev build:
+  https://tkhostelio-dev.web.app/exp/funi_ui_jaspr_sylvora/)
+- Flutter (wasm): https://funi-sylvora-flutter.wannahub.net/ (dev build:
+  https://tkhostelio-dev.web.app/exp/funi_ui_flutter_sylvora/)
 - the images: https://tkhostelio-dev.web.app/exp/funi_sylvora_media/
 
 ## What it does

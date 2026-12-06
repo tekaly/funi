@@ -21,20 +21,20 @@ The same app code each time, as html (jaspr) and painted by Flutter (wasm):
 - the landing site of funi, html, indexed: https://funi.wannahub.net/
   (French: https://funi.wannahub.net/fr/)
 - the counter:
-  [html](https://tkhostelio-dev.web.app/exp/funi_ui_jaspr_counter/),
-  [Flutter](https://tkhostelio-dev.web.app/exp/funi_ui_flutter_counter/)
+  [html](https://funi-counter.wannahub.net/),
+  [Flutter](https://funi-counter-flutter.wannahub.net/)
 - Sylvora, a fictional nature and culture place:
-  [html](https://tkhostelio-dev.web.app/exp/funi_ui_jaspr_sylvora/),
-  [Flutter](https://tkhostelio-dev.web.app/exp/funi_ui_flutter_sylvora/)
+  [html](https://funi-sylvora.wannahub.net/),
+  [Flutter](https://funi-sylvora-flutter.wannahub.net/)
 - Brumaverger, a fictional orchard shop:
-  [html](https://tkhostelio-dev.web.app/exp/funi_ui_jaspr_shop/),
-  [Flutter](https://tkhostelio-dev.web.app/exp/funi_ui_flutter_shop/)
+  [html](https://funi-shop.wannahub.net/),
+  [Flutter](https://funi-shop-flutter.wannahub.net/)
 - the playground, every widget:
   [html](https://funi-playground.wannahub.net/),
   [Flutter](https://funi-playground-flutter.wannahub.net/)
-  (dev builds:
-  [html](https://tkhostelio-dev.web.app/exp/funi_ui_jaspr_playground/),
-  [Flutter](https://tkhostelio-dev.web.app/exp/funi_ui_flutter_playground/))
+- the dev builds of each demo, newer at times:
+  `https://tkhostelio-dev.web.app/exp/funi_ui_<jaspr|flutter>_<demo>/`
+  (`counter`, `sylvora`, `shop`, `playground`)
 - the landing site, dev builds (`noindex`):
   [html](https://tkhostelio-dev.web.app/exp/funi_site/),
   [Flutter](https://tkhostelio-dev.web.app/exp/funi_site_flutter/)

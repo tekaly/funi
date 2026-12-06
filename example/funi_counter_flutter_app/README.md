@@ -13,6 +13,7 @@ Build the web version (wasm) in `build/web`, a static folder to host
 anywhere: `dart run tool/build.dart` (it creates `web/` first;
 `--web-folder-only` only creates it).
 
-Live: https://tkhostelio-dev.web.app/exp/funi_ui_flutter_counter/
+Live: https://funi-counter-flutter.wannahub.net/ (dev builds:
+https://tkhostelio-dev.web.app/exp/funi_ui_flutter_counter/)
 
 See `../../README.md` and `../../doc/design.md`.
