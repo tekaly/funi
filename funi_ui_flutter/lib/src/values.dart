@@ -192,6 +192,15 @@ m.BoxConstraints? flutterBoxConstraintsOrNull(funi.BoxConstraints? value) =>
         maxHeight: value.maxHeight,
       );
 
+/// The funi constraints of Flutter's [value] (a `LayoutBuilder`).
+funi.BoxConstraints funiBoxConstraints(m.BoxConstraints value) =>
+    funi.BoxConstraints(
+      minWidth: value.minWidth,
+      maxWidth: value.maxWidth,
+      minHeight: value.minHeight,
+      maxHeight: value.maxHeight,
+    );
+
 m.ShapeBorder? flutterShapeBorderOrNull(funi.ShapeBorder? shape) =>
     switch (shape) {
       null => null,

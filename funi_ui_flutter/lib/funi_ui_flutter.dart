@@ -10,6 +10,7 @@ export 'src/values.dart'
         flutterButtonStyleOrNull,
         flutterLocale,
         flutterThemeData,
+        funiBoxConstraints,
         funiButtonStyleOrNull,
         funiLocale,
         funiThemeData;

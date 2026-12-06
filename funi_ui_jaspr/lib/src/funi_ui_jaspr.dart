@@ -193,6 +193,8 @@ bool _fillsWidth(funi.Widget? widget) => switch (widget) {
     true,
   funi.SizedBox(width: double.infinity) => true,
   funi.Container(width: double.infinity) => true,
+  // Measured: as wide as allowed (but in a row, see _FuniLayoutBuilder).
+  funi.LayoutBuilder() => true,
   funi.Container(
     width: null,
     constraints: funi.BoxConstraints(minWidth: double.infinity),
@@ -314,7 +316,19 @@ j.Component _primitive(funi.PrimitiveWidget widget, funi.BuildContext context) {
           'justify-content': mainAxisAlignmentCss(widget.mainAxisAlignment),
           'align-items': crossAxisAlignmentCss(widget.crossAxisAlignment),
         },
-        children: _toJasprList(widget.children, context),
+        children: [
+          for (final child in widget.children)
+            // A row gives a child an infinite width (Flutter), a
+            // LayoutBuilder too when not in an Expanded.
+            if (row && child is funi.LayoutBuilder)
+              _FuniLayoutBuilder(
+                child,
+                key: _key(child.key),
+                unboundedWidth: true,
+              )
+            else
+              _toJaspr(child, context),
+        ],
       );
     case funi.Flexible():
       // Tight (expanded): a share of the free space; loose: its own size,
@@ -418,6 +432,8 @@ j.Component _primitive(funi.PrimitiveWidget widget, funi.BuildContext context) {
           events: events,
         ),
       );
+    case funi.LayoutBuilder():
+      return _FuniLayoutBuilder(widget, key: key);
     case funi.ResponsiveGrid():
       return _element(
         'div',
@@ -5017,6 +5033,166 @@ class _FuniRouterHostState extends j.State<_FuniRouterHost> {
     component.scope(_FuniRouterView(component.delegate)),
     _funiContext,
   );
+}
+
+/// A `LayoutBuilder`: a box as wide as its parent allows (`funi-fill-w`),
+/// its child built from that width, measured in the page. The width only:
+/// `maxHeight` is infinite, the minimums 0.
+///
+/// - On the VM (a server, jaspr_test): the width of the window
+///   (`MediaQuery`, 800 by default), never measured.
+/// - In the browser: that width at the first build, then the width of the
+///   box measured after the build (a post frame callback: jaspr builds in a
+///   microtask, so the second build is done before the browser paints),
+///   then at each change of its width (a `ResizeObserver`, also run
+///   before the paint). Only the first build is measured at once: the
+///   observer reports a change at most once a frame, so a width that
+///   follows what is built cannot freeze the page (it flickers until
+///   [_FuniLayoutBuilderState._measure] stops it).
+/// - A child of a row (Flutter gives it an infinite width): an infinite
+///   width, never measured, the box as wide as its child. Known when
+///   converting a direct child ([unboundedWidth], on the VM too), and in
+///   the browser from the parent element (through stateless or stateful
+///   widgets, which add no element).
+class _FuniLayoutBuilder extends j.StatefulComponent {
+  const _FuniLayoutBuilder(
+    this.layout, {
+    super.key,
+    this.unboundedWidth = false,
+  });
+
+  final funi.LayoutBuilder layout;
+  final bool unboundedWidth;
+
+  @override
+  j.State<_FuniLayoutBuilder> createState() => _FuniLayoutBuilderState();
+}
+
+class _FuniLayoutBuilderState extends j.State<_FuniLayoutBuilder> {
+  /// A width back to the one before within this delay is a loop (see
+  /// [_measure]), not a resize.
+  static const _loopDelay = Duration(milliseconds: 100);
+
+  final _node = j.GlobalNodeKey<web.HTMLElement>();
+  web.ResizeObserver? _observer;
+  var _measureScheduled = false;
+
+  /// The width measured in the page, null before (and on the VM).
+  double? _width;
+
+  /// Whether the parent element is a row (found in the page).
+  var _inRow = false;
+
+  /// An infinite width: a child of a row.
+  bool get _unbounded => component.unboundedWidth || _inRow;
+
+  /// The width measured before [_width], and when [_width] was set.
+  double? _previousWidth;
+  DateTime? _widthTime;
+
+  late final funi.BuildContext _funiContext = _FuniBuildContext(
+    context,
+    () => component.layout,
+    () => mounted,
+  );
+
+  @override
+  void dispose() {
+    _observer?.disconnect();
+    super.dispose();
+  }
+
+  /// Measures the box once the first build is in the page, then watches
+  /// it.
+  void _scheduleMeasure() {
+    if (!j.kIsWeb || _unbounded || _measureScheduled || _observer != null) {
+      return;
+    }
+    _measureScheduled = true;
+    context.binding.addPostFrameCallback(() {
+      _measureScheduled = false;
+      final node = _node.currentNode;
+      if (!mounted || node == null) {
+        return;
+      }
+      if (node.parentElement?.classList.contains('funi-row') ?? false) {
+        _observer?.disconnect();
+        _observer = null;
+        setState(() => _inRow = true);
+        return;
+      }
+      _measure();
+      if (mounted && _observer == null) {
+        _observer = web.ResizeObserver(
+          ((JSArray<web.ResizeObserverEntry> entries, web.ResizeObserver _) =>
+                  _measure())
+              .toJS,
+        )..observe(node);
+      }
+    });
+  }
+
+  /// Builds again when the width of the box changed.
+  void _measure() {
+    final node = _node.currentNode;
+    // Not laid out (a `display: none` above it): no width to give.
+    if (!mounted ||
+        _unbounded ||
+        node == null ||
+        node.getClientRects().length == 0) {
+      return;
+    }
+    final width = node.getBoundingClientRect().width;
+    final current = _width;
+    if (width == current) {
+      return;
+    }
+    final now = DateTime.now();
+    final since = _widthTime;
+    if (current != null &&
+        width == _previousWidth &&
+        since != null &&
+        now.difference(since) < _loopDelay) {
+      // Back to the width before at once: the width of the box follows
+      // what is built (a parent as wide as its content), each layout
+      // giving the other's width. Kept at the wider one, so it stops.
+      final wider = math.max(width, current);
+      if (wider != current) {
+        setState(() {
+          _previousWidth = current;
+          _width = wider;
+          _widthTime = now;
+        });
+      }
+      return;
+    }
+    setState(() {
+      _previousWidth = current;
+      _width = width;
+      _widthTime = now;
+    });
+  }
+
+  @override
+  j.Component build(j.BuildContext context) {
+    final unbounded = _unbounded;
+    final width = unbounded
+        ? double.infinity
+        : _width ?? funi.MediaQuery.maybeSizeOf(_funiContext)?.width ?? 800;
+    final child = component.layout.builder(
+      _funiContext,
+      funi.BoxConstraints(maxWidth: width),
+    );
+    _scheduleMeasure();
+    return _element(
+      'div',
+      key: _node,
+      classes: unbounded
+          ? 'funi-box funi-layout'
+          : 'funi-box funi-fill-w funi-layout',
+      children: [_toJaspr(child, _funiContext)],
+    );
+  }
 }
 
 /// A `ListView.builder`: the items are built by batches, the next one when

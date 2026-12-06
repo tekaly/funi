@@ -73,6 +73,16 @@ Two libraries, as Flutter's `widgets.dart` and `material.dart`:
 The whole list of widgets, and how each one is rendered on both sides:
 `doc/design.md` §3 and §5.
 
+`LayoutBuilder` is exact in Flutter and **only an approximation in
+html**: css has no constraints, so the page measures the box after a
+build and builds it again. It gives **the width only** (`maxHeight`
+is always infinite there), and **it cannot work on a page rendered on
+the server**: the server has no box to measure, so the html (the
+one search engines read) is built for an assumed window of 800px and
+jumps to another layout when the script starts on a phone. Use it
+in an app; lay an indexed page out with css (`ResponsiveGrid`,
+`Wrap`, `Expanded`, max widths). The details are in its doc comment.
+
 ### Using it from git
 
 No pub.dev release yet: take the packages from git. The shared app
@@ -185,7 +195,8 @@ The jaspr build is 395 KB of js (122 KB gzip).
 ### The playground
 
 `example/funi_playground` shows every funi widget, one page each (text,
-icons, images, Row and Column, boxes, Container, Wrap, Stack, scrolling,
+icons, images, Row and Column, boxes, Container, Wrap, Stack,
+LayoutBuilder, scrolling,
 lazy lists, Scaffold, Material, ListTile, Divider, the buttons, text
 fields, DropdownMenu, checkboxes and switches, a contact form, a
 registration form, gestures, ListenableBuilder, Theme, MediaQuery,
@@ -209,6 +220,12 @@ void main() => funiUiJaspr.runApp(
   urlStrategy: FuniUrlStrategy.path,
 );
 ```
+
+The LayoutBuilder page (`/widgets/layout-builder`): the same card at the
+whole width (its picture beside its text from 340px) and in a 260px box
+(above), the constraints it gets, live as the window resizes, and the
+limits of html said on the page: the width only, never on a page
+rendered on the server.
 
 The DropdownMenu page (`/widgets/dropdown-menu`): Material 3's dropdown
 menu, as wide as its widest entry, a pick told, a controller with a helper

@@ -1403,6 +1403,45 @@ funi:
     expect(find.text('Belgium'), findsOneComponent);
   });
 
+  testComponents('LayoutBuilder on the VM: the window\'s width, no height', (
+    tester,
+  ) async {
+    /// What a LayoutBuilder gets: its max width (rounded, `inf` when
+    /// infinite) and whether its height is bounded.
+    funi.Widget probe(String label) => funi.LayoutBuilder(
+      builder: (context, constraints) => funi.Text(
+        '$label '
+        '${constraints.hasBoundedWidth ? constraints.maxWidth.round() : 'inf'} '
+        '${constraints.hasBoundedHeight ? 'bounded' : 'free'}',
+        // Small: Flutter's text without a Scaffold is 48px.
+        style: const funi.TextStyle(fontSize: 8),
+      ),
+    );
+    tester.pumpComponent(
+      funiUiJaspr.component(
+        funi.MaterialApp(
+          home: funi.Column(
+            children: [
+              funi.SizedBox(width: 400, child: probe('sized')),
+              funi.Row(children: [probe('row')]),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    // No page to measure (a server): the width of the window, 800 by
+    // default, even in a box 400 wide. A child of a row: infinite, as
+    // in Flutter.
+    expect(find.text('sized 800 free'), findsOneComponent);
+    expect(find.text('row inf free'), findsOneComponent);
+    Finder layout(String classes) => find.byComponentPredicate(
+      (component) => component is DomComponent && component.classes == classes,
+    );
+    expect(layout('funi-box funi-fill-w funi-layout'), findsOneComponent);
+    expect(layout('funi-box funi-layout'), findsOneComponent);
+  });
+
   testComponents('ResponsiveGrid: a css grid of auto-fill columns', (
     tester,
   ) async {

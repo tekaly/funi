@@ -148,6 +148,13 @@ void main() => funiUiJaspr.runApp(const MyApp());
   becomes `ValueKey<funi.Key>(key)` on its component.
 * A class extending funi's `Widget` directly (not stateless, stateful or
   one of funi's own) throws an `UnsupportedError`.
+* A `LayoutBuilder` is a box as wide as allowed (`div.funi-layout`),
+  measured once in the page then by a `ResizeObserver`: its builder
+  runs with the window's width first, then with the width found,
+  before the paint. The width only: `maxHeight` is infinite. In a
+  parent as wide as its content (a `Column` in a `Center`, a `Stack`,
+  a `Wrap`) the width found is not Flutter's. A test reads it after
+  an animation frame (`layout_builder_browser_test.dart`).
 * `funiUiJaspr.component(app)` is the jaspr component of the app, for a
   jaspr site that mounts it itself or a test; `location:`, `urlStrategy:`
   and `basePath:` say where a router app starts without a browser.

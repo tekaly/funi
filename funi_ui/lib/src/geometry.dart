@@ -240,6 +240,13 @@ class BoxConstraints {
   /// The maximum height ([double.infinity]: none).
   final double maxHeight;
 
+  /// Whether [maxWidth] is finite, as Flutter's.
+  bool get hasBoundedWidth => maxWidth < double.infinity;
+
+  /// Whether [maxHeight] is finite, as Flutter's. Always false in a
+  /// `LayoutBuilder` of the html renderer (the width only).
+  bool get hasBoundedHeight => maxHeight < double.infinity;
+
   @override
   bool operator ==(Object other) =>
       other is BoxConstraints &&

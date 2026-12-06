@@ -1019,6 +1019,73 @@ void main() {
       m.TextLeadingDistribution.even,
     );
   });
+  testWidgets('LayoutBuilder: the constraints of Flutter', (tester) async {
+    // The scenario of funi_ui_jaspr's layout_builder_browser_test.dart: the
+    // same widths there.
+    /// What a LayoutBuilder gets: its max width (rounded, `inf` when
+    /// infinite) and whether its height is bounded.
+    funi.Widget probe(String label) => funi.LayoutBuilder(
+      builder: (context, constraints) => funi.Text(
+        '$label '
+        '${constraints.hasBoundedWidth ? constraints.maxWidth.round() : 'inf'} '
+        '${constraints.hasBoundedHeight ? 'bounded' : 'free'}',
+        // Small: Flutter's text without a Scaffold is 48px.
+        style: const funi.TextStyle(fontSize: 8),
+      ),
+    );
+    await tester.pumpWidget(
+      funiUiFlutter.widget(
+        funi.MaterialApp(
+          home: funi.Column(
+            crossAxisAlignment: funi.CrossAxisAlignment.start,
+            children: [
+              funi.SizedBox(
+                width: 400,
+                child: funi.Column(
+                  children: [
+                    probe('column'),
+                    funi.Padding(
+                      padding: const funi.EdgeInsets.symmetric(horizontal: 16),
+                      child: probe('padding'),
+                    ),
+                    funi.Row(
+                      children: [
+                        const funi.SizedBox(width: 100),
+                        funi.Expanded(child: probe('expanded')),
+                      ],
+                    ),
+                    funi.Row(children: [probe('row')]),
+                    funi.Center(child: probe('center')),
+                    funi.Align(
+                      alignment: funi.Alignment.centerRight,
+                      child: probe('align'),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    for (final text in [
+      'column 400 free',
+      'padding 368 free',
+      'expanded 300 free',
+      'row inf free',
+      'center 400 free',
+      'align 400 free',
+    ]) {
+      expect(find.text(text), findsOneWidget, reason: text);
+    }
+    // A Scaffold body gives a height in Flutter (never in html).
+    await tester.pumpWidget(
+      funiUiFlutter.widget(
+        funi.MaterialApp(home: funi.Scaffold(body: probe('body'))),
+      ),
+    );
+    expect(find.text('body 800 bounded'), findsOneWidget);
+  });
   testWidgets('ResponsiveGrid: the columns and rows of css grid', (
     tester,
   ) async {

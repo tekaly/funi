@@ -344,6 +344,17 @@ m.Widget _primitive(funi.PrimitiveWidget widget) {
       onLongPress: widget.onLongPress,
       child: _toFlutterOrNull(widget.child),
     ),
+    // Exact: the funi constraints of Flutter's, the funi builder run in
+    // a funi context of its own native element.
+    funi.LayoutBuilder() => m.LayoutBuilder(
+      key: key,
+      builder: (context, constraints) => _toFlutter(
+        widget.builder(
+          _FuniBuildContext(context, () => widget),
+          funiBoxConstraints(constraints),
+        ),
+      ),
+    ),
     funi.ResponsiveGrid() => m.LayoutBuilder(
       key: key,
       builder: (context, constraints) =>

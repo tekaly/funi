@@ -145,6 +145,9 @@ Future<void> main() async {
 * The window: `MediaQuery.sizeOf` is 800 x 600. A layout switched on the
   width moves at hydration: use `ResponsiveGrid`
   (`package:funi_ui/responsive.dart`), `Wrap`, `Expanded`, max widths.
+* The size of a box: a `LayoutBuilder` gets the window's width (800),
+  never the width of its box, and changes at hydration. Not in a
+  server-rendered page.
 * The brightness: the light theme is rendered; a dark browser switches at
   hydration when the app has a `darkTheme`.
 * The language of the visitor: render a page per language at its own url

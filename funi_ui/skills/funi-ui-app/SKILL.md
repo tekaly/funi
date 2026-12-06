@@ -127,7 +127,7 @@ class _CounterPageState extends State<CounterPage> {
   write `Color(0xFF...)` or read the `ColorScheme`.
 * Not in funi: `Navigator` and routes (screens follow the url with
   `MaterialApp.router`), `showDialog`, `AlertDialog`, `SnackBar`,
-  `Drawer`, `BottomNavigationBar`, `TabBar`, `LayoutBuilder`, `GridView`,
+  `Drawer`, `BottomNavigationBar`, `TabBar`, `GridView`,
   `PageView`, `FutureBuilder`, `StreamBuilder`, `ValueListenableBuilder`,
   `Opacity`, `Transform`, the animations, `CustomPaint`, `SafeArea`,
   `AspectRatio`, `ConstrainedBox`, `Tooltip`, `Slider`, `FocusNode`,
@@ -172,6 +172,23 @@ class _CounterPageState extends State<CounterPage> {
   the end and keeps them. `itemCount` null: the list ends where the builder
   returns null.
 * Set `AppBar.centerTitle` (null centers on iOS and macOS only).
+* `LayoutBuilder` exists but is **an approximation in html**: the page
+  measures the box after a build and builds it again. Read its doc
+  comment first. Rules:
+  - choose by `constraints.maxWidth` only: in html `maxHeight` is
+    always infinite (`hasBoundedHeight` false) and the minimums are 0;
+  - never in a page rendered on the server (`renderFuniPage`, an
+    indexed page): the server builds it for an assumed 800px window
+    and the page jumps when its script starts; use `ResponsiveGrid`,
+    `Wrap`, `Expanded` there;
+  - its parent gives it a width that does not depend on its content
+    (a stretched column, a `Center`, an `Expanded`, a box without a
+    width, a body); in a `Row`, wrap it in an `Expanded` (otherwise
+    an infinite width, as in Flutter);
+  - a cheap builder that starts nothing: it runs twice at the first
+    build in a browser, then at each change of the width;
+  - never in an `IntrinsicHeight` or a `ResponsiveGrid` item (Flutter
+    throws).
 
 ### Taps
 

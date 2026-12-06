@@ -101,6 +101,13 @@ void main() {
     expect(Widget.canUpdate(const Text('a'), const Center()), isFalse);
   });
 
+  test('BoxConstraints: bounded or not', () {
+    expect(const BoxConstraints(maxWidth: 400).hasBoundedWidth, isTrue);
+    expect(const BoxConstraints(maxWidth: 400).hasBoundedHeight, isFalse);
+    expect(const BoxConstraints(maxHeight: 300).hasBoundedHeight, isTrue);
+    expect(const BoxConstraints().hasBoundedWidth, isFalse);
+  });
+
   test('change notifier, synchronous future', () {
     final notifier = ChangeNotifier();
     final calls = <String>[];

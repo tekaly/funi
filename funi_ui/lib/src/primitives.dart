@@ -416,6 +416,65 @@ class IntrinsicHeight extends PrimitiveWidget {
   final Widget? child;
 }
 
+/// Builds a widget from the constraints of its parent, as a Flutter
+/// `LayoutBuilder` [LayoutBuilder.builder].
+typedef LayoutWidgetBuilder =
+    Widget Function(BuildContext context, BoxConstraints constraints);
+
+/// Builds its child from the room its parent allows, as a Flutter
+/// `LayoutBuilder`: [builder] gets the constraints and runs again when they
+/// change (a window resized, a panel opened beside it). A component that
+/// changes its layout with the room it is given (a card of a narrow column,
+/// a side panel by width) rather than with the window
+/// (`MediaQuery.sizeOf`).
+///
+/// Flutter: a `LayoutBuilder`, exact.
+///
+/// **jaspr (html): an approximation. Read this before using it.** css has
+/// no constraints: the page lays the box out, then measures it, and
+/// [builder] runs again with the width found.
+///
+/// - **The width only.** The constraints are `maxWidth`, the width of the
+///   box, and nothing else: `minWidth` and `minHeight` are 0, `maxHeight`
+///   is always infinite ([BoxConstraints.hasBoundedHeight] false), where
+///   Flutter gives the height of a `Scaffold` body, a `SizedBox`... Never
+///   choose a layout by the height: the html page always takes the
+///   unbounded branch.
+/// - **Not for a page rendered on the server** (`renderFuniPage`, a static
+///   site, search engines). The server has no page to measure: [builder]
+///   gets the width of the window it assumes (`MediaQuery`, 800 by
+///   default). The html sent, the one search engines read, is laid out for
+///   that width, and the page jumps to another layout when its script
+///   starts on a phone. An indexed page lays itself out with css instead:
+///   `ResponsiveGrid`, `Wrap`, `Expanded`, max widths.
+/// - **One build more.** In the browser [builder] first gets the width of
+///   the window, then, before the page is painted, the width measured;
+///   then each time the box changes width (a `ResizeObserver`). A builder
+///   must be cheap and must not start work (a request, a timer).
+/// - **Its box fills the width its parent allows**, as a
+///   `SizedBox(width: double.infinity)`; its child is placed in it as the
+///   parent places its children (a centered column centers it). The width
+///   is Flutter's in a `Column`, a `Center`, an `Align`, an `Expanded`, a
+///   `Padding` or a `Container` without a width, a scroll view, a
+///   `Scaffold` body. As a child of a `Row` it gets an infinite width, as
+///   in Flutter: put it in an `Expanded` there. In a parent as wide as its
+///   content (a `Column` in a `Center`, a `Stack`, a `Wrap`, a `Row`
+///   through a `Padding`) the width measured is that of the parent, not
+///   Flutter's, and can follow what is built: give the parent a width, or
+///   stretch it.
+///
+/// On both renderers, as in Flutter: never in an `IntrinsicHeight`, nor in
+/// an item of a `ResponsiveGrid` (Flutter throws: a `LayoutBuilder` has no
+/// intrinsic size).
+class LayoutBuilder extends PrimitiveWidget {
+  /// Creates a widget built from the constraints of its parent.
+  const LayoutBuilder({super.key, required this.builder});
+
+  /// Builds the child from the constraints (on html, the width only: see
+  /// [LayoutBuilder]).
+  final LayoutWidgetBuilder builder;
+}
+
 /// How the runs of a [Wrap] and the children of a run are placed along the
 /// main axis, as a Flutter `WrapAlignment`.
 enum WrapAlignment {

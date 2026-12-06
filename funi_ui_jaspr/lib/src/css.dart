@@ -98,6 +98,9 @@ a.funi-anchor:focus-visible { outline: 2px solid currentColor;
 .funi-wrap { display: flex; flex-wrap: wrap; }
 .funi-grid { display: grid; align-items: stretch; }
 .funi-grid-cell { min-width: 0; }
+.funi-layout { align-items: inherit; min-width: 0; }
+.funi-layout > .funi-fill-w, .funi-layout > .funi-pass-w:is($_hasFillCss) {
+  align-self: stretch; }
 .funi-scroll, .funi-list { display: flex; flex-direction: column; min-height: 0;
   overflow-x: hidden; overflow-y: auto; }
 .funi-scroll > *, .funi-list > * { flex: none; }

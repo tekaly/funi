@@ -158,6 +158,10 @@ class ProductPage extends StatelessWidget {
   `minItemWidth`, the items of a row as tall as the tallest), `Wrap`,
   `Expanded` and `Flexible`, a `Container(constraints:
   BoxConstraints(maxWidth: 960))` in a `Center` for a text column.
+* Never a `LayoutBuilder` in a page rendered on the server: the server
+  has no box to measure and builds it for 800px (the html search
+  engines read), and the page jumps when its script starts. It is
+  for a client app only, and gives the width only.
 * `responsiveGridColumns(width, minItemWidth:, spacing:)` tells the number
   of columns of a grid of that width, for a test or a page size.
 * In Flutter an item of a `ResponsiveGrid` that moves to another row
@@ -289,7 +293,8 @@ Widget rating() => Semantics(
 * A link preview shows no title or image: the page is a client app (the
   tags are written by the script), or `og:image` is a relative url.
 * `canonical: Uri(path: '/about')`: search engines want an absolute url.
-* A `LayoutBuilder` to pick the columns does not compile: funi has none.
+* The page jumps at load around a `LayoutBuilder`: the server built it
+  for 800px. Pick the columns with `ResponsiveGrid` (css).
 
 ## More
 

@@ -97,8 +97,9 @@ Phase 1 added, still with Flutter's names and defaults:
   (`surfaceContainerLow`, `outlineVariant`);
 - layout: `Row` (with `Column`, a sealed `Flex`), `Expanded`, `Flexible`
   (`FlexFit`), `SizedBox`, `Padding`, `Container`, `ClipRRect`,
-  `IntrinsicHeight`, `Wrap`; `Spacer` is a composed widget, no renderer
-  knows it;
+  `IntrinsicHeight`, `Wrap`, `LayoutBuilder` (2026-12-06: the width only
+  in html, never on a server, §5 and §7); `Spacer` is a composed
+  widget, no renderer knows it;
 - scrolling: `ListView` (children, no builder yet), `SingleChildScrollView`;
 - content: `Image.network`, `Card`, `Divider`, `Text` `textAlign`,
   `maxLines`, `overflow`; 21 icons;
@@ -359,6 +360,7 @@ Material Symbols ligature for an unknown icon.
 | `DropdownMenu` (`RawDropdownMenu`) | `DropdownMenu<Object?>`, its text in a native controller kept in step with the funi one | an outlined field (the same decorator; the theme's `InputDecorationTheme` not used, as Flutter's) showing the label of the picked entry (bodyLarge), the arrow in a 56px box (Flutter's `IconButton` in a 4px padding), on a desktop (a fine pointer, a browser with popovers) an `<input>` (a combobox) opening Material 3's menu, typed to search or filter; as a button, on a phone or without popovers, a transparent native `<select>` over the box; sized as Flutter's: the widest entry of its menu (labelLarge, 16 before, 12 after, 64 at least) or label (bodyLarge, 4 on each side), plus 56 (the arrow) and 16 (40 with a leading icon), 112 at least, said to the browser by hidden rows of the entries (`contain: inline-size` keeps the text and the helper out of it); `width` fixed, `expandedInsets` the parent's width |
 | `IntrinsicHeight` | `IntrinsicHeight` | nothing: a css row stretches its children to the tallest by itself |
 | `Wrap` | `Wrap` | flex `wrap`, `column-gap` / `row-gap` |
+| `LayoutBuilder` | `LayoutBuilder`, exact (its constraints as funi's) | **an approximation (§7)**: a box as wide as allowed (`funi-fill-w`, its child placed as the parent places its own, `align-items: inherit`), its width measured in the page after the first build (a post frame callback: built again before the paint), then at each change (a `ResizeObserver`, at most once a frame: a width following what is built flickers, never freezes the page), the builder run again; **the width only** (`maxHeight` infinite, the minimums 0); a child of a row: an infinite width, as Flutter's; **on the VM (a server) the window's width (800)**, never measured; a width going back and forth between two layouts within 100 ms is kept at the wider |
 | `ListView`, `SingleChildScrollView` | the same | flex column `overflow-y: auto`, children at their own height |
 | `ListView.builder`, `.separated` | `ListView.builder`, each item built in a funi context of its native element | the same column, its items built by batches of 20, the next one when the end comes within 250px (on a scroll, a resize, a build leaving room), kept once built; the first batch on the VM |
 | `Divider` | `Divider` | a 16px box with a 1px outlineVariant line in its middle, `role=separator` |
@@ -551,7 +553,20 @@ Limits seen so far:
   flexbox, percentages and intrinsic sizes (§5.1). Center, Column, Row,
   Expanded, Flexible, Padding, SizedBox, Container, IntrinsicHeight (in a
   stretched row), ListView, Stack (a grid of one cell), Align map well;
-  LayoutBuilder, custom render objects do not, or only roughly. Rule: a primitive enters funi only with a
+  custom render objects do not. **LayoutBuilder only roughly**
+  (2026-12-06): css has no constraints, so the page measures the box
+  and the builder runs again. The width only (`maxHeight` is always
+  infinite in html, where Flutter gives a `Scaffold` body's height);
+  one build more in the browser (the window's width, then the width
+  measured, before the paint); and **never for a page rendered on the
+  server**: there is no box to measure, the html is built for the
+  window's width the server assumes (800) and jumps to the real
+  layout when the script starts (search engines index the 800 one).
+  Its box fills the width allowed: the width is Flutter's in a column,
+  a center, an align, an expanded, a box without a width, a scroll
+  view, a body (`layout_builder_browser_test` and Flutter's test, the
+  same numbers), not in a parent as wide as its content (a `Column` in
+  a `Center`, a `Stack`, a `Wrap`). Rule: a primitive enters funi only with a
   css mapping that holds, tested on both sides. A known gap: a `Column`
   (main axis size max) in a `Center` or an `Align` takes the whole height
   in Flutter (its children at its top by default), only its children's in
@@ -1008,7 +1023,7 @@ renderers. festenao_theme (a Flutter package: `tekaly/festenao`,
 - the switcher widgets (`PopupMenuButton` and `CheckedPopupMenuItem`,
   `SegmentedButton`, `ChoiceChip`), its kit (`Fk` rows, cards, pills, made
   of plain widgets) and `LayoutBuilder` (bottom bar, rail or side panel by
-  width).
+  width; in funi since 2026-12-06, the width only in html, §7).
 
 Steps, each tested on both renderers:
 

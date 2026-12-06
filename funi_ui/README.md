@@ -58,6 +58,13 @@ Two runner apps next to it, one line each, run it:
 - `link.dart`: `Link`, as url_launcher's.
 - `responsive.dart`: `ResponsiveGrid`, a layout both renderers give
   without script.
+
+`LayoutBuilder` (widgets layer) is exact in Flutter but **only an
+approximation in html**: the page measures the box and builds again,
+it gives **the width only** (`maxHeight` infinite), and **a page
+rendered on the server gets an assumed 800px width**, then jumps when
+its script starts. Read its doc comment before using it; an indexed
+page uses `ResponsiveGrid` instead.
 - `funi_ui_web.dart`: `DocumentHead`, the head of a web page (Flutter
   passes its child through).
 - `services.dart`: `Clipboard`.
