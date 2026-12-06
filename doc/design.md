@@ -1181,6 +1181,11 @@ paints it with Flutter.
 - **Share images**: `SiteShareApp`, painted by Flutter with the same
   fonts (`tool/share_images_test.dart`, 1200 x 630 per language),
   into the html site's `web/og/`.
+- **Icon**: the two dots of the wordmark on the paper, `web/favicon.svg`
+  in html; `SiteIconApp` paints the same drawing for the PNG files
+  (`tool/site_icons_test.dart`): the favicon and the manifest icons of
+  the Flutter page (`web_icons/`, copied over the template's), the
+  `apple-touch-icon.png` of the html pages (2026-12-06).
 
 Gaps:
 

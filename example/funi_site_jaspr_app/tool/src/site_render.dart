@@ -27,10 +27,11 @@ final _preloadedFonts = [
       font.web.first.asset,
 ];
 
-/// More of the head of every page: the icon, the color of the browser
-/// bar, the fonts of the first screen.
+/// More of the head of every page: the icon (and its PNG for a home
+/// screen), the color of the browser bar, the fonts of the first screen.
 List<Component> get _headExtras => [
   const d.link(rel: 'icon', href: 'favicon.svg', type: 'image/svg+xml'),
+  const d.link(rel: 'apple-touch-icon', href: 'apple-touch-icon.png'),
   d.meta(name: 'theme-color', content: _hex(siteTheme.scaffoldBackgroundColor)),
   for (final font in _preloadedFonts)
     d.link(

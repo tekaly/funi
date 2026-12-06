@@ -85,6 +85,10 @@ void main() {
         // Served with the page: no font host.
         expect(page.head + page.body, isNot(contains('fonts.g')));
         expect(head, contains('<link href="favicon.svg" rel="icon"'));
+        expect(
+          head,
+          contains('<link href="apple-touch-icon.png" rel="apple-touch-icon"'),
+        );
       });
 
       test('its headings, its text, its links: in the html', () {

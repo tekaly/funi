@@ -17,6 +17,7 @@ export 'src/site_fonts.dart'
         sitePoppinsFontFamily,
         sitePoppinsFonts;
 export 'src/site_head.dart';
+export 'src/site_icon.dart' show SiteIconApp;
 export 'src/site_page.dart' show SiteNotFoundPage, SitePage;
 export 'src/site_scope.dart';
 export 'src/site_style.dart' show SiteStyle, siteHtmlOrange;

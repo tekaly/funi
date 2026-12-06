@@ -14,6 +14,10 @@ place (`?lang=fr` on the web).
   html site (`../funi_site_jaspr_app/web/og/<lang>.png`, 1200 x 630), with
   the fonts of the site (Poppins, JetBrains Mono: assets of
   `funi_demo_fonts`).
+- `flutter test tool/site_icons_test.dart`: draws the icons of the site
+  (`SiteIconApp`, the two dots of `../funi_site_jaspr_app/web/favicon.svg`):
+  `web_icons/` (the favicon and the manifest icons, copied over `web/` by
+  `tool/build.dart`) and the html site's `web/apple-touch-icon.png`.
 
 Live: https://tkhostelio-dev.web.app/exp/funi_site_flutter/
 
