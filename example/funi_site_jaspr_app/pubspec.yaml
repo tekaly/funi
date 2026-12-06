@@ -3,7 +3,7 @@ description: >-
   The landing page of funi (funi_site) as html: each page (en, fr, 404)
   rendered on the VM by tool/build_site.dart (search engines read it before
   any script), then hydrated by the jaspr client build of the same app.
-version: 0.1.8
+version: 0.1.9
 publish_to: none
 environment:
   sdk: ^3.12.0

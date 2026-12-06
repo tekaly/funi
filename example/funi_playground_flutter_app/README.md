@@ -19,6 +19,7 @@ anywhere: `dart run tool/build.dart` (it creates `web/` first;
 `--web-folder-only` only creates it). Each page is at its path (the path
 url strategy): the host serves the page for every path of the app.
 
-Live: https://tkhostelio-dev.web.app/exp/funi_ui_flutter_playground/
+Live: https://funi-playground-flutter.wannahub.net/ (dev builds:
+https://tkhostelio-dev.web.app/exp/funi_ui_flutter_playground/)
 
 See `../../README.md`.

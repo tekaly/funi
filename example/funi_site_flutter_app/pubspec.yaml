@@ -4,7 +4,7 @@ description: >-
   the html site (funi_site_jaspr_app), the language switched in place;
   tool/share_images_test.dart draws the share images of the html site.
 publish_to: none
-version: 0.1.7+8
+version: 0.1.8+9
 environment:
   sdk: ^3.12.0
 resolution: workspace

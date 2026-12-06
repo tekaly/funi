@@ -97,7 +97,8 @@ const siteProdBasePath = '/funi/';
 
 /// The site at its own address: indexed. The pages are stored under
 /// [siteProdBasePath] (their `<base href>`), which its host serves as
-/// `/`. The Flutter page and the demos stay on the dev host.
+/// `/`. The Flutter page and the demos stay on the dev host, but the
+/// playground ([SiteDemo.playground]).
 final siteConfigProd = SiteConfig(
   siteUrl: Uri.parse('https://funi.wannahub.net/'),
   flutterUrl: siteConfigDev.flutterUrl,
@@ -116,19 +117,34 @@ enum SiteDemo {
   /// Brumaverger, a fictional orchard shop.
   shop('shop'),
 
-  /// Every widget.
-  playground('playground');
+  /// Every widget, on prod at its own addresses.
+  playground(
+    'playground',
+    prodHtmlUrl: 'https://funi-playground.wannahub.net/',
+    prodFlutterUrl: 'https://funi-playground-flutter.wannahub.net/',
+  );
 
-  const SiteDemo(this.id);
+  const SiteDemo(this.id, {this.prodHtmlUrl, this.prodFlutterUrl});
 
   /// The id of its sites (`funi_ui_jaspr_<id>`, `funi_ui_flutter_<id>`).
   final String id;
 
-  /// Its html version (jaspr).
-  Uri get htmlUrl => Uri.parse('${_devHost}funi_ui_jaspr_$id/');
+  /// The address of its html version on prod, null when it is on the dev
+  /// host only.
+  final String? prodHtmlUrl;
 
-  /// Its Flutter version.
-  Uri get flutterUrl => Uri.parse('${_devHost}funi_ui_flutter_$id/');
+  /// The address of its Flutter version on prod, null when it is on the
+  /// dev host only.
+  final String? prodFlutterUrl;
+
+  /// Its html version (jaspr): on prod when it is there, the dev host
+  /// otherwise.
+  Uri get htmlUrl => Uri.parse(prodHtmlUrl ?? '${_devHost}funi_ui_jaspr_$id/');
+
+  /// Its Flutter version: on prod when it is there, the dev host
+  /// otherwise.
+  Uri get flutterUrl =>
+      Uri.parse(prodFlutterUrl ?? '${_devHost}funi_ui_flutter_$id/');
 }
 
 /// Tekartik, who makes funi.

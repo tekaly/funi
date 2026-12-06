@@ -85,6 +85,15 @@ void main() {
         '${SiteDemo.sylvora.htmlUrl}',
         'https://tkhostelio-dev.web.app/exp/funi_ui_jaspr_sylvora/',
       );
+      // The playground: on prod.
+      expect(
+        '${SiteDemo.playground.htmlUrl}',
+        'https://funi-playground.wannahub.net/',
+      );
+      expect(
+        '${SiteDemo.playground.flutterUrl}',
+        'https://funi-playground-flutter.wannahub.net/',
+      );
       expect(
         '${legalNoticeUrl(SiteLang.fr)}',
         endsWith('/fr/mentions-legales/'),
