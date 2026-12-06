@@ -300,7 +300,11 @@ class _LocalizationsScope extends InheritedWidget {
 /// (flutter_localizations, material_ui), listed by gen-l10n: in
 /// `MaterialApp.localizationsDelegates`, its [delegate] gives the Flutter
 /// renderer the Material strings of every locale (material_ui's
-/// delegates); the web renderer has none of its own yet.
+/// delegates). The html renderer does not read it: it has its own for
+/// the locale of the app (the dates, times and numbers of the browser,
+/// Material's strings in English, French, Spanish, German, Italian,
+/// Portuguese and Dutch, English for the other languages), see
+/// `MaterialLocalizations`.
 class GlobalMaterialLocalizations {
   const GlobalMaterialLocalizations._(this.locale);
 

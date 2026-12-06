@@ -267,7 +267,8 @@ Semantics(headingLevel: 1, child: Text(title)) // <h1> / a heading node
 
 `package:funi_ui_jaspr/server.dart`: `renderFuniPage(app, base:, scripts:)`
 renders a funi app as a whole html page on the VM (a static site tool, a
-Dart cloud function).
+Dart cloud function compiled to an executable; a script run out of any
+package is compiled with `-Djaspr.dev.web=<a folder>`).
 
 It has its own theme (`example/funi_site/lib/src/site_theme.dart`): the
 neutral look of festenao_theme, paper and ink with one accent, as tokens
@@ -553,6 +554,9 @@ see Run).
 - `doc/landscape.md`: similar projects, how funi differs.
 - `doc/sylvora_demo.md`: the Sylvora demo, what it does and what is
   missing.
+- `funi_ui/README.md`, `funi_ui_flutter/README.md`,
+  `funi_ui_jaspr/README.md`: each package in a page (setup, usage,
+  libraries).
 - Agent skills ([package skills](https://dart.dev/ai/package-skills)), in
   the `skills/` folder of each package, for a coding agent working on an
   app that depends on it (`dart run skills@ get` installs them):

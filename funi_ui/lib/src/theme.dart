@@ -46,7 +46,11 @@ enum DynamicSchemeVariant {
   /// The default: calm colors, a hint of the seed.
   tonalSpot,
 
-  /// The seed itself as the primary color, its hue kept.
+  /// The colors of the seed kept: the seed itself is the primary
+  /// container (moved a little when it would not stand out from the
+  /// surface), the primary a tone of its hue that contrasts with it
+  /// (darker in a light scheme, lighter in a dark one); the tertiary is
+  /// its complement.
   fidelity,
 
   /// Grays only.
@@ -61,7 +65,8 @@ enum DynamicSchemeVariant {
   /// Playful: the hues turned away from the seed.
   expressive,
 
-  /// The seed as the primary container.
+  /// As [fidelity] (the seed as the primary container), the tertiary a
+  /// hue next to the seed.
   content,
 
   /// A rainbow of hues.
