@@ -20,6 +20,7 @@ const webHead = FuniFlutterWebHead(
   description:
       'The funi playground: every funi widget, light and dark themes, two '
       'languages.',
+  robotsTxt: funiRobotsTxtAllowAll,
 );
 
 Future<void> main(List<String> arguments) async {

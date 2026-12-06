@@ -1202,6 +1202,13 @@ paints it with Flutter.
   manifest icons of every Flutter app (`example/funi_web_icons`, copied
   over the template's by `ensureFuniFlutterWeb(iconsPath:)`), the
   `apple-touch-icon.png` of every html app (2026-12-06).
+- **robots.txt** (2026-12-06): every demo has one, `User-agent: *`,
+  `Allow: /` (`web/robots.txt` of the html apps,
+  `FuniFlutterWebHead.robotsTxt` of the Flutter ones). Without it, a
+  host whose fallback serves the app page for every missing path (the
+  usual `** → /index.html` rewrite, Firebase Hosting's included)
+  answered `/robots.txt` with the page: PageSpeed reported "robots.txt
+  is not valid", a line per html line.
 
 Gaps:
 

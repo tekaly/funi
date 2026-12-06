@@ -131,6 +131,31 @@ void main() {
     },
   );
 
+  test('ensureFuniFlutterWeb: the robots.txt of the head', () async {
+    final app = await Directory.systemTemp.createTemp('funi_web_app_');
+    addTearDown(() => app.delete(recursive: true));
+    Future<void> create(String project) async {
+      File('$project/web/index.html')
+        ..createSync(recursive: true)
+        ..writeAsStringSync(_templateIndex);
+      File('$project/web/manifest.json').writeAsStringSync(_templateManifest);
+    }
+
+    final robots = File('${app.path}/web/robots.txt');
+    await ensureFuniFlutterWeb(head: head, create: create, appPath: app.path);
+    expect(robots.existsSync(), isFalse);
+    await ensureFuniFlutterWeb(
+      head: const FuniFlutterWebHead(
+        title: 'App',
+        description: 'App.',
+        robotsTxt: funiRobotsTxtAllowAll,
+      ),
+      create: create,
+      appPath: app.path,
+    );
+    expect(robots.readAsStringSync(), 'User-agent: *\nAllow: /\n');
+  });
+
   test(
     'ensureFuniFlutterWeb: the icons of the app over the template\'s',
     () async {

@@ -18,6 +18,7 @@ const webFolderOnlyOption = '--web-folder-only';
 const webHead = FuniFlutterWebHead(
   title: 'funi_counter_flutter_app',
   description: 'The funi counter app run by Flutter (every platform).',
+  robotsTxt: funiRobotsTxtAllowAll,
 );
 
 Future<void> main(List<String> arguments) async {

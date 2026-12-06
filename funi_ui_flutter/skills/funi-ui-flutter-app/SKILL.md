@@ -110,6 +110,10 @@ void main() => funiUiFlutter.runApp(const MyApp());
   a folder laid out as `web/` (`favicon.png`, `icons/Icon-192.png`,
   `Icon-512.png`, `Icon-maskable-192.png`, `Icon-maskable-512.png`) copied
   over the template's icons at each run: the app's icon, not Flutter's.
+  `robotsTxt:` of the head (`funiRobotsTxtAllowAll`) writes
+  `web/robots.txt`: give one to an app served at the root of an
+  address, a host serving the app page for every missing path (the
+  usual `** → /index.html` rewrite) would answer crawlers with the page.
 * A Flutter web page is a canvas: search engines read its head only. For
   pages that must be indexed, render the same funi app as html with
   `funi_ui_jaspr`, and give this build `noIndex: true`.
