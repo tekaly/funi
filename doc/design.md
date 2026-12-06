@@ -1152,6 +1152,27 @@ paints it with Flutter.
   Checked in headless Chrome: the same counts of headings, links,
   canonical, alternates and JSON-LD before and after the script, no
   console error, the counter counting.
+- **Its cost on a phone** (2026-12-06, https://funi.wannahub.net/,
+  jaspr 0.24.0-beta.2, Lighthouse 12.8 mobile as PageSpeed runs it):
+  performance 97 to 98, the largest paint at 2.4 s, 120 ms of
+  blocking time; with the client script blocked, 100 (1.5 s, 0 ms).
+  The largest paint is a text of the server page that the client
+  keeps: what costs is the hydration itself, the whole app built and
+  every node walked on a CPU slowed four times. The body is hydrated,
+  not rebuilt: of the 339 elements and 83 texts the parser made, the
+  client keeps every element and 81 texts (the nodes marked at
+  `readystatechange` `interactive`, before the deferred script runs,
+  counted once the app runs). It removes the 507 blank texts of the
+  body (the indentation of the server html) and creates 20 of the 31
+  head elements again (the title, the description, Open Graph,
+  canonical, alternates). A count of the DOM mutations alone (893
+  nodes removed, 1371 added) mixes the insertions of the parser and
+  those blank texts: it reads as a rebuild, it is not one.
+  Ways to lower it, none done (98 is fine for now): a client for the
+  interactive parts only (jaspr islands, `@client`: the counter of
+  this page); the client started once the page has loaded (idle
+  time); the server html without indentation; the head nodes keyed
+  by `meta[property]` and `link[rel][hreflang]` too.
 - **No layout shift**: the server does not know the width (`MediaQuery`
   says 800 x 600 on the VM), so a layout of `MediaQuery.sizeOf` moves at
   hydration on a phone. `ResponsiveGrid` is laid out by css alone
