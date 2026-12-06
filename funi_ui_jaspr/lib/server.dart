@@ -7,6 +7,15 @@
 /// `DocumentHead` of `package:funi_ui/funi_ui_web.dart`). A client script,
 /// the jaspr build of the same app (`funiUiJaspr.runApp`), then hydrates
 /// it: jaspr reuses the nodes of the page.
+///
+/// Where it runs: jaspr looks for the folder of its project before it
+/// renders, the folder of a compiled executable (`dart compile exe`,
+/// `dart build cli`: a deployed server), else the first folder holding a
+/// `pubspec.yaml` from the script up, then from the current folder up (a
+/// tool or a test of a package). A script, a kernel file or an aot
+/// snapshot run where there is none is compiled with
+/// `-Djaspr.dev.web=<a folder>` (it need not exist), or [renderFuniPage]
+/// throws a [StateError].
 library;
 
 import 'dart:convert';
@@ -25,6 +34,9 @@ import 'funi_ui_jaspr.dart';
 /// a router app to its routes: `/site/news` in the path strategy, its
 /// [location] being `/news`). [scripts]: the client scripts, deferred.
 /// [head]: more of the head (the icons, a preload).
+///
+/// Throws a [StateError] when jaspr finds no project folder (see the
+/// library: a script run out of any package).
 Future<String> renderFuniPage(
   funi.Widget app, {
   Uri? location,
@@ -36,20 +48,35 @@ Future<String> renderFuniPage(
   if (!j.Jaspr.isInitialized) {
     j.Jaspr.initializeApp();
   }
-  final response = await j.renderComponent(
-    j.Document(
-      base: base,
-      head: [
-        ...head,
-        for (final src in scripts) d.script(src: src, defer: true),
-      ],
-      body: funiUiJaspr.component(
-        app,
-        location: location,
-        urlStrategy: urlStrategy,
-        basePath: base ?? '/',
+  final j.ResponseLike response;
+  try {
+    response = await j.renderComponent(
+      j.Document(
+        base: base,
+        head: [
+          ...head,
+          for (final src in scripts) d.script(src: src, defer: true),
+        ],
+        body: funiUiJaspr.component(
+          app,
+          location: location,
+          urlStrategy: urlStrategy,
+          basePath: base ?? '/',
+        ),
       ),
-    ),
-  );
+    );
+  } on Exception catch (e) {
+    // jaspr looks for the `web` folder of its project (the templates of
+    // a page), which this page does not read.
+    if ('$e'.contains('Could not resolve project directory')) {
+      throw StateError(
+        'renderFuniPage: jaspr found no project folder (a pubspec.yaml '
+        'from the script or the current folder up). Run it from a '
+        'package, as a compiled executable, or compile it with '
+        '-Djaspr.dev.web=<a folder>.',
+      );
+    }
+    rethrow;
+  }
   return utf8.decode(response.body);
 }

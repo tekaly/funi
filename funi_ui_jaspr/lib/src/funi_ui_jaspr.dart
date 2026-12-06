@@ -1296,7 +1296,9 @@ class _FuniTextFieldState extends j.State<_FuniTextField> {
   }
 
   void _changed() {
-    if (!_syncing) {
+    // On the VM (a server, a test) there is no element: the markup of
+    // the next build says the text.
+    if (!_syncing && j.kIsWeb) {
       // A change by code: the element follows.
       final node = _inputKey.currentNode;
       final text = _controller.text;

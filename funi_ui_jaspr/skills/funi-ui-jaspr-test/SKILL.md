@@ -127,10 +127,9 @@ void main() {
 * `ListView.builder` builds its first 20 items only.
 * No layout, no css: a size, a wrap, a scroll position, a hover is a
   browser test.
-* No DOM element behind a field: typing is a browser test, and changing
-  the `TextEditingController` of a mounted field throws on the VM (it
-  writes to the element). Test the validators and the saved values with
-  `initialValue` there.
+* No DOM element behind a field: typing is a browser test. A change of
+  its `TextEditingController` shows in its markup after a pump (the
+  `value` attribute of the `<input>`, the text of the `<textarea>`).
 * Dates and Material's texts are the English defaults of the VM for the
   formats (`Fri, Jul 9`), with the strings of the locale: check exact
   date texts in a browser test.
@@ -319,9 +318,8 @@ void main() {
 * The first screen of a router or localized app is not there: missing
   `await tester.pump()` after `pumpComponent`.
 * `Unsupported operation: Cannot use web or js_interop apis on native
-  platforms`: a VM test reached the DOM (a browser api of the app, or the
-  text of a mounted field changed through its controller). Move it to a
-  browser test, or keep the browser code behind an interface.
+  platforms`: a VM test reached the DOM (a browser api of the app). Move
+  it to a browser test, or keep the browser code behind an interface.
 * `await tester.pumpComponent(...)`: it returns nothing; the analyzer
   reports the await.
 * A browser test run on the VM (or the reverse) fails to load: missing

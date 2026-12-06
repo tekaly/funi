@@ -1221,6 +1221,46 @@ funi:
     expect(toggle.attributes?['aria-checked'], 'false');
   });
 
+  testComponents('a field follows its controller, without a browser', (
+    tester,
+  ) async {
+    final controller = funi.TextEditingController(text: 'one');
+    final notes = funi.TextEditingController();
+    tester.pumpComponent(
+      funiUiJaspr.component(
+        funi.MaterialApp(
+          home: funi.Column(
+            children: [
+              funi.TextField(controller: controller),
+              funi.TextField(controller: notes, maxLines: 3),
+              funi.TextButton(
+                onPressed: controller.clear,
+                child: const funi.Text('Clear'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    String? value() => _dom(find.tag('input')).attributes?['value'];
+    expect(value(), 'one');
+
+    // No element behind the field on the VM (a test, a server): its
+    // markup says the text.
+    controller.text = 'two';
+    await tester.pump();
+    expect(value(), 'two');
+    notes.text = 'A note';
+    await tester.pump();
+    expect(find.text('A note'), findsOneComponent);
+
+    await tester.click(
+      find.ancestor(of: find.text('Clear'), matching: find.tag('button')),
+    );
+    await tester.pump();
+    expect(value(), '');
+  });
+
   testComponents('form controls: an autofill form, radios, tiles, chips and '
       'a select, without a browser', (tester) async {
     tester.pumpComponent(

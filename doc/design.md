@@ -1117,7 +1117,14 @@ paints it with Flutter.
 
 - **Server render**: `renderFuniPage` (`funi_ui_jaspr/server.dart`) wraps
   `funiUiJaspr.component(app)` in a jaspr `Document` (`base`, the head
-  extras, the deferred scripts) and `renderComponent`s it. The site's tool
+  extras, the deferred scripts) and `renderComponent`s it. jaspr looks
+  for the folder of its project first (the `web` folder of its
+  templates, which a funi page does not read): that of a compiled
+  executable, else a `pubspec.yaml` from the script or the current
+  folder up; a script, a kernel file or an aot snapshot run where there
+  is none is compiled with `-Djaspr.dev.web=<a folder>`, or
+  `renderFuniPage` throws a `StateError` saying so (checked 2026-12-05,
+  jaspr 0.24.0-beta.2). The site's tool
   writes `index.html`, `fr/index.html`, `404.html` (no script),
   `sitemap.xml` (with the `xhtml:link` alternates) and `robots.txt` over
   the client build. The pages carry an absolute `<base href>`: the links

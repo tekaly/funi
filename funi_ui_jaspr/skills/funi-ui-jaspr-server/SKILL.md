@@ -90,9 +90,14 @@ Future<void> main() async {
   `lib/main.client.dart`.
 * The jaspr app stays a client mode app (`jaspr: mode: client`): the tool
   renders the pages, jaspr only builds the script.
-* Run the rendering from a folder holding a `pubspec.yaml` (the jaspr
-  app's): jaspr looks for its project there and throws `Could not resolve
-  project directory` otherwise.
+* jaspr looks for the folder of its project before it renders: the
+  folder of a compiled executable (`dart compile exe`, `dart build cli`:
+  a deployed server needs nothing more), else the first folder holding a
+  `pubspec.yaml` from the script up, then from the current folder up (a
+  tool or a test of the jaspr app). A script, a kernel file or an aot
+  snapshot run where there is none: compile it with
+  `-Djaspr.dev.web=<a folder>` (it need not exist), or `renderFuniPage`
+  throws a `StateError`.
 
 ### renderFuniPage
 
@@ -264,9 +269,11 @@ void main() => funiUiJaspr.runApp(
 
 ## Common mistakes
 
-* `Could not resolve project directory containing pubspec.yaml`: the tool
-  or the test runs from a folder without a pubspec. Run it from the jaspr
-  app.
+* `Bad state: renderFuniPage: jaspr found no project folder`: a script
+  (or a kernel file, an aot snapshot) runs where no `pubspec.yaml` is
+  found from it or from the current folder up. Run it from the jaspr
+  app, compile it to an executable, or add
+  `-Djaspr.dev.web=<a folder>`.
 * The page flashes when the script starts: the client builds another tree
   (another language, content loaded later, a layout from the real window
   width, the dark theme). Give both sides the same inputs and use layouts
