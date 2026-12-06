@@ -4105,6 +4105,9 @@ class _FuniMaterialAppState extends j.State<_FuniMaterialApp> {
   var _size = const funi.Size(800, 600);
   StreamSubscription<web.Event>? _resize;
 
+  /// The title of the app last given to the page.
+  String? _pageTitle;
+
   late final funi.BuildContext _funiContext = _FuniBuildContext(
     context,
     () => component.app,
@@ -4197,6 +4200,15 @@ class _FuniMaterialAppState extends j.State<_FuniMaterialApp> {
   @override
   j.Component build(j.BuildContext context) {
     final app = component.app;
+    // The <title> of the page (index.html) comes first and the browser
+    // shows the first one: its text follows the title of the app, when it
+    // changes only (a DocumentHead below keeps its own on a rebuild).
+    if (j.kIsWeb && app.title != _pageTitle) {
+      final title = _pageTitle = app.title;
+      if (title.isNotEmpty) {
+        scheduleMicrotask(() => web.document.title = title);
+      }
+    }
     final brightness = _platformBrightness;
     final theme = app.themeFor(brightness);
     final home = app.home;

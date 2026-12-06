@@ -1,6 +1,6 @@
 // The title of an app in a real page (`dart test -p chrome`): the page has
 // its own <title> (index.html), the browser shows the first one: it follows
-// the app's.
+// the app's (MaterialApp.title, or a DocumentHead).
 @TestOn('browser')
 library;
 
@@ -27,5 +27,38 @@ void main() {
     );
     await Future<void>.delayed(const Duration(milliseconds: 50));
     expect(web.document.title, 'Honey · Shop');
+  });
+
+  testClient('the title of the page follows MaterialApp.title', (tester) async {
+    final title = web.document.createElement('title')..textContent = 'Form';
+    web.document.head!.insertBefore(title, web.document.head!.firstChild);
+    addTearDown(() => title.remove());
+    final name = funi.ValueNotifier('Form');
+    tester.pumpComponent(
+      funiUiJaspr.component(
+        funi.ListenableBuilder(
+          listenable: name,
+          builder: (context, _) =>
+              funi.MaterialApp(title: name.value, home: funi.Text(name.value)),
+        ),
+      ),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(web.document.title, 'Form');
+    // Read meanwhile: the name of the form.
+    name.value = 'Survey';
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(web.document.title, 'Survey');
+    // A DocumentHead below has the last word.
+    tester.pumpComponent(
+      funiUiJaspr.component(
+        const funi.MaterialApp(
+          title: 'App',
+          home: funi.DocumentHead(title: 'Page', child: funi.Text('Page')),
+        ),
+      ),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(web.document.title, 'Page');
   });
 }
