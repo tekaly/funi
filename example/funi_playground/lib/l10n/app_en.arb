@@ -894,6 +894,56 @@
   "@stackCaptionText": {
     "description": "The caption of the stack demo."
   },
+  "demoLayoutBuilder": "A widget built from the room its parent gives, not from the window: the same card in the whole width and in a narrow box.",
+  "@demoLayoutBuilder": {
+    "description": "What a demo shows."
+  },
+  "layoutBuilderWidths": "The same card, two widths",
+  "@layoutBuilderWidths": {
+    "description": "A section of the LayoutBuilder demo."
+  },
+  "layoutBuilderCardTitle": "Seed swap",
+  "@layoutBuilderCardTitle": {
+    "description": "The title of the card of the LayoutBuilder demo."
+  },
+  "layoutBuilderCardText": "Every first Saturday, bring your seeds and take others home.",
+  "@layoutBuilderCardText": {
+    "description": "The text of the card of the LayoutBuilder demo."
+  },
+  "layoutBuilderSideBySide": "{width} px wide: side by side",
+  "@layoutBuilderSideBySide": {
+    "description": "The width a card got, and its layout: the picture beside the text.",
+    "placeholders": {
+      "width": {
+        "type": "int"
+      }
+    }
+  },
+  "layoutBuilderStacked": "{width} px wide: the picture above the text",
+  "@layoutBuilderStacked": {
+    "description": "The width a card got, and its layout: the picture above the text.",
+    "placeholders": {
+      "width": {
+        "type": "int"
+      }
+    }
+  },
+  "layoutBuilderConstraints": "The constraints it gets",
+  "@layoutBuilderConstraints": {
+    "description": "A section of the LayoutBuilder demo."
+  },
+  "layoutBuilderResizeNote": "Resize the window: the builder runs again with the new width.",
+  "@layoutBuilderResizeNote": {
+    "description": "The note of the constraints of the LayoutBuilder demo."
+  },
+  "layoutBuilderHtml": "In html: an approximation",
+  "@layoutBuilderHtml": {
+    "description": "A section of the LayoutBuilder demo: its limits in html."
+  },
+  "layoutBuilderHtmlText": "Flutter gives the exact constraints. An html page measures the box once it is laid out, then builds it again: it gives the width only (maxHeight is always infinite there). A page rendered on the server cannot use it: the server has no box to measure, it builds for an assumed 800 px window, search engines read that layout, and the page jumps when its script starts on a phone. Lay an indexed page out with ResponsiveGrid, Wrap or Expanded.",
+  "@layoutBuilderHtmlText": {
+    "description": "The limits of LayoutBuilder in html."
+  },
   "demoRegistration": "A registration form as an event needs it: a contact and an address the browser fills in, dropdowns, radios, chips, tiles with a checkbox or a switch.",
   "@demoRegistration": {
     "description": "What a demo shows."

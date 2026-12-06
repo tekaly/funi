@@ -710,6 +710,44 @@ class PlaygroundLocalizationsEn extends PlaygroundLocalizations {
   String get stackCaptionText => 'Placed by its edges';
 
   @override
+  String get demoLayoutBuilder =>
+      'A widget built from the room its parent gives, not from the window: the same card in the whole width and in a narrow box.';
+
+  @override
+  String get layoutBuilderWidths => 'The same card, two widths';
+
+  @override
+  String get layoutBuilderCardTitle => 'Seed swap';
+
+  @override
+  String get layoutBuilderCardText =>
+      'Every first Saturday, bring your seeds and take others home.';
+
+  @override
+  String layoutBuilderSideBySide(int width) {
+    return '$width px wide: side by side';
+  }
+
+  @override
+  String layoutBuilderStacked(int width) {
+    return '$width px wide: the picture above the text';
+  }
+
+  @override
+  String get layoutBuilderConstraints => 'The constraints it gets';
+
+  @override
+  String get layoutBuilderResizeNote =>
+      'Resize the window: the builder runs again with the new width.';
+
+  @override
+  String get layoutBuilderHtml => 'In html: an approximation';
+
+  @override
+  String get layoutBuilderHtmlText =>
+      'Flutter gives the exact constraints. An html page measures the box once it is laid out, then builds it again: it gives the width only (maxHeight is always infinite there). A page rendered on the server cannot use it: the server has no box to measure, it builds for an assumed 800 px window, search engines read that layout, and the page jumps when its script starts on a phone. Lay an indexed page out with ResponsiveGrid, Wrap or Expanded.';
+
+  @override
   String get demoRegistration =>
       'A registration form as an event needs it: a contact and an address the browser fills in, dropdowns, radios, chips, tiles with a checkbox or a switch.';
 

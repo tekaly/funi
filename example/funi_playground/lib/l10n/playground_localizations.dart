@@ -1344,6 +1344,66 @@ abstract class PlaygroundLocalizations {
   /// What a demo shows.
   ///
   /// In en, this message translates to:
+  /// **'A widget built from the room its parent gives, not from the window: the same card in the whole width and in a narrow box.'**
+  String get demoLayoutBuilder;
+
+  /// A section of the LayoutBuilder demo.
+  ///
+  /// In en, this message translates to:
+  /// **'The same card, two widths'**
+  String get layoutBuilderWidths;
+
+  /// The title of the card of the LayoutBuilder demo.
+  ///
+  /// In en, this message translates to:
+  /// **'Seed swap'**
+  String get layoutBuilderCardTitle;
+
+  /// The text of the card of the LayoutBuilder demo.
+  ///
+  /// In en, this message translates to:
+  /// **'Every first Saturday, bring your seeds and take others home.'**
+  String get layoutBuilderCardText;
+
+  /// The width a card got, and its layout: the picture beside the text.
+  ///
+  /// In en, this message translates to:
+  /// **'{width} px wide: side by side'**
+  String layoutBuilderSideBySide(int width);
+
+  /// The width a card got, and its layout: the picture above the text.
+  ///
+  /// In en, this message translates to:
+  /// **'{width} px wide: the picture above the text'**
+  String layoutBuilderStacked(int width);
+
+  /// A section of the LayoutBuilder demo.
+  ///
+  /// In en, this message translates to:
+  /// **'The constraints it gets'**
+  String get layoutBuilderConstraints;
+
+  /// The note of the constraints of the LayoutBuilder demo.
+  ///
+  /// In en, this message translates to:
+  /// **'Resize the window: the builder runs again with the new width.'**
+  String get layoutBuilderResizeNote;
+
+  /// A section of the LayoutBuilder demo: its limits in html.
+  ///
+  /// In en, this message translates to:
+  /// **'In html: an approximation'**
+  String get layoutBuilderHtml;
+
+  /// The limits of LayoutBuilder in html.
+  ///
+  /// In en, this message translates to:
+  /// **'Flutter gives the exact constraints. An html page measures the box once it is laid out, then builds it again: it gives the width only (maxHeight is always infinite there). A page rendered on the server cannot use it: the server has no box to measure, it builds for an assumed 800 px window, search engines read that layout, and the page jumps when its script starts on a phone. Lay an indexed page out with ResponsiveGrid, Wrap or Expanded.'**
+  String get layoutBuilderHtmlText;
+
+  /// What a demo shows.
+  ///
+  /// In en, this message translates to:
   /// **'A registration form as an event needs it: a contact and an address the browser fills in, dropdowns, radios, chips, tiles with a checkbox or a switch.'**
   String get demoRegistration;
 

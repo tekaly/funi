@@ -101,6 +101,38 @@ void main() {
     });
   }
 
+  testWidgets('the LayoutBuilder page: the card follows its room', (
+    tester,
+  ) async {
+    // A desktop window: the card of the whole width puts its picture
+    // beside its text, the one of the 260px box above it.
+    _phone(tester, path: '/widgets/layout-builder');
+    tester.view.physicalSize = const Size(1000, 800);
+    tester.view.devicePixelRatio = 1;
+    await tester.pumpWidget(
+      funiUiFlutter.widget(
+        const PlaygroundApp(settings: PlaygroundSettings(language: 'en')),
+      ),
+    );
+    await tester.pump();
+    expect(find.textContaining('wide: side by side'), findsOneWidget);
+    expect(
+      find.text('260 px wide: the picture above the text'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('maxHeight: ∞'), findsOneWidget);
+    // A phone: no room for both side by side.
+    tester.view.physicalSize = const Size(390 * 3, 844 * 3);
+    tester.view.devicePixelRatio = 3;
+    await tester.pump();
+    expect(find.textContaining('side by side'), findsNothing);
+    expect(
+      find.textContaining('wide: the picture above the text'),
+      findsNWidgets(2),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('the registration form: its errors, then what is sent', (
     tester,
   ) async {

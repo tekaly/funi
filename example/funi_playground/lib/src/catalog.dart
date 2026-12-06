@@ -5,6 +5,7 @@ import 'demos/basics.dart';
 import 'demos/dropdown_menu.dart';
 import 'demos/input.dart';
 import 'demos/layout.dart';
+import 'demos/layout_builder.dart';
 import 'demos/material.dart';
 import 'demos/registration.dart';
 import 'demos/scrolling.dart';
@@ -128,6 +129,14 @@ final playgroundDemos = <PlaygroundDemo>[
     icon: Icons.auto_awesome_outlined,
     description: (l10n) => l10n.demoStack,
     builder: () => const StackDemo(),
+  ),
+  PlaygroundDemo(
+    'layout-builder',
+    title: 'LayoutBuilder',
+    group: PlaygroundGroup.layout,
+    icon: Icons.visibility_outlined,
+    description: (l10n) => l10n.demoLayoutBuilder,
+    builder: () => const LayoutBuilderDemo(),
   ),
   PlaygroundDemo(
     'scroll',

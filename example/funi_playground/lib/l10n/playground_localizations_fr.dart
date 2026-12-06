@@ -717,6 +717,44 @@ class PlaygroundLocalizationsFr extends PlaygroundLocalizations {
   String get stackCaptionText => 'Placée par ses bords';
 
   @override
+  String get demoLayoutBuilder =>
+      'Un widget construit selon la place que lui donne son parent, pas selon la fenêtre : la même carte sur toute la largeur et dans une boîte étroite.';
+
+  @override
+  String get layoutBuilderWidths => 'La même carte, deux largeurs';
+
+  @override
+  String get layoutBuilderCardTitle => 'Troc de graines';
+
+  @override
+  String get layoutBuilderCardText =>
+      'Chaque premier samedi, apportez vos graines et repartez avec d\'autres.';
+
+  @override
+  String layoutBuilderSideBySide(int width) {
+    return '$width px de large : côte à côte';
+  }
+
+  @override
+  String layoutBuilderStacked(int width) {
+    return '$width px de large : l\'image au-dessus du texte';
+  }
+
+  @override
+  String get layoutBuilderConstraints => 'Les contraintes reçues';
+
+  @override
+  String get layoutBuilderResizeNote =>
+      'Redimensionnez la fenêtre : le builder est rappelé avec la nouvelle largeur.';
+
+  @override
+  String get layoutBuilderHtml => 'En html : une approximation';
+
+  @override
+  String get layoutBuilderHtmlText =>
+      'Flutter donne les contraintes exactes. Une page html mesure la boîte une fois mise en page, puis la reconstruit : elle ne donne que la largeur (maxHeight y est toujours infini). Une page rendue sur le serveur ne peut pas s\'en servir : le serveur n\'a pas de boîte à mesurer, il construit pour une fenêtre supposée de 800 px, les moteurs de recherche lisent cette mise en page, et la page saute quand son script démarre sur un téléphone. Mettez en page une page indexée avec ResponsiveGrid, Wrap ou Expanded.';
+
+  @override
   String get demoRegistration =>
       'Un formulaire d\'inscription comme en demande un événement : un contact et une adresse que le navigateur remplit, des listes déroulantes, des boutons radio, des pastilles, des lignes avec une case ou un interrupteur.';
 
