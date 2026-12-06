@@ -418,7 +418,10 @@ sealed class ImageProvider {
   const ImageProvider();
 }
 
-/// An image loaded from [url], as a Flutter `NetworkImage`.
+/// An image loaded from [url], as a Flutter `NetworkImage`. Any host:
+/// the html renderer shows it in an `<img>`, the Flutter renderer on the
+/// web fetches its bytes and falls back to an `<img>` when it cannot (a
+/// host of another origin without a CORS header).
 class NetworkImage extends ImageProvider {
   /// Creates a network image.
   const NetworkImage(this.url);

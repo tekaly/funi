@@ -210,7 +210,7 @@ class PlaygroundLocalizationsEn extends PlaygroundLocalizations {
 
   @override
   String get imageNetworkNote =>
-      'A Flutter web build reads it with fetch: the host of the image must allow the page (CORS).';
+      'A Flutter web build reads it with fetch; from a host that does not allow the page (no CORS header), it shows in an html <img> instead.';
 
   @override
   String get imageAlt => 'Hills under a sun';

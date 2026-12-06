@@ -8,6 +8,7 @@ import 'package:funi_ui/funi_ui_web.dart' as funi;
 import 'package:funi_ui/link.dart' as funi;
 import 'package:funi_ui/responsive.dart' as funi;
 import 'package:funi_ui_flutter/funi_ui_flutter.dart';
+import 'package:funi_ui_flutter/src/values.dart' show flutterImageProvider;
 import 'package:material_ui/material_ui.dart' as m;
 import 'package:url_launcher/link.dart' as ul;
 
@@ -558,6 +559,18 @@ void main() {
     final image = tester.widget<m.Image>(find.byType(m.Image)).image;
     expect(image, isA<m.AssetImage>());
     expect((image as m.AssetImage).keyName, 'packages/pkg/assets/logo.webp');
+  });
+
+  test('Image.network: an html <img> on the web when it cannot be fetched', () {
+    // A host of another origin without a CORS header: the bytes cannot
+    // be fetched, the image still shows (as in the html renderer).
+    final image = flutterImageProvider(
+      const funi.NetworkImage('https://example.com/banner.webp'),
+    );
+    expect(image, isA<m.NetworkImage>());
+    image as m.NetworkImage;
+    expect(image.url, 'https://example.com/banner.webp');
+    expect(image.webHtmlElementStrategy, m.WebHtmlElementStrategy.fallback);
   });
 
   testWidgets('ListView.builder: lazy, items in a funi context', (

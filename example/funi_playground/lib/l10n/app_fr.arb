@@ -60,7 +60,7 @@
   "imageFit": "Ajustements",
   "imageClip": "Coins arrondis",
   "imageNetwork": "Une image réseau",
-  "imageNetworkNote": "Un build Flutter web la lit avec fetch : l’hôte de l’image doit autoriser la page (CORS).",
+  "imageNetworkNote": "Un build Flutter web la lit avec fetch ; d’un hôte qui n’autorise pas la page (sans en-tête CORS), elle s’affiche dans un <img> html.",
   "imageAlt": "Des collines sous un soleil",
   "containerColor": "Couleur",
   "containerBorder": "Bordures et coins",

@@ -214,7 +214,7 @@ class PlaygroundLocalizationsFr extends PlaygroundLocalizations {
 
   @override
   String get imageNetworkNote =>
-      'Un build Flutter web la lit avec fetch : l’hôte de l’image doit autoriser la page (CORS).';
+      'Un build Flutter web la lit avec fetch ; d’un hôte qui n’autorise pas la page (sans en-tête CORS), elle s’affiche dans un <img> html.';
 
   @override
   String get imageAlt => 'Des collines sous un soleil';

@@ -217,9 +217,16 @@ m.ShapeBorder? flutterShapeBorderOrNull(funi.ShapeBorder? shape) =>
 m.OutlinedBorder? flutterOutlinedBorderOrNull(funi.ShapeBorder? shape) =>
     flutterShapeBorderOrNull(shape) as m.OutlinedBorder?;
 
+/// The Flutter image provider of a funi image. On the web, a network
+/// image falls back to an html `<img>` element when its bytes cannot be
+/// fetched (a host of another origin without a CORS header): it shows
+/// as in the html renderer, which uses `<img>`.
 m.ImageProvider flutterImageProvider(funi.ImageProvider image) =>
     switch (image) {
-      funi.NetworkImage(:final url) => m.NetworkImage(url),
+      funi.NetworkImage(:final url) => m.NetworkImage(
+        url,
+        webHtmlElementStrategy: m.WebHtmlElementStrategy.fallback,
+      ),
       funi.AssetImage(:final assetName, :final package) => m.AssetImage(
         assetName,
         package: package,

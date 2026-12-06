@@ -462,7 +462,7 @@ abstract class PlaygroundLocalizations {
   /// A note under the network image.
   ///
   /// In en, this message translates to:
-  /// **'A Flutter web build reads it with fetch: the host of the image must allow the page (CORS).'**
+  /// **'A Flutter web build reads it with fetch; from a host that does not allow the page (no CORS header), it shows in an html <img> instead.'**
   String get imageNetworkNote;
 
   /// The description of the sample image.
