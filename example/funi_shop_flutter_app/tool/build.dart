@@ -31,7 +31,12 @@ Future<void> main(List<String> arguments) async {
     stderr.writeln('Unknown arguments: ${unknown.join(' ')}');
     exit(64);
   }
-  await ensureFuniFlutterWeb(head: webHead, create: _createWeb);
+  await ensureFuniFlutterWeb(
+    head: webHead,
+    create: _createWeb,
+    // The icon of the funi pages (two dots), not Flutter's.
+    iconsPath: '../funi_web_icons',
+  );
   if (arguments.contains(webFolderOnlyOption)) {
     return;
   }

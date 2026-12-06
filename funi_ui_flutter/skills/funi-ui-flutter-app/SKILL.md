@@ -106,7 +106,10 @@ void main() => funiUiFlutter.runApp(const MyApp());
   `dart:io` library for tools, never imported by the app) creates it when
   missing from a throwaway `flutter create` project, then writes the head
   (`FuniFlutterWebHead`: title, description, name, noIndex, themeColor) in
-  `web/index.html` and `web/manifest.json` at each run.
+  `web/index.html` and `web/manifest.json` at each run. `iconsPath:` names
+  a folder laid out as `web/` (`favicon.png`, `icons/Icon-192.png`,
+  `Icon-512.png`, `Icon-maskable-192.png`, `Icon-maskable-512.png`) copied
+  over the template's icons at each run: the app's icon, not Flutter's.
 * A Flutter web page is a canvas: search engines read its head only. For
   pages that must be indexed, render the same funi app as html with
   `funi_ui_jaspr`, and give this build `noIndex: true`.

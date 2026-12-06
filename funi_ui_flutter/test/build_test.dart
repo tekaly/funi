@@ -130,4 +130,49 @@ void main() {
       expect(index.readAsStringSync(), contains('<title>Other</title>'));
     },
   );
+
+  test(
+    'ensureFuniFlutterWeb: the icons of the app over the template\'s',
+    () async {
+      final app = await Directory.systemTemp.createTemp('funi_web_app_');
+      addTearDown(() => app.delete(recursive: true));
+      Future<void> create(String project) async {
+        File('$project/web/favicon.png')
+          ..createSync(recursive: true)
+          ..writeAsStringSync('flutter');
+        File('$project/web/icons/Icon-192.png')
+          ..createSync(recursive: true)
+          ..writeAsStringSync('flutter');
+        File('$project/web/index.html').writeAsStringSync(_templateIndex);
+        File('$project/web/manifest.json').writeAsStringSync(_templateManifest);
+      }
+
+      final icons = Directory('${app.path}/icons_src');
+      File('${icons.path}/favicon.png')
+        ..createSync(recursive: true)
+        ..writeAsStringSync('dots');
+      File('${icons.path}/icons/Icon-192.png')
+        ..createSync(recursive: true)
+        ..writeAsStringSync('dots');
+      final app1 = '${app.path}/app';
+      await ensureFuniFlutterWeb(
+        head: head,
+        create: create,
+        appPath: app1,
+        iconsPath: icons.path,
+      );
+      expect(File('$app1/web/favicon.png').readAsStringSync(), 'dots');
+      expect(File('$app1/web/icons/Icon-192.png').readAsStringSync(), 'dots');
+      // A missing folder is an error, not a template icon kept silently.
+      await expectLater(
+        ensureFuniFlutterWeb(
+          head: head,
+          create: create,
+          appPath: app1,
+          iconsPath: '${app.path}/none',
+        ),
+        throwsStateError,
+      );
+    },
+  );
 }

@@ -2,7 +2,7 @@ name: funi_counter_jaspr_app
 description: >-
   The funi counter app (funi_counter) run by jaspr (client mode): html in
   the browser, the same app code as funi_counter_flutter_app.
-version: 0.1.7
+version: 0.1.8
 publish_to: none
 environment:
   sdk: ^3.12.0

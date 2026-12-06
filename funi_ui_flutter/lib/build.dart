@@ -47,10 +47,16 @@ class FuniFlutterWebHead {
 /// copied, nothing else of it reaches the app), then writes [head] in
 /// `web/index.html` and `web/manifest.json`, each time (the folder is not
 /// kept: its head is the tool's).
+///
+/// [iconsPath]: a folder of icons laid out as `web/` (`favicon.png`,
+/// `icons/Icon-192.png`, `icons/Icon-512.png`, `icons/Icon-maskable-192.png`,
+/// `icons/Icon-maskable-512.png`), its files copied over those of the
+/// template each time; relative to the current folder, as [appPath].
 Future<void> ensureFuniFlutterWeb({
   required FuniFlutterWebHead head,
   required Future<void> Function(String projectPath) create,
   String appPath = '.',
+  String? iconsPath,
 }) async {
   final web = Directory(_join(appPath, 'web'));
   if (!web.existsSync()) {
@@ -66,6 +72,13 @@ Future<void> ensureFuniFlutterWeb({
     } finally {
       await temp.delete(recursive: true);
     }
+  }
+  if (iconsPath != null) {
+    final icons = Directory(iconsPath);
+    if (!icons.existsSync()) {
+      throw StateError('no icons folder at $iconsPath');
+    }
+    _copyDirectory(icons, web);
   }
   final index = File(_join(web.path, 'index.html'));
   index.writeAsStringSync(

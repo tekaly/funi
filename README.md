@@ -290,12 +290,14 @@ The share images (`og/<lang>.png`, 1200 x 630) are the funi
 
 ```sh
 cd example/funi_site_flutter_app && flutter test tool/share_images_test.dart  # ../funi_site_jaspr_app/web/og/<lang>.png
-cd example/funi_site_flutter_app && flutter test tool/site_icons_test.dart    # web_icons/, ../funi_site_jaspr_app/web/apple-touch-icon.png
+cd example/funi_site_flutter_app && flutter test tool/site_icons_test.dart    # ../funi_web_icons, the icon files of each html app
 ```
 
-Its icon, the two dots of the wordmark, is `web/favicon.svg` in html;
-`SiteIconApp` paints the same drawing for the PNG files (the Flutter
-page's favicon and manifest icons, the home screen icon of both).
+Its icon, the two dots of the wordmark, is that of the demos too:
+`web/favicon.svg` in html; `SiteIconApp` paints the same drawing for
+the PNG files (`example/funi_web_icons`, the favicon and manifest icons
+of every Flutter app, `ensureFuniFlutterWeb(iconsPath:)`; the home
+screen icon of every html app).
 
 How it is built and what is missing: `doc/design.md` §13.
 

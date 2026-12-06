@@ -3,8 +3,8 @@
 ///
 /// `dart run tool/build.dart [--web-folder-only]` (`--web-folder-only`:
 /// web/ only, for a tool that runs `flutter build web` itself). The icons
-/// of web_icons/ (`flutter test tool/site_icons_test.dart` draws them)
-/// replace those of the Flutter template.
+/// of ../funi_web_icons (`flutter test tool/site_icons_test.dart` draws
+/// them) replace those of the Flutter template.
 library;
 
 import 'dart:io';
@@ -30,8 +30,9 @@ const webHead = FuniFlutterWebHead(
 );
 
 /// The icons of the page, copied over those of web/: the favicon and
-/// the icons of the manifest (two of them maskable).
-const webIconsPath = 'web_icons';
+/// the icons of the manifest (two of them maskable), shared with the
+/// demos.
+const webIconsPath = '../funi_web_icons';
 
 Future<void> main(List<String> arguments) async {
   final unknown = arguments.where(
@@ -41,22 +42,16 @@ Future<void> main(List<String> arguments) async {
     stderr.writeln('Unknown arguments: ${unknown.join(' ')}');
     exit(64);
   }
-  await ensureFuniFlutterWeb(head: webHead, create: _createWeb);
-  _copyIcons(Directory(webIconsPath), Directory('web'));
+  await ensureFuniFlutterWeb(
+    head: webHead,
+    create: _createWeb,
+    iconsPath: webIconsPath,
+  );
   if (arguments.contains(webFolderOnlyOption)) {
     return;
   }
   await Shell().run('flutter build web --release --wasm');
   stdout.writeln('build/web');
-}
-
-/// The files of [from] over [to], its folders included.
-void _copyIcons(Directory from, Directory to) {
-  for (final file in from.listSync(recursive: true).whereType<File>()) {
-    final target = File('${to.path}${file.path.substring(from.path.length)}');
-    target.parent.createSync(recursive: true);
-    file.copySync(target.path);
-  }
 }
 
 /// A throwaway Flutter project of this app's name, web only: its web/ is

@@ -3,7 +3,7 @@ description: >-
   The funi counter app (funi_counter) run by Flutter, on every platform: the
   host target to develop with the Flutter tools (hot reload, DevTools).
 publish_to: none
-version: 0.1.6+7
+version: 0.1.7+8
 environment:
   sdk: ^3.12.0
 resolution: workspace
