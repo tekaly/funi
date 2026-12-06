@@ -8,10 +8,6 @@ library;
 import 'dart:convert';
 import 'dart:io';
 
-/// A `robots.txt` letting every crawler in: [FuniFlutterWebHead.robotsTxt]
-/// of an app meant to be found.
-const funiRobotsTxtAllowAll = 'User-agent: *\nAllow: /\n';
-
 /// The head of the web page of a funi Flutter app: what its
 /// `web/index.html` and `web/manifest.json` say of it.
 class FuniFlutterWebHead {
@@ -22,7 +18,6 @@ class FuniFlutterWebHead {
     this._name,
     this.noIndex = false,
     this.themeColor,
-    this.robotsTxt,
   });
 
   /// The `<title>` of the page, until the app sets its own.
@@ -44,22 +39,14 @@ class FuniFlutterWebHead {
   /// The background and theme colors of the manifest (`#1F7A4D`); the
   /// template's otherwise.
   final String? themeColor;
-
-  /// The `web/robots.txt` of the app ([funiRobotsTxtAllowAll]), written
-  /// each time; none written when null (the template has none). A host
-  /// whose fallback serves the app page for every missing path (the
-  /// usual `** → /index.html` rewrite of Firebase Hosting) answers a
-  /// missing `robots.txt` with the page: crawlers and PageSpeed read an
-  /// invalid robots.txt. Served at the root of an address only.
-  final String? robotsTxt;
 }
 
 /// Creates `web/` in [appPath] when it is missing, from a throwaway Flutter
 /// project that [create] makes in the folder it is given (the tool runs
 /// `flutter create --no-pub --platforms web ...` there: only its `web/` is
 /// copied, nothing else of it reaches the app), then writes [head] in
-/// `web/index.html` and `web/manifest.json` (and its `web/robots.txt`),
-/// each time (the folder is not kept: its head is the tool's).
+/// `web/index.html` and `web/manifest.json`, each time (the folder is not
+/// kept: its head is the tool's).
 ///
 /// [iconsPath]: a folder of icons laid out as `web/` (`favicon.png`,
 /// `icons/Icon-192.png`, `icons/Icon-512.png`, `icons/Icon-maskable-192.png`,
@@ -101,10 +88,6 @@ Future<void> ensureFuniFlutterWeb({
   manifest.writeAsStringSync(
     funiFlutterWebManifest(manifest.readAsStringSync(), head),
   );
-  final robotsTxt = head.robotsTxt;
-  if (robotsTxt != null) {
-    File(_join(web.path, 'robots.txt')).writeAsStringSync(robotsTxt);
-  }
 }
 
 /// [html] (a Flutter `web/index.html`) with the title, the description,

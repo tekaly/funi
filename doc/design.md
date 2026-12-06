@@ -1223,17 +1223,15 @@ paints it with Flutter.
   manifest icons of every Flutter app (`example/funi_web_icons`, copied
   over the template's by `ensureFuniFlutterWeb(iconsPath:)`), the
   `apple-touch-icon.png` of every html app (2026-12-06).
-- **robots.txt** (2026-12-06): every demo has one, `User-agent: *`,
-  `Allow: /` (`web/robots.txt` of the html apps,
-  `FuniFlutterWebHead.robotsTxt` of the Flutter ones). Without it, a
-  host whose fallback serves the app page for every missing path (the
-  usual `** → /index.html` rewrite, Firebase Hosting's included)
-  answered `/robots.txt` with the page: PageSpeed reported "robots.txt
-  is not valid", a line per html line.
 
 Gaps:
 
 - The landing page is light only.
+- The demos have no `robots.txt`, to stay simple; the landing page
+  has its own. A host whose fallback serves the app page for every
+  missing path (the usual `** → /index.html` rewrite, Firebase
+  Hosting's included) answers `/robots.txt` with that page, which
+  PageSpeed reports as "robots.txt is not valid" (2026-12-06).
 - Fonts: the landing page loads none. A site with its own fonts serves
   woff2 subsets of them (`FontAsset.web`, §12; from the TTF files Flutter
   loads: the same glyphs and kerning). Measured 2026-12-03 on this page

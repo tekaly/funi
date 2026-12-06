@@ -21,7 +21,6 @@ const webHead = FuniFlutterWebHead(
       'Brumaverger, an orchard shop that does not exist: a demo of funi, '
       'nothing is sold.',
   themeColor: '#9C3D2E',
-  robotsTxt: funiRobotsTxtAllowAll,
 );
 
 Future<void> main(List<String> arguments) async {

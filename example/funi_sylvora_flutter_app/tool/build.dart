@@ -20,7 +20,6 @@ const webHead = FuniFlutterWebHead(
   description:
       'Sylvora, tiers-lieu imaginaire nature et culture : une démo de funi.',
   themeColor: '#1F7A4D',
-  robotsTxt: funiRobotsTxtAllowAll,
 );
 
 Future<void> main(List<String> arguments) async {

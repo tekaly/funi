@@ -45,8 +45,7 @@ void main() => funiUiFlutter.runApp(const MyApp());
   funi values to Flutter's and back.
 - `package:funi_ui_flutter/build.dart` (`dart:io`, for tools):
   `ensureFuniFlutterWeb` creates the `web/` folder of the app before a web
-  build (`iconsPath:` copies the app's own icons over Flutter's;
-  `FuniFlutterWebHead.robotsTxt` writes its `web/robots.txt`).
+  build (`iconsPath:` copies the app's own icons over Flutter's).
 
 ## Agent skills
 
