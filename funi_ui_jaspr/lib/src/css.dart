@@ -95,6 +95,11 @@ a.funi-anchor:focus-visible { outline: 2px solid currentColor;
 .funi-stack > .funi-positioned { position: absolute; grid-area: auto; }
 .funi-long-press { -webkit-user-select: none; user-select: none;
   -webkit-touch-callout: none; }
+/* A control is no text to select (Flutter selects no label of a button,
+   a chip, a tile): a double click on a button selected its label, a double
+   tap a word of its box. The text of the page and a link stay selectable. */
+.funi-button, .funi-chip, .funi-fab, .funi-toggle, .funi-ink,
+  .funi-double-tap { -webkit-user-select: none; user-select: none; }
 .funi-wrap { display: flex; flex-wrap: wrap; }
 .funi-grid { display: grid; align-items: stretch; }
 .funi-grid-cell { min-width: 0; }

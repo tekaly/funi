@@ -442,9 +442,11 @@ j.Component _primitive(funi.PrimitiveWidget widget, funi.BuildContext context) {
         builder: (events) => _box(
           widget.child,
           context,
-          classes: widget.onLongPress == null
-              ? 'funi-box'
-              : 'funi-box funi-long-press',
+          classes: [
+            'funi-box',
+            if (widget.onLongPress != null) 'funi-long-press',
+            if (widget.onDoubleTap != null) 'funi-double-tap',
+          ].join(' '),
           events: events,
         ),
       );
