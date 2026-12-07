@@ -1,10 +1,13 @@
 // The circular progress indicator of funi on Flutter: Flutter's own, the
 // sizes funi_ui_jaspr's progress_browser_test pins (36 x 36 alone, the size
-// of its box in a SizedBox); the clipboard through Flutter's.
-import 'package:flutter/services.dart' show MethodCall, SystemChannels;
+// of its box in a SizedBox); the clipboard through Flutter's, the urls
+// through url_launcher.
+import 'package:flutter/services.dart'
+    show MethodCall, MethodChannel, SystemChannels;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:funi_ui/funi_ui_material.dart' as funi;
 import 'package:funi_ui/services.dart' as funi;
+import 'package:funi_ui/url_launcher.dart' as funi;
 import 'package:funi_ui_flutter/funi_ui_flutter.dart';
 import 'package:material_ui/material_ui.dart' as m;
 
@@ -76,5 +79,33 @@ void main() {
       (await funi.Clipboard.getData(funi.Clipboard.kTextPlain))?.text,
       'a secret',
     );
+  });
+
+  testWidgets('launchUrl: url_launcher\'s', (tester) async {
+    // The channel of url_launcher when no platform plugin is registered
+    // (a test).
+    const channel = MethodChannel('plugins.flutter.io/url_launcher');
+    final launched = <Object?>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+      call,
+    ) async {
+      if (call.method == 'launch') {
+        launched.add((call.arguments as Map)['url']);
+        return true;
+      }
+      return null;
+    });
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        null,
+      ),
+    );
+    await tester.pumpWidget(
+      funiUiFlutter.widget(const funi.MaterialApp(home: funi.Text('x'))),
+    );
+    expect(await funi.launchUrl(Uri.parse('https://example.com/a')), isTrue);
+    expect(await funi.launchUrl(Uri.parse('javascript:alert(1)')), isFalse);
+    expect(launched, ['https://example.com/a']);
   });
 }

@@ -68,6 +68,8 @@ page uses `ResponsiveGrid` instead.
 - `funi_ui_web.dart`: `DocumentHead`, the head of a web page (Flutter
   passes its child through).
 - `services.dart`: `Clipboard`.
+- `url_launcher.dart`: `launchUrl`, as url_launcher's (a new tab on the
+  web, the browser of the device in Flutter; `javascript:` refused).
 - `gen_l10n.dart`: `funiGenL10nSource`, for the files `flutter gen-l10n`
   generates.
 - `funi_ui_renderer.dart`: the side of the renderers, not for app code.

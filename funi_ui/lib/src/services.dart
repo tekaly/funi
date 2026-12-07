@@ -1,4 +1,5 @@
-/// Flutter's platform services used by apps: the clipboard. Each renderer
+/// Flutter's platform services used by apps: the clipboard, and
+/// url_launcher's `launchUrl`. Each renderer
 /// sets [funiPlatformServices] (Flutter's own services, the browser's);
 /// without one (a test on the VM) the clipboard is kept in memory.
 library;
@@ -47,6 +48,10 @@ abstract interface class FuniPlatformServices {
 
   /// The text of the clipboard, null when unknown.
   Future<String?> getClipboardText();
+
+  /// Opens [url] (see [launchUrl], which refuses the unsafe ones first);
+  /// false when nothing opened it.
+  Future<bool> launchUrl(Uri url, {String? webOnlyWindowName});
 }
 
 /// The services kept in memory: the default, and tests.
@@ -61,6 +66,33 @@ class FuniMemoryPlatformServices implements FuniPlatformServices {
 
   @override
   Future<String?> getClipboardText() async => clipboardText;
+
+  /// The urls opened, oldest first.
+  final launchedUrls = <Uri>[];
+
+  /// Keeps [url] in [launchedUrls], opens nothing: true.
+  @override
+  Future<bool> launchUrl(Uri url, {String? webOnlyWindowName}) async {
+    launchedUrls.add(url);
+    return true;
+  }
+}
+
+/// Opens [url], as url_launcher's `launchUrl`: the browser of the device
+/// (Flutter), a new tab without access to the page (html; `mailto:` and
+/// `tel:` in the page, as url_launcher on the web). [webOnlyWindowName]
+/// names the window on the web (`_self`: the page itself). A `javascript:`
+/// url is refused (false), as url_launcher does on the web: a link of a
+/// text written by someone else must not run code in the page. False when
+/// nothing opened it.
+Future<bool> launchUrl(Uri url, {String? webOnlyWindowName}) async {
+  if (url.scheme.toLowerCase() == 'javascript') {
+    return false;
+  }
+  return funiPlatformServices.launchUrl(
+    url,
+    webOnlyWindowName: webOnlyWindowName,
+  );
 }
 
 /// The services of the platform the app runs on, set by its renderer.

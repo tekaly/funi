@@ -1,0 +1,33 @@
+name: funi_markdown
+description: >-
+  Markdown for funi: MarkdownBody draws a markdown text with funi_ui
+  widgets (headings, paragraphs, emphasis, links, lists, quotes, code), the
+  same in Flutter and in html, as flutter_markdown's MarkdownBody.
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: ^3.12.0
+resolution: workspace
+
+dependencies:
+  funi_ui:
+    # Git, not a path: a consumer taking this package from git gets the
+    # same funi_ui (the workspace member still wins here).
+    git:
+      url: https://github.com/tekaly/funi
+      path: funi_ui
+  # The parser of flutter_markdown: the same reading of a text.
+  markdown: ">=7.3.0"
+
+dev_dependencies:
+  funi_ui_jaspr:
+    git:
+      url: https://github.com/tekaly/funi
+      path: funi_ui_jaspr
+  jaspr: ">=0.24.0-beta.0"
+  jaspr_test: ">=0.24.0-beta.0"
+  test: ">=1.25.0"
+  tekartik_lints:
+    git:
+      url: https://github.com/tekartik/common.dart
+      path: packages/lints

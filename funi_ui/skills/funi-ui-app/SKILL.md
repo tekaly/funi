@@ -104,7 +104,8 @@ class _CounterPageState extends State<CounterPage> {
   `Localizations`, the router), as Flutter's `widgets.dart`.
 * Separate imports: `link.dart` (`Link`), `responsive.dart`
   (`ResponsiveGrid`), `funi_ui_web.dart` (`DocumentHead`), `services.dart`
-  (`Clipboard`), `gen_l10n.dart` (a tool function).
+  (`Clipboard`), `url_launcher.dart` (`launchUrl`), `gen_l10n.dart` (a tool
+  function). A markdown text: `MarkdownBody` of package:funi_markdown.
 * Never import `funi_ui_renderer.dart` in app code: it is the side of the
   renderers. A test may use its `funiPlatformServices`.
 * Never import `package:flutter/...` in the shared package, and never mix a

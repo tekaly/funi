@@ -46,6 +46,7 @@ The same app code each time, as html (jaspr) and painted by Flutter (wasm):
 | `funi_ui` | the api, pure Dart: framework, painting, theme, primitives |
 | `funi_ui_flutter` | the Flutter renderer (material_ui): `funiUiFlutter` |
 | `funi_ui_jaspr` | the jaspr renderer (html + css): `funiUiJaspr` |
+| `funi_markdown` | markdown texts as funi widgets: `MarkdownBody` |
 
 An app is a pure Dart package written against `funi_ui`, plus one line
 per renderer:

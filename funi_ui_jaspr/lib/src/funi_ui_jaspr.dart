@@ -14,10 +14,26 @@ import 'package:universal_web/web.dart' as web;
 import 'css.dart';
 import 'material_localizations.dart';
 
-/// The services of funi in the browser (the clipboard), set by
+/// The services of funi in the browser (the clipboard, the urls), set by
 /// [FuniUiJaspr.runApp]; a component on the VM (tests, server rendering)
 /// keeps the clipboard in memory.
 class _BrowserPlatformServices implements FuniPlatformServices {
+  /// As url_launcher on the web: a new tab without access to the page
+  /// (`noopener`), the page itself for the schemes that open an app.
+  @override
+  Future<bool> launchUrl(Uri url, {String? webOnlyWindowName}) async {
+    if (url.scheme.toLowerCase() == 'javascript') {
+      return false;
+    }
+    final target =
+        webOnlyWindowName ??
+        (const {'mailto', 'tel', 'sms'}.contains(url.scheme.toLowerCase())
+            ? '_top'
+            : '_blank');
+    web.window.open(url.toString(), target, 'noopener,noreferrer');
+    return true;
+  }
+
   @override
   Future<void> setClipboardText(String text) async {
     try {

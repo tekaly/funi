@@ -9,6 +9,7 @@ workspace:
   - funi_ui
   - funi_ui_flutter
   - funi_ui_jaspr
+  - funi_markdown
   - example/funi_demo_fonts
   - example/funi_counter
   - example/funi_counter_flutter_app

@@ -12,10 +12,11 @@ import 'package:funi_ui/responsive.dart' as funi;
 import 'package:material_ui/material_ui.dart' as m;
 import 'package:tekartik_app_flutter_common_web_utils/url_strategy.dart' as web;
 import 'package:url_launcher/link.dart' as ul;
+import 'package:url_launcher/url_launcher.dart' as ul;
 
 import 'values.dart';
 
-/// The services of funi on Flutter's own (the clipboard).
+/// The services of funi on Flutter's own (the clipboard, url_launcher).
 class _FlutterPlatformServices implements FuniPlatformServices {
   const _FlutterPlatformServices();
 
@@ -26,6 +27,10 @@ class _FlutterPlatformServices implements FuniPlatformServices {
   @override
   Future<String?> getClipboardText() async =>
       (await sv.Clipboard.getData(sv.Clipboard.kTextPlain))?.text;
+
+  @override
+  Future<bool> launchUrl(Uri url, {String? webOnlyWindowName}) =>
+      ul.launchUrl(url, webOnlyWindowName: webOnlyWindowName);
 }
 
 /// The Flutter platform of funi.
