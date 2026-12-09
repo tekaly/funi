@@ -231,6 +231,7 @@ m.ImageProvider flutterImageProvider(funi.ImageProvider image) =>
         assetName,
         package: package,
       ),
+      funi.MemoryImage(:final bytes) => m.MemoryImage(bytes),
     };
 
 m.BoxFit? flutterBoxFit(funi.BoxFit? value) => switch (value) {

@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:meta/meta.dart';
 
@@ -437,6 +438,34 @@ class NetworkImage extends ImageProvider {
 
   @override
   String toString() => 'NetworkImage($url)';
+}
+
+/// An image from bytes in memory, as a Flutter `MemoryImage`: a file kept
+/// on the device (a photo cached offline), drawn without the network. The
+/// html renderer shows it as a `data:` url of [mimeType] (sniffed from the
+/// bytes when null: JPEG, PNG, GIF, WebP).
+///
+/// Two memory images are equal when their bytes are the same object (as
+/// Flutter's), so keep the list once read.
+class MemoryImage extends ImageProvider {
+  /// Creates an image from [bytes].
+  const MemoryImage(this.bytes, {this.mimeType});
+
+  /// The encoded image.
+  final Uint8List bytes;
+
+  /// Its type (`image/webp`...), sniffed from [bytes] when null.
+  final String? mimeType;
+
+  @override
+  bool operator ==(Object other) =>
+      other is MemoryImage && identical(other.bytes, bytes);
+
+  @override
+  int get hashCode => identityHashCode(bytes);
+
+  @override
+  String toString() => 'MemoryImage(${bytes.length} bytes)';
 }
 
 /// An image bundled with the app, as a Flutter `AssetImage`: [assetName] in

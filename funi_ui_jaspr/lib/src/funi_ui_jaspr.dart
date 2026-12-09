@@ -13,6 +13,7 @@ import 'package:universal_web/web.dart' as web;
 
 import 'css.dart';
 import 'material_localizations.dart';
+import 'memory_image.dart';
 
 /// The services of funi in the browser (the clipboard, the urls), set by
 /// [FuniUiJaspr.runApp]; a component on the VM (tests, server rendering)
@@ -309,6 +310,7 @@ j.Component _primitive(funi.PrimitiveWidget widget, funi.BuildContext context) {
           'src': switch (widget.image) {
             funi.NetworkImage(:final url) => url,
             final funi.AssetImage asset => asset.keyName,
+            final funi.MemoryImage memory => funiMemoryImageDataUrl(memory),
           },
           'alt': widget.semanticLabel ?? '',
           'decoding': 'async',

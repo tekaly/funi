@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:meta/meta.dart';
 
@@ -94,7 +95,8 @@ class Icon extends PrimitiveWidget {
 }
 
 /// An image, as a Flutter `Image`: loaded from the network
-/// ([Image.network]) or bundled with the app ([Image.asset]).
+/// ([Image.network]), bundled with the app ([Image.asset]) or from bytes in
+/// memory ([Image.memory]).
 class Image extends PrimitiveWidget {
   /// An image of [image].
   const Image({
@@ -127,6 +129,17 @@ class Image extends PrimitiveWidget {
     this.fit,
     this.semanticLabel,
   }) : image = AssetImage(name, package: package);
+
+  /// An image from [bytes] in memory (see [MemoryImage]).
+  Image.memory(
+    Uint8List bytes, {
+    super.key,
+    String? mimeType,
+    this.width,
+    this.height,
+    this.fit,
+    this.semanticLabel,
+  }) : image = MemoryImage(bytes, mimeType: mimeType);
 
   /// Where the image comes from.
   final ImageProvider image;

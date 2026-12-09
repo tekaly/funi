@@ -3,7 +3,9 @@
 @TestOn('vm')
 library;
 
+import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:funi_ui/funi_ui_material.dart' as funi;
 import 'package:funi_ui/funi_ui_web.dart' as funi;
@@ -507,6 +509,43 @@ void main() {
     expect(built, List.generate(20, (index) => index));
     expect(find.text('item 19'), findsOneComponent);
     expect(find.text('item 20'), findsNothing);
+  });
+
+  testComponents('Image.memory: a data url, its type sniffed or given', (
+    tester,
+  ) async {
+    // The first bytes of a WebP file (RIFF....WEBP).
+    final webp = Uint8List.fromList([
+      ...'RIFF'.codeUnits,
+      0,
+      0,
+      0,
+      0,
+      ...'WEBPVP8 '.codeUnits,
+    ]);
+    tester.pumpComponent(
+      funiUiJaspr.component(
+        funi.MaterialApp(
+          home: funi.Column(
+            children: [
+              funi.Image.memory(webp, width: 10),
+              funi.Image.memory(
+                Uint8List.fromList([1, 2, 3]),
+                mimeType: 'image/png',
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    final sources = [
+      for (final element in find.tag('img').evaluate())
+        _dom(find.byElementPredicate((e) => e == element)).attributes?['src'],
+    ];
+    expect(sources, [
+      'data:image/webp;base64,${base64Encode(webp)}',
+      'data:image/png;base64,AQID',
+    ]);
   });
 
   testComponents('an open ListView.builder ends where null is returned', (

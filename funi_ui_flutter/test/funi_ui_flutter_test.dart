@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show FlutterError, TargetPlatform;
 import 'package:flutter/gestures.dart' show GestureRecognizer;
@@ -571,6 +572,19 @@ void main() {
     image as m.NetworkImage;
     expect(image.url, 'https://example.com/banner.webp');
     expect(image.webHtmlElementStrategy, m.WebHtmlElementStrategy.fallback);
+  });
+
+  test('Image.memory: a Flutter memory image of the same bytes', () {
+    final bytes = Uint8List.fromList([1, 2, 3]);
+    final image = flutterImageProvider(funi.MemoryImage(bytes));
+    expect(image, isA<m.MemoryImage>());
+    expect((image as m.MemoryImage).bytes, same(bytes));
+    // Equal for the same bytes only (the image cache key).
+    expect(funi.MemoryImage(bytes), funi.MemoryImage(bytes));
+    expect(
+      funi.MemoryImage(bytes),
+      isNot(funi.MemoryImage(Uint8List.fromList([1, 2, 3]))),
+    );
   });
 
   testWidgets('ListView.builder: lazy, items in a funi context', (
