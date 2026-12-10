@@ -13,6 +13,7 @@ class MediaQueryData {
     this.size = Size.zero,
     this.platformBrightness = Brightness.light,
     this.alwaysUse24HourFormat = false,
+    this.disableAnimations = false,
   });
 
   /// The size of the screen, in logical pixels: Flutter's view, the window
@@ -28,15 +29,29 @@ class MediaQueryData {
   /// (a setting of a phone; false in a browser, where the locale decides).
   final bool alwaysUse24HourFormat;
 
+  /// Whether the person asked the system for less motion: animations
+  /// should be reduced or left out. The setting of the device (Flutter's
+  /// accessibility features), `prefers-reduced-motion: reduce` in a browser
+  /// (followed when it changes; false on the VM).
+  ///
+  /// The implicit animations (`AnimatedOpacity`, `AnimatedPositioned`,
+  /// `AnimatedScale`, `AnimatedSlide`) follow it without being asked:
+  /// Flutter runs them in a twentieth of their duration, a browser shows
+  /// the new value at once. What moves by other means (a timer, a sequence
+  /// of states) reads it and adapts.
+  final bool disableAnimations;
+
   /// A copy with the given fields replaced.
   MediaQueryData copyWith({
     Size? size,
     Brightness? platformBrightness,
     bool? alwaysUse24HourFormat,
+    bool? disableAnimations,
   }) => MediaQueryData(
     size: size ?? this.size,
     platformBrightness: platformBrightness ?? this.platformBrightness,
     alwaysUse24HourFormat: alwaysUse24HourFormat ?? this.alwaysUse24HourFormat,
+    disableAnimations: disableAnimations ?? this.disableAnimations,
   );
 
   @override
@@ -44,11 +59,16 @@ class MediaQueryData {
       other is MediaQueryData &&
       other.size == size &&
       other.platformBrightness == platformBrightness &&
-      other.alwaysUse24HourFormat == alwaysUse24HourFormat;
+      other.alwaysUse24HourFormat == alwaysUse24HourFormat &&
+      other.disableAnimations == disableAnimations;
 
   @override
-  int get hashCode =>
-      Object.hash(size, platformBrightness, alwaysUse24HourFormat);
+  int get hashCode => Object.hash(
+    size,
+    platformBrightness,
+    alwaysUse24HourFormat,
+    disableAnimations,
+  );
 }
 
 /// Gives its subtree the [data] of the platform, as a Flutter `MediaQuery`:
@@ -92,6 +112,17 @@ class MediaQuery extends InheritedWidget {
   /// The brightness of the platform, null without a [MediaQuery].
   static Brightness? maybePlatformBrightnessOf(BuildContext context) =>
       maybeOf(context)?.platformBrightness;
+
+  /// Whether the person asked the system for less motion
+  /// ([MediaQueryData.disableAnimations]), false without a [MediaQuery]
+  /// above [context].
+  static bool disableAnimationsOf(BuildContext context) =>
+      maybeDisableAnimationsOf(context) ?? false;
+
+  /// Whether the person asked the system for less motion, null without a
+  /// [MediaQuery] above [context].
+  static bool? maybeDisableAnimationsOf(BuildContext context) =>
+      maybeOf(context)?.disableAnimations;
 
   @override
   bool updateShouldNotify(MediaQuery oldWidget) => data != oldWidget.data;

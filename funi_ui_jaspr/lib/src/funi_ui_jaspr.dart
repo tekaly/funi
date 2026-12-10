@@ -9,6 +9,7 @@ import 'package:funi_ui/funi_ui_renderer.dart';
 import 'package:funi_ui/funi_ui_web.dart' as funi;
 import 'package:funi_ui/link.dart' as funi;
 import 'package:funi_ui/responsive.dart' as funi;
+import 'package:funi_ui/services.dart' as funi;
 import 'package:funi_ui/vector_shape.dart' as funi;
 import 'package:jaspr/dom.dart' as d;
 import 'package:jaspr/jaspr.dart' as j;
@@ -336,6 +337,8 @@ bool _fillsWidth(funi.Widget? widget) => switch (widget) {
   funi.AnimatedScale(:final child) => _fillsWidth(child),
   funi.AnimatedSlide(:final child) => _fillsWidth(child),
   funi.DefaultTextStyle(:final child) => _fillsWidth(child),
+  funi.ExcludeSemantics(:final child) => _fillsWidth(child),
+  funi.CallbackShortcuts(:final child) => _fillsWidth(child),
   _ => false,
 };
 
@@ -355,6 +358,8 @@ bool _passesWidth(funi.Widget? widget) => switch (widget) {
   funi.AnimatedScale(:final child) => _passesWidth(child),
   funi.AnimatedSlide(:final child) => _passesWidth(child),
   funi.DefaultTextStyle(:final child) => _passesWidth(child),
+  funi.ExcludeSemantics(:final child) => _passesWidth(child),
+  funi.CallbackShortcuts(:final child) => _passesWidth(child),
   funi.PrimitiveWidget() => false,
   _ => true,
 };
@@ -563,7 +568,7 @@ j.Component _primitive(funi.PrimitiveWidget widget, funi.BuildContext context) {
         widget.child,
         context,
         key: key,
-        classes: 'funi-box funi-positioned',
+        classes: 'funi-box funi-positioned funi-implicit',
         styles: {
           ..._positionedCss(
             left: widget.left,
@@ -593,7 +598,7 @@ j.Component _primitive(funi.PrimitiveWidget widget, funi.BuildContext context) {
         widget.child,
         context,
         key: key,
-        classes: ['funi-box', ?_widthClass(widget)].join(' '),
+        classes: ['funi-box funi-implicit', ?_widthClass(widget)].join(' '),
         styles: {
           'opacity': numberCss(widget.opacity),
           'transition': transitionCss(
@@ -627,7 +632,7 @@ j.Component _primitive(funi.PrimitiveWidget widget, funi.BuildContext context) {
         widget.child,
         context,
         key: key,
-        classes: ['funi-box', ?_widthClass(widget)].join(' '),
+        classes: ['funi-box funi-implicit', ?_widthClass(widget)].join(' '),
         styles: {
           'transform': 'scale(${numberCss(widget.scale)})',
           'transform-origin': transformOriginCss(widget.alignment),
@@ -645,7 +650,7 @@ j.Component _primitive(funi.PrimitiveWidget widget, funi.BuildContext context) {
         widget.child,
         context,
         key: key,
-        classes: ['funi-box', ?_widthClass(widget)].join(' '),
+        classes: ['funi-box funi-implicit', ?_widthClass(widget)].join(' '),
         styles: {
           'transform':
               'translate(${numberCss(widget.offset.dx * 100)}%, '
@@ -864,7 +869,63 @@ j.Component _primitive(funi.PrimitiveWidget widget, funi.BuildContext context) {
         key: key,
         tag: level == null ? 'div' : 'h$level',
         classes: level == null ? 'funi-box' : 'funi-box funi-heading',
-        attributes: {'aria-label': ?label},
+        attributes: {
+          'aria-label': ?label,
+          // One thing for a screen reader, named by its label: what is
+          // inside a role img is not read.
+          if (widget.image == true) 'role': 'img',
+          // Said again when it changes, whole, after what is being said.
+          if (widget.liveRegion == true) ...{
+            'aria-live': 'polite',
+            'aria-atomic': 'true',
+          },
+        },
+      );
+    case funi.ExcludeSemantics():
+      return _box(
+        widget.child,
+        context,
+        key: key,
+        classes: ['funi-box', ?_widthClass(widget)].join(' '),
+        attributes: {if (widget.excluding) 'aria-hidden': 'true'},
+      );
+    case funi.CallbackShortcuts():
+      final bindings = widget.bindings;
+      return _box(
+        widget.child,
+        context,
+        key: key,
+        classes: ['funi-box', ?_widthClass(widget)].join(' '),
+        events: {
+          // The key of the focused element below bubbles here: the first
+          // binding that matches is called, and the key stops (no default
+          // of the element, nothing for a box above).
+          'keydown': (event) {
+            final key = event as web.KeyboardEvent;
+            if (key.isComposing) {
+              return;
+            }
+            for (final MapEntry(key: activator, value: callback)
+                in bindings.entries) {
+              if (_activates(activator, key)) {
+                key.preventDefault();
+                key.stopPropagation();
+                callback();
+                return;
+              }
+            }
+          },
+          // A browser may press a focused button when the space bar goes
+          // up, whatever was done of its going down: not for a key bound.
+          'keyup': (event) {
+            final key = event as web.KeyboardEvent;
+            if (bindings.keys.any(
+              (activator) => _activates(activator, key, released: true),
+            )) {
+              key.preventDefault();
+            }
+          },
+        },
       );
     case funi.DocumentHead():
       // The <title> of the page (index.html) comes first and the browser
@@ -4753,6 +4814,10 @@ class _FuniMaterialAppState extends j.State<_FuniMaterialApp> {
   var _platformBrightness = funi.Brightness.light;
   StreamSubscription<web.Event>? _darkChange;
 
+  /// Whether the browser asks for less motion (not on the VM).
+  var _disableAnimations = false;
+  StreamSubscription<web.Event>? _motionChange;
+
   /// The size of the window (Flutter's test view on the VM).
   var _size = const funi.Size(800, 600);
   StreamSubscription<web.Event>? _resize;
@@ -4822,6 +4887,11 @@ class _FuniMaterialAppState extends j.State<_FuniMaterialApp> {
           .listen(
             (_) => setState(() => _platformBrightness = _brightnessOf(dark)),
           );
+      final motion = web.window.matchMedia('(prefers-reduced-motion: reduce)');
+      _disableAnimations = motion.matches;
+      _motionChange = web.EventStreamProviders.changeEvent
+          .forTarget(motion)
+          .listen((_) => setState(() => _disableAnimations = motion.matches));
       _size = _windowSize();
       _resize = web.EventStreamProviders.resizeEvent
           .forTarget(web.window)
@@ -4845,6 +4915,7 @@ class _FuniMaterialAppState extends j.State<_FuniMaterialApp> {
   @override
   void dispose() {
     _darkChange?.cancel();
+    _motionChange?.cancel();
     _resize?.cancel();
     super.dispose();
   }
@@ -4867,7 +4938,11 @@ class _FuniMaterialAppState extends j.State<_FuniMaterialApp> {
     final locale = _appLocale(app);
     final delegates = [...?app.localizationsDelegates];
     funi.Widget scope(funi.Widget child) => funi.MediaQuery(
-      data: funi.MediaQueryData(size: _size, platformBrightness: brightness),
+      data: funi.MediaQueryData(
+        size: _size,
+        platformBrightness: brightness,
+        disableAnimations: _disableAnimations,
+      ),
       child: funi.Theme(
         data: theme,
         child: funi.Localizations(
@@ -5197,6 +5272,58 @@ j.Component _icon(funi.Icon icon, j.Key? key) {
         j.Component.text(icon.icon?.name ?? ''),
     ],
   );
+}
+
+/// The `key` of a web `KeyboardEvent` for the keys of
+/// [funi.LogicalKeyboardKey] that are not a character, by their id.
+const _webKeys = <int, String>{
+  0x00100000008: 'Backspace',
+  0x00100000009: 'Tab',
+  0x0010000000d: 'Enter',
+  0x0010000001b: 'Escape',
+  0x0010000007f: 'Delete',
+  0x00100000301: 'ArrowDown',
+  0x00100000302: 'ArrowLeft',
+  0x00100000303: 'ArrowRight',
+  0x00100000304: 'ArrowUp',
+  0x00100000305: 'End',
+  0x00100000306: 'Home',
+  0x00100000307: 'PageDown',
+  0x00100000308: 'PageUp',
+};
+
+/// The `key` of a web `KeyboardEvent` for [key]: a space, a digit, a lower
+/// case letter, or a name (`ArrowLeft`); null for a key funi does not know.
+String? _webKeyOf(funi.LogicalKeyboardKey key) {
+  final id = key.keyId;
+  if (id == 0x20 || (id >= 0x30 && id <= 0x39) || (id >= 0x61 && id <= 0x7a)) {
+    return String.fromCharCode(id);
+  }
+  return _webKeys[id];
+}
+
+/// Whether [event] is the key of [activator] with exactly its modifiers;
+/// [released] for a key going up (a repeat means nothing then).
+bool _activates(
+  funi.ShortcutActivator activator,
+  web.KeyboardEvent event, {
+  bool released = false,
+}) {
+  switch (activator) {
+    case funi.SingleActivator():
+      final key = _webKeyOf(activator.trigger);
+      if (key == null) {
+        return false;
+      }
+      // A letter is its lower case, whatever Shift or Caps Lock make it.
+      final pressed = key.length == 1 ? event.key.toLowerCase() : event.key;
+      return pressed == key &&
+          event.ctrlKey == activator.control &&
+          event.shiftKey == activator.shift &&
+          event.altKey == activator.alt &&
+          event.metaKey == activator.meta &&
+          (released || activator.includeRepeats || !event.repeat);
+  }
 }
 
 /// A [funi.VectorShape]: a box of its size holding an svg of its space

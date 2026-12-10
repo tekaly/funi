@@ -13,6 +13,7 @@ import 'geometry.dart';
 import 'gestures.dart';
 import 'icons.dart';
 import 'input_decoration.dart';
+import 'keyboard.dart';
 import 'localizations.dart';
 import 'painting.dart';
 import 'router.dart';
@@ -1553,23 +1554,42 @@ class Link extends PrimitiveWidget {
 // Semantics.
 
 /// What its child means, for screen readers and search engines, as a
-/// Flutter `Semantics`: a heading (its level), a label.
+/// Flutter `Semantics`: a heading (its level), a label, an image, a text
+/// said when it changes.
 ///
 /// Flutter: a `Semantics` (an `<h1>`... in Flutter web's semantics tree).
 /// jaspr: a heading element (`<h1>` to `<h6>`, looking as its child: no
-/// margin, the font of its child), and an `aria-label`.
+/// margin, the font of its child), an `aria-label`, `role="img"`, an
+/// `aria-live` region.
+///
+/// A [label] alone is read by Flutter and often not by a browser, which
+/// wants a role with it: give [image] (with an [ExcludeSemantics] around
+/// what is drawn inside) or a heading.
+///
+/// Flutter merges what a `Semantics` says into the node around it when it
+/// can (two of them side by side in a button, in a box of shortcuts,
+/// become one node with both labels): [container] true keeps it apart. An
+/// html element is always apart.
 class Semantics extends PrimitiveWidget {
   /// Creates the semantics of [child].
   const Semantics({
     super.key,
+    this.container = false,
     this.header,
     this.headingLevel,
     this.label,
+    this.image,
+    this.liveRegion,
     this.child,
   }) : assert(
          headingLevel == null || (headingLevel >= 1 && headingLevel <= 6),
          'headingLevel: 1 to 6',
        );
+
+  /// Whether it is a node of its own for a screen reader, not merged
+  /// with what is around it: an image next to a text, a live region. Not
+  /// for the name of a button, which is merged with it on purpose.
+  final bool container;
 
   /// A heading (of the level 2 when [headingLevel] is not given).
   final bool? header;
@@ -1580,11 +1600,79 @@ class Semantics extends PrimitiveWidget {
   /// What it is, read instead of its text.
   final String? label;
 
+  /// Whether it is an image: one thing, named by its [label]
+  /// (`role="img"` in html, where what is inside is then not read).
+  final bool? image;
+
+  /// Whether a screen reader says it again when it changes, without the
+  /// focus going there: a status, the caption of what plays
+  /// (`aria-live="polite"` and `aria-atomic` in html: said whole, once the
+  /// reader is done with what it was saying). It is in the tree before it
+  /// changes: a region added with its text is not said. Flutter announces
+  /// it on Android and on the web, not on iOS.
+  final bool? liveRegion;
+
   /// The widget below this widget in the tree.
   final Widget? child;
 
   /// The heading level of the semantics, null when not a heading.
   int? get effectiveHeadingLevel => headingLevel ?? (header == true ? 2 : null);
+}
+
+/// Hides its child from screen readers, as a Flutter `ExcludeSemantics`:
+/// what is drawn for the eye only, or already said by a label above (the
+/// parts of a picture made of widgets).
+///
+/// Flutter: an `ExcludeSemantics`. jaspr: `aria-hidden="true"`. It does
+/// not take the focus away: keep what can be focused out of it.
+class ExcludeSemantics extends PrimitiveWidget {
+  /// Creates a box hidden from screen readers when [excluding].
+  const ExcludeSemantics({super.key, this.excluding = true, this.child});
+
+  /// Whether the child is hidden from screen readers.
+  final bool excluding;
+
+  /// The widget below this widget in the tree.
+  final Widget? child;
+}
+
+// ---------------------------------------------------------------------------
+// Keys.
+
+/// Calls a callback when a key goes down while the focus is in its child,
+/// as a Flutter `CallbackShortcuts`: the arrows of a group of controls, the
+/// escape of a panel.
+///
+/// The focus must be below, on a button or a field of [child]: nothing is
+/// focused for you. Tab reaches a button; a click gives it the focus in
+/// most browsers, never with Flutter. A binding takes its key from what
+/// is below: the focused button is not pressed by a space bound here, a
+/// text field does not get an arrow bound here. Bind only keys the
+/// controls below can do without (the space bar and Enter are how a
+/// keyboard presses them). A box of shortcuts in another one comes first.
+///
+/// The modifiers held are exactly those of the activator. A key held down
+/// repeats, unless `includeRepeats` is false.
+///
+/// Flutter: a `CallbackShortcuts`. jaspr: a `keydown` listener on a box
+/// (the event of a focused element bubbles to it; its default is
+/// prevented and it goes no further up). A control of funi that listens
+/// to the same key itself (the arrows of a group of radios) acts too in
+/// html.
+class CallbackShortcuts extends PrimitiveWidget {
+  /// Creates the shortcuts of [child].
+  const CallbackShortcuts({
+    super.key,
+    required this.bindings,
+    required this.child,
+  });
+
+  /// What each key (a [SingleActivator]) calls. The first one that matches
+  /// is called, in the order of the map.
+  final Map<ShortcutActivator, VoidCallback> bindings;
+
+  /// The widget below this widget in the tree.
+  final Widget child;
 }
 
 // ---------------------------------------------------------------------------

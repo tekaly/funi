@@ -324,6 +324,23 @@ void main() {
     expect(tester.hasRunningAnimations, isFalse);
   });
 
+  testWidgets('less motion asked by the system: a twentieth of the time', (
+    tester,
+  ) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    final scene = await pumpScene(tester);
+    scene.change(opacity: 1, left: 200);
+    await tester.pump();
+    // Flutter runs it in 10 ms instead of 200 (the css of funi_ui_jaspr
+    // stops the transition): over long before the half of its time.
+    await tester.pump(const Duration(milliseconds: 10));
+    expect([opacityOf(tester), leftOf(tester)], [1.0, 200.0]);
+    await tester.pump(const Duration(milliseconds: 1));
+    expect(tester.hasRunningAnimations, isFalse);
+  });
+
   testWidgets('halfway, an eased change is where its curve says', (
     tester,
   ) async {

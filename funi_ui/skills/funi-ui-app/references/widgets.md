@@ -78,7 +78,10 @@ name as text in html.
 | `ListView.builder` | `padding`, `itemBuilder`, `itemCount` | lazy; ends where the builder returns null |
 | `ListView.separated` | `padding`, `itemBuilder`, `separatorBuilder`, `itemCount` | lazy, not const |
 | `GestureDetector` | `onTap`, `onDoubleTap`, `onLongPress`, `child` | with `onDoubleTap`, a tap is told after 300 ms; opaque in html |
-| `Semantics` | `header`, `headingLevel` (1 to 6), `label`, `child` | an `<h1>`...`<h6>` and an `aria-label` in html |
+| `Semantics` | `container` (false), `header`, `headingLevel` (1 to 6), `label`, `image`, `liveRegion`, `child` | an `<h1>`...`<h6>`, an `aria-label`, `role="img"`, `aria-live="polite"` in html; `container`: a node of its own in Flutter |
+| `ExcludeSemantics` | `excluding` (true), `child` | hidden from screen readers: `aria-hidden="true"` in html |
+| `CallbackShortcuts` | `bindings` (a map of `SingleActivator` to a callback), `child` | keys while the focus is in the child; a `keydown` listener in html |
+| `SingleActivator` | a `LogicalKeyboardKey` (`services.dart`), `control`, `shift`, `alt`, `meta`, `includeRepeats` (true) | the modifiers held are exactly those |
 
 `MainAxisAlignment`: `start`, `end`, `center`, `spaceBetween`,
 `spaceAround`, `spaceEvenly`. `CrossAxisAlignment`: `start`, `end`,
@@ -149,8 +152,9 @@ high on both renderers.
 
 | Name | Api |
 |---|---|
-| `MediaQuery` | `of`, `maybeOf`, `sizeOf`, `maybeSizeOf`, `platformBrightnessOf`, `maybePlatformBrightnessOf`, `alwaysUse24HourFormatOf` |
-| `MediaQueryData` | `size`, `platformBrightness`, `alwaysUse24HourFormat` |
+| `MediaQuery` | `of`, `maybeOf`, `sizeOf`, `maybeSizeOf`, `platformBrightnessOf`, `maybePlatformBrightnessOf`, `alwaysUse24HourFormatOf`, `disableAnimationsOf`, `maybeDisableAnimationsOf` |
+| `MediaQueryData` | `size`, `platformBrightness`, `alwaysUse24HourFormat`, `disableAnimations` (less motion asked by the system) |
+| `LogicalKeyboardKey` (`services.dart`) | `space`, `digit0` to `digit9`, `keyA` to `keyZ`, `backspace`, `tab`, `enter`, `escape`, `delete`, `arrowLeft`, `arrowRight`, `arrowUp`, `arrowDown`, `home`, `end`, `pageUp`, `pageDown`; `keyId` (Flutter's) |
 | `Clipboard` (`services.dart`) | `setData(ClipboardData(text:))`, `getData(Clipboard.kTextPlain)`, `hasStrings()` |
 | `FuniUi` | `name`, `runApp(app)`: implemented by `funiUiFlutter` and `funiUiJaspr` |
 

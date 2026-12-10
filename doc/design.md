@@ -346,6 +346,7 @@ Material Symbols ligature for an unknown icon.
 | `MaterialApp` | `MaterialApp` with `theme`, `darkTheme`, `themeMode` (+ funi `MediaQuery`, `Theme` of `themeFor`, `Localizations` around `home`) | `<title>` (Document.head), base `<style>`, `div.funi-app` (fixed, full window, surface colors, `color-scheme` light or dark) |
 | `MaterialApp.router` | `MaterialApp.router`, the funi delegate and parser behind two adapters (§5.2), the screen the one page of a `Navigator` (its overlay: the tooltips of a FAB; its routes: the menu of a dropdown) | the same app, the screen of the delegate, the url in the hash or the path of the page (§5.2) |
 | `MediaQuery` (`platformBrightness`) | from `MediaQuery.platformBrightnessOf` of the native app | `prefers-color-scheme` (`matchMedia`, rebuilt on its change event); light on the VM |
+| `MediaQuery` (`disableAnimations`, §14.4) | from `MediaQuery.disableAnimationsOf` of the native app | `prefers-reduced-motion: reduce` (`matchMedia`, rebuilt on its change event); false on the VM |
 | `Scaffold` | `Scaffold` | `div.funi-scaffold` flex column: app bar, `<main>` (the rest, not scrolling, its child fills it), the fab 16px from the bottom end of `<main>`, the bottom bar |
 | `AppBar` | `AppBar` (any funi widget is wrapped in `PreferredSize`) | `<header>` (56px or `toolbarHeight`), `<h1>` titleLarge on one line, 16px title spacing, actions centered; `leading` (no implied back button: funi has no navigator) in a 56px box, the title 16px after it (72px) |
 | `FloatingActionButton` | `FloatingActionButton` | `<button>` 56px, radius 16, primaryContainer, elevation 6 shadow, state layer on hover/press, `title` + `aria-label` from the tooltip |
@@ -407,7 +408,9 @@ Web pages (§13):
 | funi | Flutter | jaspr html / css |
 |---|---|---|
 | `Link` (`link.dart`) | url_launcher's `Link`, its builder given `followLink` | `<a href>` (`target=_blank rel=noopener` for a new tab), its builder given no `followLink` (the anchor follows); a box without a uri |
-| `Semantics` (`header`, `headingLevel`, `label`) | `Semantics` | `<h1>`..`<h6>` (`header` alone: `<h2>`), `aria-label` |
+| `Semantics` (`container`, `header`, `headingLevel`, `label`, `image`, `liveRegion`) | `Semantics` | `<h1>`..`<h6>` (`header` alone: `<h2>`), `aria-label`, `role="img"`, `aria-live="polite"` with `aria-atomic`; nothing for `container`, an element is apart already |
+| `ExcludeSemantics` (§14.4) | `ExcludeSemantics` | a box with `aria-hidden="true"` |
+| `CallbackShortcuts` (`SingleActivator`; `LogicalKeyboardKey` of `services.dart`; §14.4) | `CallbackShortcuts` | a box with a `keydown` listener (and a `keyup` one, for the space bar of a button) |
 | `DocumentHead` (`funi_ui_web.dart`) | its child, the window title (`Title`) | `Document.head`: title, description, canonical, `hreflang` alternates, robots, `meta`, Open Graph `property`, JSON-LD |
 | `ResponsiveGrid` (`responsive.dart`) | `LayoutBuilder`: the same columns, each row the `Expanded` items of a stretched `Row` in an `IntrinsicHeight` | `display: grid`, `repeat(auto-fill, minmax(min(100%, M), 1fr))`, the gaps |
 | `VectorShape` (`vector_shape.dart`) | a `CustomPaint` of the parsed path, scaled to the box and centered, filled then stroked | a box holding an inline `<svg viewBox>` with one `<path>` (`fill`, `stroke`, `stroke-width`), nothing clipped (§14.3) |
@@ -1472,17 +1475,21 @@ scaled by a half.
 
 ### 14.2 What the player still needs (2026-12-10)
 
-Found while a player was written on what §14.1 gave. Each has a way around
-today, so none blocks:
+Found while a player was written on what §14.1 gave. All built since:
 
-| Need | Proposed (Flutter's names) | html | Until then |
+| Need | Flutter's names | html | Built |
 |---|---|---|---|
-| Less motion, asked by the system | `MediaQuery.disableAnimationsOf(context)` | the `prefers-reduced-motion` media query | a parameter of the player, set by its host |
-| Keys on a group of controls (arrows, space) | `Focus(onKeyEvent:)` or `CallbackShortcuts` | a `keydown` listener on the box | the buttons, reached by Tab |
-| A subtree hidden from a screen reader | `ExcludeSemantics` | `aria-hidden="true"` | a `Semantics` label on the scene, its texts still read one by one |
-| A text said when it changes | `Semantics(liveRegion: true)` | `aria-live="polite"` | nothing: a new caption is not announced |
+| A drawn shape | funi's own `VectorShape` | an inline `<svg>` | §14.3 |
+| Less motion, asked by the system | `MediaQuery.disableAnimationsOf(context)` | the `prefers-reduced-motion` media query | §14.4 |
+| Keys on a group of controls (arrows) | `CallbackShortcuts` | a `keydown` listener on the box | §14.4 |
+| A subtree hidden from a screen reader | `ExcludeSemantics` | `aria-hidden="true"` | §14.4 |
+| A text said when it changes | `Semantics(liveRegion: true)` | `aria-live="polite"` | §14.4 |
 
-The drawn shape, first in this list, is built: §14.3.
+Still open, found with §14.4: a picture made of widgets keeps its buttons
+in the order of Tab. `IgnorePointer` and `ExcludeSemantics` take the
+pointer and the screen reader away, not the keyboard. Flutter's name for
+it is `ExcludeFocus`; html has `inert`, which takes the three away at
+once, so `ExcludeFocus` alone has no css that holds. Not built: to decide.
 
 One thing a recorder needs from the host without a renderer, learnt on the
 way: it must be able to build **one composed widget at a time**, not only
@@ -1539,3 +1546,112 @@ Limits:
   colors are given.
 - An outline is centered on the path: on an edge of the space, half of it
   is outside the box.
+
+### 14.4 Built: less motion, keys, screen readers (2026-12-10)
+
+Three needs of §14.2, each with Flutter's names.
+
+**Less motion.** `MediaQueryData.disableAnimations`, read with
+`MediaQuery.disableAnimationsOf(context)` (false without a `MediaQuery`)
+and `maybeDisableAnimationsOf`. A widget that reads it is rebuilt when the
+setting changes.
+
+| | Flutter | html |
+|---|---|---|
+| Where it comes from | the accessibility features of the platform, through the native `MediaQuery` | `matchMedia('(prefers-reduced-motion: reduce)')`, its change event; false on the VM |
+| The implicit animations, not asked | run in a twentieth of their duration (Flutter's `AnimationController` does it) | their box has the class `funi-implicit`, and the css of the page gives it `transition-duration: 0s` under the media query: the new value at once |
+
+So an `AnimatedOpacity` needs nothing. What moves by other means (a
+timer, states shown one after the other) reads the value and adapts.
+
+**Keys.** `CallbackShortcuts(bindings:, child:)`: a map of
+`SingleActivator` (a `LogicalKeyboardKey`, `control`, `shift`, `alt`,
+`meta`, `includeRepeats`) to a callback, called when the key goes down
+while the focus is in the child.
+
+```dart
+import 'package:funi_ui/services.dart'; // LogicalKeyboardKey
+
+CallbackShortcuts(
+  bindings: {
+    const SingleActivator(LogicalKeyboardKey.arrowLeft): back,
+    const SingleActivator(LogicalKeyboardKey.arrowRight): next,
+  },
+  child: Row(children: [backButton, nextButton]),
+)
+```
+
+`LogicalKeyboardKey` is in `services.dart`, as Flutter's, with Flutter's
+ids: 50 keys (the space bar, the digits, the letters, Backspace, Tab,
+Enter, Escape, Delete, the arrows, Home, End, Page Up, Page Down). A test
+of the Flutter renderer checks each against Flutter's own.
+`ShortcutActivator` is sealed: `SingleActivator` is the only kind.
+
+| | Flutter | html |
+|---|---|---|
+| Listens | a `CallbackShortcuts`, on the way of the key from the focus up | a `keydown` listener on a box: the event of the focused element bubbles to it |
+| A key bound | handled: the focused button is not pressed, the key goes no further | `preventDefault` and `stopPropagation`; a `keyup` listener prevents too, a browser may press a button when the space bar goes up |
+| The key | the logical key: a letter whatever Shift or Caps Lock | the `key` of the event, a letter in lower case |
+| The modifiers | exactly those of the activator | the same, from `ctrlKey`, `shiftKey`, `altKey`, `metaKey` |
+| A text being composed (an input method) | Flutter's | left alone (`isComposing`) |
+| A box in a box | the nearest binding of the key | the same: it stops the event |
+
+Limits:
+
+- The focus is not given: nothing is focused for you, and funi has no
+  `Focus` nor `FocusNode` yet. Tab reaches a button. A click gives a
+  button the focus in most browsers, never with Flutter: after a click
+  there, the keys wait for a Tab.
+- Bind keys the controls below can do without. The space bar and Enter are
+  how a keyboard presses a button: bound on a box of buttons, they press
+  none.
+- In html, a control of funi that listens to the same key itself (the
+  arrows of a group of radios) acts too; with Flutter the binding takes
+  the key.
+
+**Screen readers.** Four things, to say "this is one picture" and "this
+text changed":
+
+```dart
+Semantics(
+  container: true,                // a node of its own
+  label: 'How to share a folder',
+  image: true,                    // one thing, named by its label
+  child: ExcludeSemantics(child: scene), // what is drawn is not read
+)
+
+Semantics(
+  container: true,
+  liveRegion: true,               // said when it changes
+  child: Text(caption),
+)
+```
+
+| | Flutter | html |
+|---|---|---|
+| `Semantics(container: true)` | a node of its own; without it Flutter merges what it says into the node around when it can | nothing: an element is apart already |
+| `Semantics(image: true)` | the image flag | `role="img"` |
+| `Semantics(liveRegion: true)` | the live region flag: announced on Android and on the web, not on iOS | `aria-live="polite"` and `aria-atomic="true"`: said whole, after what is being said |
+| `ExcludeSemantics` | the same widget | `aria-hidden="true"` on a box |
+
+A label alone is read by Flutter and often not by a browser, which wants a
+role with it: `image` gives one. A live region is in the tree before its
+text changes; one added with its text is not said.
+
+`container` was found on the way: in a box of shortcuts (a node, for
+Flutter), an image and a live region side by side came out as one node,
+an image that is a live region, with both texts. A test keeps that case.
+The name of a button is the other way round: a `Semantics(label:, image:
+true)` inside an `InkWell`, without `container`, so that Flutter merges it
+into the button and a browser names the button by what it holds.
+
+Tested on both sides with the same scenarios. Flutter: the semantics
+tree, key events sent to the focused button, the accessibility features of
+the test platform. html: the markup on the VM; in Chrome the events sent
+to the focused button and whether the page took them, and the media query
+answered by the test in place of the browser. A script in a page cannot
+press a key the browser trusts nor change the setting of the system, so
+both were also tried once by hand in headless Chrome driven from outside
+(real key presses: a bound space bar does not press the focused button,
+Enter does; the setting emulated: the value turns true and the transition
+of an `AnimatedOpacity` takes 0 s).

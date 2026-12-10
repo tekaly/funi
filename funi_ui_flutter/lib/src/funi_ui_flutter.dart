@@ -229,6 +229,7 @@ class FuniWidget extends m.StatelessWidget {
           size: size == null ? funi.Size.zero : funiSize(size),
           platformBrightness: funiBrightness(brightness),
           alwaysUse24HourFormat: m.MediaQuery.alwaysUse24HourFormatOf(context),
+          disableAnimations: m.MediaQuery.disableAnimationsOf(context),
         ),
         child: child,
       );
@@ -236,6 +237,20 @@ class FuniWidget extends m.StatelessWidget {
     return _cssTextHeight(_toFlutter(child));
   }
 }
+
+/// The Flutter activator of a funi one: the same key (the ids are
+/// Flutter's) and the same modifiers.
+m.ShortcutActivator _flutterActivator(funi.ShortcutActivator activator) =>
+    switch (activator) {
+      funi.SingleActivator() => m.SingleActivator(
+        sv.LogicalKeyboardKey(activator.trigger.keyId),
+        control: activator.control,
+        shift: activator.shift,
+        alt: activator.alt,
+        meta: activator.meta,
+        includeRepeats: activator.includeRepeats,
+      ),
+    };
 
 /// A [funi.VectorShape]: a box of its size painted with its path, read by
 /// screen readers as an image when it has a label.
@@ -718,10 +733,27 @@ m.Widget _primitive(funi.PrimitiveWidget widget) {
     funi.MaterialApp() => _materialApp(widget, key),
     funi.Semantics() => m.Semantics(
       key: key,
+      container: widget.container,
       header: widget.effectiveHeadingLevel != null ? true : null,
       headingLevel: widget.headingLevel,
       label: widget.label,
+      image: widget.image,
+      liveRegion: widget.liveRegion,
       child: _toFlutterOrNull(widget.child),
+    ),
+    funi.ExcludeSemantics() => m.ExcludeSemantics(
+      key: key,
+      excluding: widget.excluding,
+      child: _toFlutterOrNull(widget.child),
+    ),
+    funi.CallbackShortcuts() => m.CallbackShortcuts(
+      key: key,
+      bindings: {
+        for (final MapEntry(key: activator, value: callback)
+            in widget.bindings.entries)
+          _flutterActivator(activator): callback,
+      },
+      child: _toFlutter(widget.child),
     ),
     // The mock of the web only head: the title of the app (the tab of the
     // browser, the task switcher).
@@ -1768,6 +1800,7 @@ m.Widget _materialApp(funi.MaterialApp app, m.Key? key) {
         size: funiSize(m.MediaQuery.sizeOf(context)),
         platformBrightness: brightness,
         alwaysUse24HourFormat: m.MediaQuery.alwaysUse24HourFormatOf(context),
+        disableAnimations: m.MediaQuery.disableAnimationsOf(context),
       ),
       child: funi.Theme(
         data: app.themeFor(brightness),

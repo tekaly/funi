@@ -10,7 +10,8 @@ description: >-
   Opacity, Transform, DefaultTextStyle.merge, AnimatedOpacity,
   AnimatedPositioned, AnimatedScale, AnimatedSlide, findRenderObject,
   VectorShape (a drawing from svg path data), Card, ListTile, InkWell, the
-  buttons, MediaQuery, Clipboard, and what of
+  buttons, CallbackShortcuts (keys), Semantics and ExcludeSemantics,
+  MediaQuery (less motion asked by the system), Clipboard, and what of
   Flutter funi does not have. Not the theme and fonts, the router and links,
   the forms, the localization nor the head of a web page: the other funi_ui
   skills cover them.
@@ -108,7 +109,7 @@ class _CounterPageState extends State<CounterPage> {
 * Separate imports: `link.dart` (`Link`), `responsive.dart`
   (`ResponsiveGrid`), `vector_shape.dart` (`VectorShape`: a drawing from
   the data of an svg path, see below), `funi_ui_web.dart` (`DocumentHead`), `services.dart`
-  (`Clipboard`), `url_launcher.dart` (`launchUrl`), `file_selector.dart`
+  (`Clipboard`, `LogicalKeyboardKey`), `url_launcher.dart` (`launchUrl`), `file_selector.dart`
   (`openFile`, `saveFile`, `XFile`, `XTypeGroup`), `desktop_drop.dart`
   (`DropTarget`), `gen_l10n.dart` (a tool function). A markdown text: `MarkdownBody` of package:funi_markdown.
 * Never import `funi_ui_renderer.dart` in app code: it is the side of the
@@ -137,7 +138,9 @@ class _CounterPageState extends State<CounterPage> {
   `PageView`, `FutureBuilder`, `StreamBuilder`, `ValueListenableBuilder`,
   `AnimationController` and the explicit animations, `Transform.rotate`,
   `CustomPaint` (a drawing is a `VectorShape`, below), `SafeArea`,
-  `AspectRatio`, `ConstrainedBox`, `Tooltip`, `Slider`, `FocusNode`,
+  `AspectRatio`, `ConstrainedBox`, `Tooltip`, `Slider`, `Focus`,
+  `FocusNode`, `ExcludeFocus`, `Shortcuts` and `Actions` (keys are a
+  `CallbackShortcuts`, below), `MergeSemantics`,
   `ScrollController`. Compose them from what exists (a bottom bar is a
   `Row` given to `Scaffold.bottomNavigationBar`) or keep the feature out.
 
@@ -222,6 +225,12 @@ class _CounterPageState extends State<CounterPage> {
   pointer.
 * Closing what is still opening (back to the value it was leaving) takes
   the whole duration in Flutter, the time already spent in html.
+* Less motion asked by the system (`prefers-reduced-motion` in a browser,
+  the accessibility setting of a device): the four implicit animations
+  follow it by themselves, a twentieth of their duration in Flutter, at
+  once in html. Anything else that moves (a timer, a sequence of states)
+  reads `MediaQuery.disableAnimationsOf(context)` and adapts; the widget
+  is rebuilt when the setting changes.
 * Not there: `AnimationController`, `AnimatedContainer`,
   `AnimatedSwitcher`, `AnimatedAlign`, `Hero`, rotation.
 
@@ -266,6 +275,48 @@ class _CounterPageState extends State<CounterPage> {
   `FilledButton.styleFrom(...)` or a `ButtonStyle` of
   `WidgetStateProperty`s; html follows the rest, hovered, focused, pressed
   and disabled states, one at a time.
+
+### Keys
+
+* `CallbackShortcuts(bindings: {...}, child: ...)` calls a callback when a
+  key goes down while the focus is in its child. A key is a
+  `SingleActivator(LogicalKeyboardKey.arrowRight)`, with `control: true`,
+  `shift`, `alt`, `meta` when held (exactly those), `includeRepeats:
+  false` to leave out a key held down. `LogicalKeyboardKey` comes from
+  `package:funi_ui/services.dart`: the space bar, the digits, the letters,
+  `backspace`, `tab`, `enter`, `escape`, `delete`, the four arrows, `home`,
+  `end`, `pageUp`, `pageDown`.
+* The focus must already be in the child: there is no `Focus`, no
+  `FocusNode`, no `autofocus` on a box. Tab reaches a button; a click
+  focuses a button in most browsers, never with Flutter. Do not make a
+  feature depend on keys alone.
+* A binding takes its key from the controls below. Never bind the space
+  bar or Enter around buttons (they are how a keyboard presses one), nor
+  a key a text field below needs.
+* The nearest `CallbackShortcuts` that binds a key gets it, not the ones
+  around it.
+
+### Screen readers
+
+* `Semantics(label:, child:)` names its child; add `image: true` when it
+  is one thing to look at (a browser reads a label only with a role), or
+  make it a heading (`header: true`, `headingLevel: 1` to 6).
+* `ExcludeSemantics(child: ...)` hides what is only for the eye, or what
+  a label above already says: a picture made of widgets is
+  `Semantics(container: true, label: ..., image: true, child:
+  ExcludeSemantics(child: ...))`. It does not take the keyboard away: keep
+  buttons out of it.
+* `Semantics(container: true, liveRegion: true, child: Text(status))` has
+  its text said when it changes (a status, a caption), not when it first
+  appears. Not announced by Flutter on iOS.
+* `container: true` makes it a node of its own. Without it Flutter merges
+  a `Semantics` into the node around it when it can (in a
+  `CallbackShortcuts`, an image and a live region become one node); html
+  never does. Give it to an image and to a live region. Leave it out for
+  the name of a button: `InkWell(child: Semantics(label: ..., image: true,
+  child: ...))` names the button on both.
+* An `Icon` and a `VectorShape` take a `semanticLabel`; an `IconButton`
+  its `tooltip`.
 
 ### Images and assets
 
@@ -313,10 +364,13 @@ class _CounterPageState extends State<CounterPage> {
 
 ### The platform
 
-* `MediaQuery` has `size`, `platformBrightness` and
-  `alwaysUse24HourFormat` only (`MediaQuery.sizeOf(context)`,
-  `MediaQuery.platformBrightnessOf(context)`). Without a browser (a server
-  render, a test on the VM) the size is 800 x 600 and the brightness light.
+* `MediaQuery` has `size`, `platformBrightness`,
+  `alwaysUse24HourFormat` and `disableAnimations` only
+  (`MediaQuery.sizeOf(context)`,
+  `MediaQuery.platformBrightnessOf(context)`,
+  `MediaQuery.disableAnimationsOf(context)`). Without a browser (a server
+  render, a test on the VM) the size is 800 x 600, the brightness light
+  and no less motion is asked.
 * `Clipboard.setData(const ClipboardData(text: '...'))` from a tap: a
   browser refuses a copy without a user gesture, and the call then throws.
 * `openFile(acceptedTypeGroups: [...])` from a tap too (a browser opens

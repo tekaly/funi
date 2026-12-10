@@ -6,7 +6,7 @@ library;
 import 'package:funi_ui/funi_ui_material.dart' as funi;
 import 'package:funi_ui_jaspr/server.dart';
 import 'package:funi_ui_jaspr/src/css.dart'
-    show curveCss, numberCss, transitionCss;
+    show curveCss, funiBaseCss, numberCss, transitionCss;
 import 'package:test/test.dart';
 
 const _box = funi.SizedBox(width: 40, height: 20);
@@ -108,7 +108,8 @@ void main() {
     expect(
       html,
       contains(
-        'class="funi-box funi-positioned" style="left: 10px; top: 20px; '
+        'class="funi-box funi-positioned funi-implicit" '
+        'style="left: 10px; top: 20px; '
         'width: 50px; transition: left 200ms linear, top 200ms linear, '
         'right 200ms linear, bottom 200ms linear, width 200ms linear, '
         'height 200ms linear"',
@@ -145,6 +146,50 @@ void main() {
         contains(
           'style="transform: translate(100%, -50%); '
           'transition: transform 200ms cubic-bezier(0, 0, 0.58, 1)"',
+        ),
+      );
+    },
+  );
+
+  test(
+    'less motion asked by the system: the implicit animations stop',
+    () async {
+      const duration = Duration(milliseconds: 300);
+      final html = await renderFuniPage(
+        const funi.MaterialApp(
+          home: funi.Stack(
+            children: [
+              funi.AnimatedPositioned(left: 0, duration: duration, child: _box),
+              funi.AnimatedOpacity(opacity: 1, duration: duration, child: _box),
+              funi.AnimatedScale(scale: 1, duration: duration, child: _box),
+              funi.AnimatedSlide(
+                offset: funi.Offset.zero,
+                duration: duration,
+                child: _box,
+              ),
+              // Not animations: nothing to stop.
+              funi.Opacity(opacity: 1, child: _box),
+              funi.Transform.scale(scale: 1, child: _box),
+            ],
+          ),
+        ),
+      );
+      // The four boxes with a transition, and only them (the css of the
+      // page names the class and has transitions of its own).
+      expect(
+        RegExp('class="[^"]*funi-implicit[^"]*"').allMatches(html),
+        hasLength(4),
+      );
+      expect(RegExp('style="[^"]*transition: ').allMatches(html), hasLength(4));
+      expect(html, contains('class="funi-box funi-positioned funi-implicit"'));
+      expect('class="funi-box funi-implicit"'.allMatches(html), hasLength(3));
+      // Their transition takes no time when the browser says so.
+      expect(
+        funiBaseCss,
+        contains(
+          '@media (prefers-reduced-motion: reduce) {\n'
+          '  .funi-implicit { transition-duration: 0s !important; }\n'
+          '}',
         ),
       );
     },

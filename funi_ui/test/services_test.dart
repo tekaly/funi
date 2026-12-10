@@ -72,4 +72,36 @@ void main() {
     expect(a * 2, const Offset(6, 8));
     expect(a / 2, const Offset(1.5, 2));
   });
+  test('LogicalKeyboardKey: the ids of Flutter, the keys known', () {
+    // Flutter's ids: a character is its code, the others are above.
+    expect(LogicalKeyboardKey.space.keyId, 0x20);
+    expect(LogicalKeyboardKey.digit0.keyId, 0x30);
+    expect(LogicalKeyboardKey.digit9.keyId, 0x39);
+    expect(LogicalKeyboardKey.keyA.keyId, 0x61);
+    expect(LogicalKeyboardKey.keyZ.keyId, 0x7a);
+    expect(LogicalKeyboardKey.enter.keyId, 0x0010000000d);
+    expect(LogicalKeyboardKey.escape.keyId, 0x0010000001b);
+    expect(LogicalKeyboardKey.arrowLeft.keyId, 0x00100000302);
+    expect(LogicalKeyboardKey.arrowRight.keyId, 0x00100000303);
+    expect(LogicalKeyboardKey.pageUp.keyId, 0x00100000308);
+    // A key is its id.
+    expect(const LogicalKeyboardKey(0x20), LogicalKeyboardKey.space);
+    expect(
+      const LogicalKeyboardKey(0x20).hashCode,
+      LogicalKeyboardKey.space.hashCode,
+    );
+    expect(LogicalKeyboardKey.keyA, isNot(LogicalKeyboardKey.keyB));
+    expect('${LogicalKeyboardKey.arrowUp}', 'LogicalKeyboardKey.arrowUp');
+    expect(
+      '${const LogicalKeyboardKey(0x00100000801)}',
+      'LogicalKeyboardKey(0x100000801)',
+    );
+    // 50 of them, each once: the space, 10 digits, 26 letters, 13 others.
+    final known = LogicalKeyboardKey.knownLogicalKeys.toList();
+    expect(known, hasLength(50));
+    expect(known.toSet(), hasLength(50));
+    expect({for (final key in known) key.keyId}, hasLength(50));
+    expect(known, contains(LogicalKeyboardKey.delete));
+    expect(known, isNot(contains(const LogicalKeyboardKey(0x00100000801))));
+  });
 }

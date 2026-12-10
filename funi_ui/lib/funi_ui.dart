@@ -42,6 +42,7 @@ export 'src/funi_ui.dart';
 export 'src/geometry.dart';
 export 'src/gestures.dart';
 export 'src/icons.dart' show IconData, IconThemeData;
+export 'src/keyboard.dart' show ShortcutActivator, SingleActivator;
 export 'src/localizations.dart'
     hide
         GlobalMaterialLocalizations,

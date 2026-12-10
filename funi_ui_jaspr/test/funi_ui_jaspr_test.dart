@@ -11,6 +11,7 @@ import 'package:funi_ui/funi_ui_material.dart' as funi;
 import 'package:funi_ui/funi_ui_web.dart' as funi;
 import 'package:funi_ui/link.dart' as funi;
 import 'package:funi_ui/responsive.dart' as funi;
+import 'package:funi_ui/services.dart' as funi;
 import 'package:funi_ui_jaspr/build.dart';
 import 'package:funi_ui_jaspr/funi_ui_jaspr.dart';
 import 'package:funi_ui_jaspr/server.dart';
@@ -948,6 +949,105 @@ funi:
       contains('.funi-heading { margin: 0; font: inherit; }'),
     );
   });
+
+  test('Semantics: an image, a live region; ExcludeSemantics', () async {
+    final html = await renderFuniPage(
+      const funi.MaterialApp(
+        home: funi.Column(
+          children: [
+            // A picture made of widgets: one image, what is inside is not
+            // read.
+            funi.Semantics(
+              label: 'A "shared" folder',
+              image: true,
+              child: funi.ExcludeSemantics(child: funi.Text('drawn')),
+            ),
+            funi.Semantics(liveRegion: true, child: funi.Text('step one')),
+            funi.ExcludeSemantics(excluding: false, child: funi.Text('kept')),
+            funi.Semantics(image: false, liveRegion: false, label: 'plain'),
+            // A node of its own for Flutter: an element is one already.
+            funi.Semantics(container: true, label: 'apart'),
+          ],
+        ),
+      ),
+    );
+    expect(
+      html,
+      contains(
+        '<div class="funi-box" aria-label="A &quot;shared&quot; folder" '
+        'role="img"><div class="funi-box" aria-hidden="true">'
+        '<span class="funi-text">drawn</span></div></div>',
+      ),
+    );
+    // Said again when it changes, whole.
+    expect(
+      html,
+      contains(
+        '<div class="funi-box" aria-live="polite" aria-atomic="true">'
+        '<span class="funi-text">step one</span></div>',
+      ),
+    );
+    expect(
+      html,
+      contains(
+        '<div class="funi-box"><span class="funi-text">kept</span></div>',
+      ),
+    );
+    expect(html, contains('<div class="funi-box" aria-label="plain"></div>'));
+    expect(html, contains('<div class="funi-box" aria-label="apart"></div>'));
+    expect('aria-hidden='.allMatches(html), hasLength(1));
+    expect('role="img"'.allMatches(html), hasLength(1));
+    expect('aria-live='.allMatches(html), hasLength(1));
+  });
+
+  test(
+    'CallbackShortcuts: a box around its child; no motion to read',
+    () async {
+      final html = await renderFuniPage(
+        funi.MaterialApp(
+          home: funi.Column(
+            children: [
+              funi.CallbackShortcuts(
+                bindings: {
+                  const funi.SingleActivator(funi.LogicalKeyboardKey.space):
+                      () {},
+                },
+                child: const funi.Text('keys'),
+              ),
+              // As wide as allowed when its child is.
+              const funi.CallbackShortcuts(
+                bindings: {},
+                child: funi.SizedBox(width: double.infinity, height: 4),
+              ),
+              const funi.ExcludeSemantics(
+                child: funi.SizedBox(width: double.infinity, height: 4),
+              ),
+              // The VM knows nothing of the system: no less motion.
+              funi.Builder(
+                builder: (context) => funi.Text(
+                  'less motion '
+                  '${funi.MediaQuery.disableAnimationsOf(context)}',
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      // The listener is added in the page: nothing of it in the html.
+      expect(
+        html,
+        contains(
+          '<div class="funi-box"><span class="funi-text">keys</span></div>',
+        ),
+      );
+      expect(html, contains('<div class="funi-box funi-fill-w">'));
+      expect(
+        html,
+        contains('<div class="funi-box funi-fill-w" aria-hidden="true">'),
+      );
+      expect(html, contains('less motion false'));
+    },
+  );
 
   test('renderFuniPage: the html of a page, its head, on the VM', () async {
     final html = await renderFuniPage(

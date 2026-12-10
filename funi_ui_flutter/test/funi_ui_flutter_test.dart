@@ -205,6 +205,17 @@ class _ThemeProbe extends funi.StatelessWidget {
   }
 }
 
+/// Whether less motion is asked, as a text.
+class _MotionProbe extends funi.StatelessWidget {
+  const _MotionProbe();
+
+  @override
+  funi.Widget build(funi.BuildContext context) => funi.Text(
+    'less motion ${funi.MediaQuery.disableAnimationsOf(context)} '
+    '${funi.MediaQuery.maybeDisableAnimationsOf(context)}',
+  );
+}
+
 /// A router showing one screen, at every url.
 class _OneScreenDelegate extends funi.RouterDelegate<Object>
     with funi.ChangeNotifier {
@@ -779,6 +790,129 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('dark dark null'), findsOneWidget);
+  });
+
+  testWidgets('less motion asked by the system: read, followed', (
+    tester,
+  ) async {
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pumpWidget(
+      funiUiFlutter.widget(const funi.MaterialApp(home: _MotionProbe())),
+    );
+    expect(find.text('less motion false false'), findsOneWidget);
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    await tester.pumpAndSettle();
+    expect(find.text('less motion true true'), findsOneWidget);
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures();
+    await tester.pumpAndSettle();
+    expect(find.text('less motion false false'), findsOneWidget);
+  });
+
+  testWidgets('FuniWidget: less motion of the Flutter app', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pumpWidget(
+      const m.MaterialApp(home: m.Scaffold(body: FuniWidget(_MotionProbe()))),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('less motion true true'), findsOneWidget);
+  });
+
+  testWidgets('Semantics: an image, a live region; ExcludeSemantics', (
+    tester,
+  ) async {
+    const picture = funi.ValueKey('picture');
+    const status = funi.ValueKey('status');
+    await tester.pumpWidget(
+      funiUiFlutter.widget(
+        const funi.MaterialApp(
+          home: funi.Column(
+            children: [
+              // A picture made of widgets: one image, what is inside is
+              // not read.
+              funi.Semantics(
+                key: picture,
+                label: 'A shared folder',
+                image: true,
+                child: funi.ExcludeSemantics(child: funi.Text('drawn')),
+              ),
+              funi.Semantics(
+                key: status,
+                liveRegion: true,
+                child: funi.Text('step one'),
+              ),
+              funi.ExcludeSemantics(excluding: false, child: funi.Text('kept')),
+            ],
+          ),
+        ),
+      ),
+    );
+    final handle = tester.ensureSemantics();
+    expect(
+      tester.getSemantics(find.byKey(const m.ValueKey<funi.Key>(picture))),
+      matchesSemantics(label: 'A shared folder', isImage: true),
+    );
+    expect(find.text('drawn'), findsOneWidget);
+    expect(find.bySemanticsLabel('drawn'), findsNothing);
+    expect(
+      tester.getSemantics(find.byKey(const m.ValueKey<funi.Key>(status))),
+      matchesSemantics(label: 'step one', isLiveRegion: true),
+    );
+    expect(find.bySemanticsLabel('kept'), findsOneWidget);
+    handle.dispose();
+  });
+
+  testWidgets('Semantics: a container is a node of its own', (tester) async {
+    const picture = funi.ValueKey('picture');
+    const status = funi.ValueKey('status');
+    funi.Widget app({required bool container}) => funi.MaterialApp(
+      // A box of shortcuts is a node that takes what it can of its child.
+      home: funi.CallbackShortcuts(
+        bindings: const {},
+        child: funi.Column(
+          children: [
+            funi.Semantics(
+              key: picture,
+              container: container,
+              label: 'A shared folder',
+              image: true,
+              child: const funi.ExcludeSemantics(child: funi.Text('drawn')),
+            ),
+            funi.Semantics(
+              key: status,
+              container: container,
+              liveRegion: true,
+              child: const funi.Text('step one'),
+            ),
+          ],
+        ),
+      ),
+    );
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(funiUiFlutter.widget(app(container: true)));
+    expect(
+      tester.getSemantics(find.byKey(const m.ValueKey<funi.Key>(picture))),
+      matchesSemantics(label: 'A shared folder', isImage: true),
+    );
+    expect(
+      tester.getSemantics(find.byKey(const m.ValueKey<funi.Key>(status))),
+      matchesSemantics(label: 'step one', isLiveRegion: true),
+    );
+    // Without: Flutter makes one node of the two, an image that is a live
+    // region, with both texts (a browser keeps two elements).
+    await tester.pumpWidget(funiUiFlutter.widget(app(container: false)));
+    expect(
+      tester.getSemantics(find.byKey(const m.ValueKey<funi.Key>(picture))),
+      matchesSemantics(
+        label: 'A shared folder\nstep one',
+        isImage: true,
+        isLiveRegion: true,
+      ),
+    );
+    handle.dispose();
   });
 
   testWidgets('MaterialApp.router: an overlay for the tooltips', (

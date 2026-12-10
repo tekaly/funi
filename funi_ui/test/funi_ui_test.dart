@@ -1,4 +1,5 @@
 import 'package:funi_ui/funi_ui_material.dart';
+import 'package:funi_ui/services.dart';
 import 'package:funi_ui/vector_shape.dart';
 import 'package:test/test.dart';
 
@@ -212,6 +213,101 @@ void main() {
     expect(empty.size, const Size(10, 0));
     expect(empty.scale, 0);
   });
+  test('MediaQuery: less motion asked by the system', () {
+    const data = MediaQueryData();
+    expect(data.disableAnimations, isFalse);
+    final less = data.copyWith(disableAnimations: true);
+    expect(less.disableAnimations, isTrue);
+    expect(less, isNot(data));
+    expect(less, const MediaQueryData(disableAnimations: true));
+    expect(
+      less.hashCode,
+      const MediaQueryData(disableAnimations: true).hashCode,
+    );
+    // A copy keeps it.
+    expect(less.copyWith(size: const Size(1, 2)).disableAnimations, isTrue);
+    // Read through a context: false without a MediaQuery above.
+    final none = _MediaContext(null);
+    expect(MediaQuery.disableAnimationsOf(none), isFalse);
+    expect(MediaQuery.maybeDisableAnimationsOf(none), isNull);
+    final asked = _MediaContext(less);
+    expect(MediaQuery.disableAnimationsOf(asked), isTrue);
+    expect(MediaQuery.maybeDisableAnimationsOf(asked), isTrue);
+    expect(MediaQuery.maybeDisableAnimationsOf(_MediaContext(data)), isFalse);
+    // A change of it alone tells the widgets that read it.
+    const child = SizedBox();
+    expect(
+      const MediaQuery(
+        data: MediaQueryData(disableAnimations: true),
+        child: child,
+      ).updateShouldNotify(const MediaQuery(data: data, child: child)),
+      isTrue,
+    );
+  });
+
+  test('Semantics: an image, a live region; ExcludeSemantics', () {
+    const plain = Semantics(label: 'a');
+    expect([plain.image, plain.liveRegion], [null, null]);
+    expect(plain.container, isFalse);
+    expect(const Semantics(container: true).container, isTrue);
+    const picture = Semantics(label: 'a', image: true, liveRegion: true);
+    expect([picture.image, picture.liveRegion], [true, true]);
+    expect(const ExcludeSemantics().excluding, isTrue);
+    expect(const ExcludeSemantics(excluding: false).excluding, isFalse);
+  });
+
+  test('CallbackShortcuts: a key and its modifiers', () {
+    const plain = SingleActivator(LogicalKeyboardKey.arrowLeft);
+    expect(plain.trigger, LogicalKeyboardKey.arrowLeft);
+    expect(
+      [plain.control, plain.shift, plain.alt, plain.meta],
+      [false, false, false, false],
+    );
+    expect(plain.includeRepeats, isTrue);
+    expect('$plain', 'SingleActivator(LogicalKeyboardKey.arrowLeft)');
+    const save = SingleActivator(
+      LogicalKeyboardKey.keyS,
+      control: true,
+      shift: true,
+      includeRepeats: false,
+    );
+    expect(
+      '$save',
+      'SingleActivator(control + shift + LogicalKeyboardKey.keyS, no repeats)',
+    );
+    var calls = 0;
+    final shortcuts = CallbackShortcuts(
+      bindings: {plain: () => calls++},
+      child: const SizedBox(),
+    );
+    // The activator is the key of its callback as it is, not by its value.
+    shortcuts.bindings[plain]!();
+    expect(calls, 1);
+    // One kind of activator: a renderer maps each.
+    const ShortcutActivator activator = plain;
+    expect(switch (activator) {
+      SingleActivator() => 'single',
+    }, 'single');
+  });
+}
+
+/// A context below a [MediaQuery] of [data], or below none.
+class _MediaContext implements BuildContext {
+  _MediaContext(this.data);
+
+  final MediaQueryData? data;
+
+  @override
+  T? dependOnInheritedWidgetOfExactType<T extends InheritedWidget>() {
+    final data = this.data;
+    return data == null
+        ? null
+        : MediaQuery(data: data, child: const SizedBox()) as T;
+  }
+
+  @override
+  Object? noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
 }
 
 /// A context for the builders that do not use it.

@@ -105,6 +105,12 @@ a.funi-anchor:focus-visible { outline: 2px solid currentColor;
 .funi-ignore, .funi-positioned:has(> .funi-ignore),
   .funi-align:has(> .funi-align-row > .funi-ignore),
   .funi-align-row:has(> .funi-ignore) { pointer-events: none; }
+/* Less motion asked by the system: an implicit animation (AnimatedOpacity,
+   AnimatedPositioned...) shows its new value at once, as Flutter's runs at
+   a twentieth of its duration then. */
+@media (prefers-reduced-motion: reduce) {
+  .funi-implicit { transition-duration: 0s !important; }
+}
 .funi-long-press { -webkit-user-select: none; user-select: none;
   -webkit-touch-callout: none; }
 /* A drag (GestureDetector.onPan*): no scroll, no text selected. */
