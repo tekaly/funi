@@ -544,6 +544,12 @@ String transitionCss(
   return [for (final property in properties) '$property $timing'].join(', ');
 }
 
+/// The css `transform-origin` of an alignment: the point of the box a
+/// scale keeps in place, in percents of its size.
+String transformOriginCss(funi.Alignment alignment) =>
+    '${numberCss((alignment.x + 1) * 50)}% '
+    '${numberCss((alignment.y + 1) * 50)}%';
+
 /// The css declarations of a text style (its non null fields only, the
 /// others are inherited).
 Map<String, String> textStyleCss(funi.TextStyle? style) {

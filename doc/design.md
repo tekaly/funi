@@ -101,9 +101,10 @@ Phase 1 added, still with Flutter's names and defaults:
   in html, never on a server, §5 and §7); `Spacer` is a composed
   widget, no renderer knows it;
 - effects and motion (2026-12-10, §14): `Opacity`, `Transform.translate`,
-  `Transform.scale`, `IgnorePointer`; the first implicit animations,
-  `AnimatedOpacity` and `AnimatedPositioned`, with `Curve`, `Cubic` and
-  `Curves` (`linear`, `ease`, `easeIn`, `easeOut`, `easeInOut`);
+  `Transform.scale`, `IgnorePointer`, `DefaultTextStyle.merge`; the
+  implicit animations `AnimatedOpacity`, `AnimatedPositioned`,
+  `AnimatedScale` and `AnimatedSlide`, with `Curve`, `Cubic` and `Curves`
+  (`linear`, `ease`, `easeIn`, `easeOut`, `easeInOut`);
 - where a widget is (2026-12-10, §14.1): `context.findRenderObject()`
   giving a `RenderBox` (`size`, `localToGlobal(point, ancestor:)`), and
   `WidgetsBinding.instance.addPostFrameCallback`;
@@ -366,6 +367,9 @@ Material Symbols ligature for an unknown icon.
 | `IgnorePointer` | `IgnorePointer` | `pointer-events: none` (`funi-ignore`) on the box, and on the box a stack puts around it to place it (`:has`): an element is in the way of the pointer where it paints nothing, a Flutter `Positioned` is not |
 | `AnimatedOpacity` | `AnimatedOpacity` (its controller) | the `Opacity` box with `transition: opacity <ms> <curve>` |
 | `AnimatedPositioned` | `AnimatedPositioned` | the `Positioned` box with a `transition` on its six properties; from or to `auto` (a null distance) it jumps, as Flutter's |
+| `AnimatedScale` | `AnimatedScale` | a box with `transform: scale(s)`, its `transform-origin` and a `transition` on `transform` |
+| `AnimatedSlide` | `AnimatedSlide` | a box with `transform: translate(x%, y%)` (a css percentage is of the element's own box, as the offset is of the child's size) and a `transition` on `transform` |
+| `DefaultTextStyle.merge` | `DefaultTextStyle.merge` | a box with the css of the style, inherited by the texts below field by field (which is a merge; no background: css does not inherit it and would paint the box) |
 | `Curve`, `Cubic`, `Curves` | Flutter's `Curves.linear` for the linear cubic, a `Cubic` of the same control points otherwise | `linear`, or `cubic-bezier(a, b, c, d)` (`Curves.ease`, `easeIn`, `easeOut`, `easeInOut` have the control points of the css keywords) |
 | `context.findRenderObject()`, `RenderBox`, `WidgetsBinding.instance.addPostFrameCallback` | the render box of the widget (attached, with a size); `SchedulerBinding.addPostFrameCallback` | the first element the widget built, measured when asked (`getBoundingClientRect`), the scale above it taken out; jaspr's post frame callbacks; no box on a server (§14.1) |
 | `GestureDetector` | `GestureDetector` (opaque, `DragStartBehavior.down`; the pan recognizer only when a pan callback is set) | its child's element with a click (a tap, after 300ms when a double tap is listened to), pointer down/move/up (a long press: 500ms within 18px), no text selection, no long press menu; a pan: the pointer captured at its down, started past 2px (a mouse) or 36px (a finger) at the down position, its moves as deltas, ended by the up, cancelled by `pointercancel` or a lost capture, no click after it; `funi-pan` (`touch-action: none`) |
@@ -1361,10 +1365,11 @@ Notes:
   the same rule on both sides. To test: a change made while a transition is
   running, on both renderers.
 - **The host without a renderer** is a third way to run a tree, next to the
-  two native hosts of §4.1. It only expands: no state kept between two
-  builds, no rebuild, no stateful widget of the app (it refuses one). It
-  also gives unit tests of stateless funi widgets without Flutter nor a
-  browser.
+  two native hosts of §4.1. It only expands: nothing is kept between two
+  builds and nothing is rebuilt. A stateful widget gets a state for that
+  one build (mounted, built, unmounted with the host); a `setState` is
+  noted, not followed. It also gives unit tests of funi widgets without
+  Flutter nor a browser.
 - **Decoders per set**, not one `switch`: a decoder that can build a
   `TextField` keeps the code of the text field in every player, used or
   not. The encoder runs on the developer's machine only and can know every
@@ -1385,9 +1390,17 @@ page for the iframe) is a package on top of funi_ui, not part of it.
 
 `Opacity`, `Transform.translate`, `Transform.scale`, `IgnorePointer`,
 `AnimatedOpacity`, `AnimatedPositioned`, `Curve`, `Cubic`, `Curves`,
-`findRenderObject` with `RenderBox`, `WidgetsBinding.addPostFrameCallback`
-(§5). Not yet: `DefaultTextStyle`, `AnimatedScale`, `AnimatedSlide`, the
-icons, a drawn shape.
+`findRenderObject` with `RenderBox`, `WidgetsBinding.addPostFrameCallback`,
+then `AnimatedScale`, `AnimatedSlide` and `DefaultTextStyle.merge` (§5).
+Not yet: the icons, a drawn shape.
+
+`DefaultTextStyle` has its merging form only: html inherits a text style
+field by field, which is what `DefaultTextStyle.merge` does in Flutter; the
+plain constructor replaces the whole style there (the fields not given go
+back to the engine's defaults), which css has no simple way to say.
+`AnimatedScale` and `AnimatedSlide` run the scenarios of the table below as
+`AnimatedOpacity` does (a first build in place, the value of the curve
+halfway, a change from where it is).
 
 **The question was whether a css transition and a Flutter implicit
 animation agree.** They do, on what a recorded scene does. The same
@@ -1455,3 +1468,22 @@ scaled by a half.
   `funiWidgetsBinding` (`funi_ui_renderer.dart`), set by `runApp` and by
   the build of a funi widget embedded in a native app. Without a renderer
   (a test of widgets on the VM) there is no box and no callback comes.
+
+### 14.2 What the player still needs (2026-12-10)
+
+Found while a player was written on what §14.1 gave. Each has a way around
+today, so none blocks:
+
+| Need | Proposed (Flutter's names) | html | Until then |
+|---|---|---|---|
+| Less motion, asked by the system | `MediaQuery.disableAnimationsOf(context)` | the `prefers-reduced-motion` media query | a parameter of the player, set by its host |
+| Keys on a group of controls (arrows, space) | `Focus(onKeyEvent:)` or `CallbackShortcuts` | a `keydown` listener on the box | the buttons, reached by Tab |
+| A subtree hidden from a screen reader | `ExcludeSemantics` | `aria-hidden="true"` | a `Semantics` label on the scene, its texts still read one by one |
+| A text said when it changes | `Semantics(liveRegion: true)` | `aria-live="polite"` | nothing: a new caption is not announced |
+| A drawn shape (the last line of the table of §14) | a `CustomPaint` of a path | an inline `<svg>` | a round dot for the pointer |
+
+One thing a recorder needs from the host without a renderer, learnt on the
+way: it must be able to build **one composed widget at a time**, not only
+down to the next primitive. A recorder that writes some widgets itself (a
+marker around a target) has to see each widget a composed one builds, and
+a marker returned at the top of a `build` is otherwise skipped.

@@ -159,6 +159,75 @@ List<double> _durations(List<web.Animation> animations) => [
     (animation.effect!.getComputedTiming().duration as JSNumber).toDartDouble,
 ];
 
+/// A box at 100, 50, scaled around its top left corner and slid, both set
+/// from outside.
+class _Grow extends funi.StatefulWidget {
+  const _Grow({super.key, this.scale = 1, this.curve = funi.Curves.linear});
+
+  final double scale;
+  final funi.Curve curve;
+
+  @override
+  funi.State<_Grow> createState() => _GrowState();
+}
+
+class _GrowState extends funi.State<_Grow> {
+  late var scale = widget.scale;
+  var offset = funi.Offset.zero;
+
+  void change({double? scale, funi.Offset? offset}) => setState(() {
+    this.scale = scale ?? this.scale;
+    this.offset = offset ?? this.offset;
+  });
+
+  @override
+  funi.Widget build(funi.BuildContext context) => _app([
+    funi.Positioned(
+      left: 100,
+      top: 50,
+      child: funi.AnimatedScale(
+        scale: scale,
+        alignment: funi.Alignment.topLeft,
+        duration: _duration,
+        curve: widget.curve,
+        child: funi.AnimatedSlide(
+          offset: offset,
+          duration: _duration,
+          curve: widget.curve,
+          child: _box('a'),
+        ),
+      ),
+    ),
+  ]);
+}
+
+/// Three texts under a default style: one plain, one with a color of its
+/// own, one under a second default style.
+funi.Widget _texts() => const funi.MaterialApp(
+  home: funi.Scaffold(
+    body: funi.DefaultTextStyle.merge(
+      style: funi.TextStyle(
+        fontSize: 20,
+        color: funi.Color(0xFF112233),
+        fontWeight: funi.FontWeight.w700,
+      ),
+      child: funi.Column(
+        children: [
+          funi.Text('plain'),
+          funi.Text(
+            'own',
+            style: funi.TextStyle(color: funi.Color(0xFF445566)),
+          ),
+          funi.DefaultTextStyle.merge(
+            style: funi.TextStyle(fontSize: 12),
+            child: funi.Text('nested'),
+          ),
+        ],
+      ),
+    ),
+  ),
+);
+
 void main() {
   testClient('Opacity, Transform, IgnorePointer: as Flutter', (tester) async {
     tester.pumpComponent(
@@ -366,5 +435,69 @@ void main() {
     );
     // 300 wide, 40 wide box, 10 from the right.
     expect(_rect('a'), [250, 10, 40, 20]);
+  });
+
+  testClient('AnimatedScale: at once first, then where the curve says', (
+    tester,
+  ) async {
+    final key = funi.GlobalKey<_GrowState>();
+    tester.pumpComponent(
+      funiUiJaspr.component(
+        _Grow(key: key, scale: 0.5, curve: funi.Curves.easeOut),
+      ),
+    );
+    await _settle();
+    // The first build: scaled at once, around its top left corner.
+    expect(_rect('a'), [100, 50, 20, 10]);
+    expect(_move.getAnimations().toDart, isEmpty);
+    key.currentState!.change(scale: 1.5);
+    await _settle();
+    final animations = _paused();
+    expect(_durations(animations), [_ms]);
+    _seek(animations, _ms / 2);
+    final scale = 0.5 + funi.Curves.easeOut.transform(0.5);
+    expect(_rect('a').sublist(0, 2), [100, 50]);
+    expect(_rect('a')[2], closeTo(40 * scale, 0.25));
+    expect(_rect('a')[3], closeTo(20 * scale, 0.25));
+    _seek(animations, _ms);
+    expect(_rect('a'), [100, 50, 60, 30]);
+  });
+
+  testClient('AnimatedSlide: in sizes of its child', (tester) async {
+    final key = funi.GlobalKey<_GrowState>();
+    tester.pumpComponent(funiUiJaspr.component(_Grow(key: key)));
+    await _settle();
+    expect(_rect('a'), [100, 50, 40, 20]);
+    // One width to the right, half a height down.
+    key.currentState!.change(offset: const funi.Offset(1, 0.5));
+    await _settle();
+    final animations = _paused();
+    expect(_durations(animations), [_ms]);
+    _seek(animations, _ms / 2);
+    expect(_rect('a'), [120, 55, 40, 20]);
+    _seek(animations, _ms);
+    expect(_rect('a'), [140, 60, 40, 20]);
+  });
+
+  testClient('DefaultTextStyle.merge: the texts below, field by field', (
+    tester,
+  ) async {
+    tester.pumpComponent(funiUiJaspr.component(_texts()));
+    await _settle();
+    List<String> fields(String text) {
+      final spans = web.document.querySelectorAll('span');
+      for (var i = 0; i < spans.length; i++) {
+        final span = spans.item(i)! as web.Element;
+        if (span.textContent == text && span.children.length == 0) {
+          final style = web.window.getComputedStyle(span);
+          return [style.fontSize, style.color, style.fontWeight];
+        }
+      }
+      throw StateError('No text $text');
+    }
+
+    expect(fields('plain'), ['20px', 'rgb(17, 34, 51)', '700']);
+    expect(fields('own'), ['20px', 'rgb(68, 85, 102)', '700']);
+    expect(fields('nested'), ['12px', 'rgb(17, 34, 51)', '700']);
   });
 }

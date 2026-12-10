@@ -29,4 +29,19 @@ void main() {
       expect(const IgnorePointer().ignoring, isTrue);
     });
   });
+
+  test('AnimatedScale, AnimatedSlide, DefaultTextStyle.merge', () {
+    const scale = AnimatedScale(
+      scale: 2,
+      duration: Duration(milliseconds: 200),
+    );
+    expect([scale.alignment, scale.curve], [Alignment.center, Curves.linear]);
+    const slide = AnimatedSlide(
+      offset: Offset(1, 0),
+      duration: Duration(milliseconds: 200),
+    );
+    expect(slide.curve, Curves.linear);
+    const text = DefaultTextStyle.merge(child: SizedBox());
+    expect(text.style, isNull);
+  });
 }

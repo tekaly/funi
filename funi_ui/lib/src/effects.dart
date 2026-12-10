@@ -1,7 +1,7 @@
 part of 'primitives.dart';
 
-// Effects (opacity, transform, pointer) and the motion between two builds
-// (the implicit animations).
+// Effects (opacity, transform, pointer, the text style of a subtree) and
+// the motion between two builds (the implicit animations).
 
 /// Makes its child partly transparent, as a Flutter `Opacity`: [opacity] 0
 /// shows nothing, 1 shows it as it is. An invisible child keeps its place
@@ -170,6 +170,90 @@ class AnimatedPositioned extends PrimitiveWidget {
 
   /// The easing of a move.
   final Curve curve;
+
+  /// The widget below this widget in the tree.
+  final Widget child;
+}
+
+/// A [Transform.scale] that grows or shrinks to its new [scale] when it
+/// changes, as a Flutter `AnimatedScale`: over [duration], eased by
+/// [curve], around the point of its box at [alignment]. The layout does
+/// not change.
+///
+/// The first build shows [scale] at once: what grows in is in the tree
+/// first. See [AnimatedOpacity] for how the two renderers run it.
+class AnimatedScale extends PrimitiveWidget {
+  /// Creates a box scaling to [scale] (1 is its size).
+  const AnimatedScale({
+    super.key,
+    required this.scale,
+    this.alignment = Alignment.center,
+    required this.duration,
+    this.curve = Curves.linear,
+    this.child,
+  });
+
+  /// The factor, on both axes, once the change is over.
+  final double scale;
+
+  /// The point of the box that does not move when it is scaled.
+  final Alignment alignment;
+
+  /// How long a change takes.
+  final Duration duration;
+
+  /// The easing of a change.
+  final Curve curve;
+
+  /// The widget below this widget in the tree.
+  final Widget? child;
+}
+
+/// Paints its child moved by [offset], and slides to its new offset when
+/// it changes, as a Flutter `AnimatedSlide`: over [duration], eased by
+/// [curve]. The offset is in sizes of the child, not in pixels:
+/// `Offset(0, 1)` is one height of the child lower, `Offset(-0.5, 0)` half
+/// its width to the left. The layout does not change.
+///
+/// The first build is in place at once. See [AnimatedOpacity] for how the
+/// two renderers run it.
+class AnimatedSlide extends PrimitiveWidget {
+  /// Creates a box sliding to [offset], in sizes of its child.
+  const AnimatedSlide({
+    super.key,
+    required this.offset,
+    required this.duration,
+    this.curve = Curves.linear,
+    this.child,
+  });
+
+  /// The move, once the slide is over: [Offset.dx] in widths of the
+  /// child, [Offset.dy] in heights.
+  final Offset offset;
+
+  /// How long a slide takes.
+  final Duration duration;
+
+  /// The easing of a slide.
+  final Curve curve;
+
+  /// The widget below this widget in the tree.
+  final Widget? child;
+}
+
+/// Gives the texts below it a style, as a Flutter `DefaultTextStyle.merge`:
+/// the fields [style] sets replace those of the style the texts would have
+/// had (the one of a `Material`, of a `DefaultTextStyle` above), the
+/// others stay. A [Text] with a style of its own merges it over this one.
+///
+/// Only the merging form exists: html inherits a text style field by
+/// field, which is what a merge is.
+class DefaultTextStyle extends PrimitiveWidget {
+  /// Merges [style] into the style of the texts of [child].
+  const DefaultTextStyle.merge({super.key, this.style, required this.child});
+
+  /// The fields to set; null changes nothing.
+  final TextStyle? style;
 
   /// The widget below this widget in the tree.
   final Widget child;

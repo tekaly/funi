@@ -332,6 +332,9 @@ bool _fillsWidth(funi.Widget? widget) => switch (widget) {
   funi.AnimatedOpacity(:final child) => _fillsWidth(child),
   funi.Transform(:final child) => _fillsWidth(child),
   funi.IgnorePointer(:final child) => _fillsWidth(child),
+  funi.AnimatedScale(:final child) => _fillsWidth(child),
+  funi.AnimatedSlide(:final child) => _fillsWidth(child),
+  funi.DefaultTextStyle(:final child) => _fillsWidth(child),
   _ => false,
 };
 
@@ -348,6 +351,9 @@ bool _passesWidth(funi.Widget? widget) => switch (widget) {
   funi.AnimatedOpacity(:final child) => _passesWidth(child),
   funi.Transform(:final child) => _passesWidth(child),
   funi.IgnorePointer(:final child) => _passesWidth(child),
+  funi.AnimatedScale(:final child) => _passesWidth(child),
+  funi.AnimatedSlide(:final child) => _passesWidth(child),
+  funi.DefaultTextStyle(:final child) => _passesWidth(child),
   funi.PrimitiveWidget() => false,
   _ => true,
 };
@@ -609,11 +615,54 @@ j.Component _primitive(funi.PrimitiveWidget widget, funi.BuildContext context) {
             'transform':
                 'scale(${numberCss(widget.scaleX ?? 1)}, '
                 '${numberCss(widget.scaleY ?? 1)})',
-            'transform-origin':
-                '${numberCss((alignment.x + 1) * 50)}% '
-                '${numberCss((alignment.y + 1) * 50)}%',
+            'transform-origin': transformOriginCss(alignment),
           },
         },
+      );
+    case funi.AnimatedScale():
+      return _box(
+        widget.child,
+        context,
+        key: key,
+        classes: ['funi-box', ?_widthClass(widget)].join(' '),
+        styles: {
+          'transform': 'scale(${numberCss(widget.scale)})',
+          'transform-origin': transformOriginCss(widget.alignment),
+          'transition': transitionCss(
+            const ['transform'],
+            widget.duration,
+            widget.curve,
+          ),
+        },
+      );
+    case funi.AnimatedSlide():
+      // A css percentage of a translation is of the element's own box, as
+      // the offset of Flutter's slide is of the child's size.
+      return _box(
+        widget.child,
+        context,
+        key: key,
+        classes: ['funi-box', ?_widthClass(widget)].join(' '),
+        styles: {
+          'transform':
+              'translate(${numberCss(widget.offset.dx * 100)}%, '
+              '${numberCss(widget.offset.dy * 100)}%)',
+          'transition': transitionCss(
+            const ['transform'],
+            widget.duration,
+            widget.curve,
+          ),
+        },
+      );
+    case funi.DefaultTextStyle():
+      // Inherited by the texts below, field by field. A background is not
+      // inherited in css and would paint the whole box: left out.
+      return _box(
+        widget.child,
+        context,
+        key: key,
+        classes: ['funi-box', ?_widthClass(widget)].join(' '),
+        styles: {...textStyleCss(widget.style)}..remove('background-color'),
       );
     case funi.IgnorePointer():
       return _box(

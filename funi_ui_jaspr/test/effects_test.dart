@@ -115,4 +115,58 @@ void main() {
       ),
     );
   });
+
+  test(
+    'AnimatedScale and AnimatedSlide: a transform with a transition',
+    () async {
+      expect(
+        await _page(
+          const funi.AnimatedScale(
+            scale: 0.5,
+            alignment: funi.Alignment.topLeft,
+            duration: Duration(milliseconds: 300),
+            child: _box,
+          ),
+        ),
+        contains(
+          'style="transform: scale(0.5); transform-origin: 0% 0%; '
+          'transition: transform 300ms linear"',
+        ),
+      );
+      expect(
+        await _page(
+          const funi.AnimatedSlide(
+            offset: funi.Offset(1, -0.5),
+            duration: Duration(milliseconds: 200),
+            curve: funi.Curves.easeOut,
+            child: _box,
+          ),
+        ),
+        contains(
+          'style="transform: translate(100%, -50%); '
+          'transition: transform 200ms cubic-bezier(0, 0, 0.58, 1)"',
+        ),
+      );
+    },
+  );
+
+  test('DefaultTextStyle.merge: inherited css, no background', () async {
+    final html = await _page(
+      const funi.DefaultTextStyle.merge(
+        style: funi.TextStyle(
+          fontSize: 20,
+          fontWeight: funi.FontWeight.w700,
+          backgroundColor: funi.Color(0xFFABCDEF),
+        ),
+        child: funi.Text('Hello'),
+      ),
+    );
+    expect(html, contains('style="font-size: 20px; font-weight: 700"'));
+    expect(html.toLowerCase(), isNot(contains('abcdef')));
+    // Nothing to set: a box without a style.
+    expect(
+      await _page(const funi.DefaultTextStyle.merge(child: _box)),
+      isNot(contains('style=""')),
+    );
+  });
 }

@@ -488,6 +488,26 @@ m.Widget _primitive(funi.PrimitiveWidget widget) {
       ignoring: widget.ignoring,
       child: _toFlutterOrNull(widget.child),
     ),
+    funi.AnimatedScale() => m.AnimatedScale(
+      key: key,
+      scale: widget.scale,
+      alignment: flutterAlignment(widget.alignment),
+      duration: widget.duration,
+      curve: flutterCurve(widget.curve),
+      child: _toFlutterOrNull(widget.child),
+    ),
+    funi.AnimatedSlide() => m.AnimatedSlide(
+      key: key,
+      offset: m.Offset(widget.offset.dx, widget.offset.dy),
+      duration: widget.duration,
+      curve: flutterCurve(widget.curve),
+      child: _toFlutterOrNull(widget.child),
+    ),
+    funi.DefaultTextStyle() => m.DefaultTextStyle.merge(
+      key: key,
+      style: flutterTextStyleOrNull(widget.style),
+      child: _toFlutter(widget.child),
+    ),
     // The whole box takes the taps, as an html element (Flutter's default
     // only where a child paints).
     funi.GestureDetector() => m.GestureDetector(

@@ -7,7 +7,8 @@ description: >-
   StatelessWidget, StatefulWidget, State, InheritedWidget, GlobalKey,
   ChangeNotifier, ValueNotifier, ListenableBuilder, MaterialApp, Scaffold,
   AppBar, Text, Text.rich, Row, Column, Container, Stack, ListView, Image,
-  Opacity, Transform, AnimatedOpacity, AnimatedPositioned, findRenderObject,
+  Opacity, Transform, DefaultTextStyle.merge, AnimatedOpacity,
+  AnimatedPositioned, AnimatedScale, AnimatedSlide, findRenderObject,
   Card, ListTile, InkWell, the buttons, MediaQuery, Clipboard, and what of
   Flutter funi does not have. Not the theme and fonts, the router and links,
   the forms, the localization nor the head of a web page: the other funi_ui
@@ -199,11 +200,16 @@ class _CounterPageState extends State<CounterPage> {
 
 * `Opacity`, `Transform.translate`, `Transform.scale` (`alignment`),
   `IgnorePointer`: as Flutter's; a transform does not change the layout.
-* Two implicit animations, no controller: `AnimatedOpacity` and
-  `AnimatedPositioned` (`duration`, `curve`: `Curves.linear`, `ease`,
-  `easeIn`, `easeOut`, `easeInOut`, or a `Cubic`). Flutter runs them with
-  its controller, html with a css transition: the same values at the same
-  time on both (tested).
+* Four implicit animations, no controller: `AnimatedOpacity`,
+  `AnimatedPositioned`, `AnimatedScale` and `AnimatedSlide` (`duration`,
+  `curve`: `Curves.linear`, `ease`, `easeIn`, `easeOut`, `easeInOut`, or a
+  `Cubic`). Flutter runs them with its controller, html with a css
+  transition: the same values at the same time on both (tested). The
+  offset of an `AnimatedSlide` is in sizes of its child (`Offset(0, 1)`:
+  one height lower), not in pixels.
+* `DefaultTextStyle.merge(style:, child:)` gives the texts below the
+  fields its style sets, the others stay (a `Text` with its own style
+  merges it over). Only the merging form: no plain `DefaultTextStyle(...)`.
 * What fades or slides in stays in the tree, invisible (opacity 0, or
   placed outside a clipping `Stack`): a first build never animates, and a
   distance that is null before or after the change jumps.
@@ -213,8 +219,8 @@ class _CounterPageState extends State<CounterPage> {
   pointer.
 * Closing what is still opening (back to the value it was leaving) takes
   the whole duration in Flutter, the time already spent in html.
-* Not there: `AnimationController`, `AnimatedContainer`, `AnimatedScale`,
-  `AnimatedSlide`, `AnimatedSwitcher`, `Hero`, rotation.
+* Not there: `AnimationController`, `AnimatedContainer`,
+  `AnimatedSwitcher`, `AnimatedAlign`, `Hero`, rotation.
 
 ### Where a widget is
 

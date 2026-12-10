@@ -95,6 +95,75 @@ class _SidesState extends funi.State<_Sides> {
   ]);
 }
 
+/// A box at 100, 50, scaled around its top left corner and slid, both set
+/// from outside.
+class _Grow extends funi.StatefulWidget {
+  const _Grow({super.key, this.scale = 1, this.curve = funi.Curves.linear});
+
+  final double scale;
+  final funi.Curve curve;
+
+  @override
+  funi.State<_Grow> createState() => _GrowState();
+}
+
+class _GrowState extends funi.State<_Grow> {
+  late var scale = widget.scale;
+  var offset = funi.Offset.zero;
+
+  void change({double? scale, funi.Offset? offset}) => setState(() {
+    this.scale = scale ?? this.scale;
+    this.offset = offset ?? this.offset;
+  });
+
+  @override
+  funi.Widget build(funi.BuildContext context) => _app([
+    funi.Positioned(
+      left: 100,
+      top: 50,
+      child: funi.AnimatedScale(
+        scale: scale,
+        alignment: funi.Alignment.topLeft,
+        duration: _duration,
+        curve: widget.curve,
+        child: funi.AnimatedSlide(
+          offset: offset,
+          duration: _duration,
+          curve: widget.curve,
+          child: _box('a'),
+        ),
+      ),
+    ),
+  ]);
+}
+
+/// Three texts under a default style: one plain, one with a color of its
+/// own, one under a second default style.
+funi.Widget _texts() => const funi.MaterialApp(
+  home: funi.Scaffold(
+    body: funi.DefaultTextStyle.merge(
+      style: funi.TextStyle(
+        fontSize: 20,
+        color: funi.Color(0xFF112233),
+        fontWeight: funi.FontWeight.w700,
+      ),
+      child: funi.Column(
+        children: [
+          funi.Text('plain'),
+          funi.Text(
+            'own',
+            style: funi.TextStyle(color: funi.Color(0xFF445566)),
+          ),
+          funi.DefaultTextStyle.merge(
+            style: funi.TextStyle(fontSize: 12),
+            child: funi.Text('nested'),
+          ),
+        ],
+      ),
+    ),
+  ),
+);
+
 void main() {
   // The fade of the box: the nearest one above it (the route of the app
   // has its own).
@@ -325,5 +394,75 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1));
     // 300 wide, 40 wide box, 10 from the right.
     expect(leftOf(tester), 250);
+  });
+
+  testWidgets('AnimatedScale: at once first, then where the curve says', (
+    tester,
+  ) async {
+    final key = funi.GlobalKey<_GrowState>();
+    await tester.pumpWidget(
+      funiUiFlutter.widget(
+        _Grow(key: key, scale: 0.5, curve: funi.Curves.easeOut),
+      ),
+    );
+    m.Rect rect() => tester.getRect(find.byKey(_key('a')));
+    // The first build: scaled at once, around its top left corner.
+    expect(rect(), const m.Rect.fromLTWH(100, 50, 20, 10));
+    key.currentState!.change(scale: 1.5);
+    await tester.pump();
+    await tester.pump(_half);
+    final scale = 0.5 + funi.Curves.easeOut.transform(0.5);
+    expect(rect().topLeft, const m.Offset(100, 50));
+    expect(rect().width, closeTo(40 * scale, 1e-6));
+    expect(rect().height, closeTo(20 * scale, 1e-6));
+    await tester.pump(_half);
+    expect(rect(), const m.Rect.fromLTWH(100, 50, 60, 30));
+  });
+
+  testWidgets('AnimatedSlide: in sizes of its child', (tester) async {
+    final key = funi.GlobalKey<_GrowState>();
+    await tester.pumpWidget(funiUiFlutter.widget(_Grow(key: key)));
+    m.Rect rect() => tester.getRect(find.byKey(_key('a')));
+    expect(rect(), const m.Rect.fromLTWH(100, 50, 40, 20));
+    // One width to the right, half a height down.
+    key.currentState!.change(offset: const funi.Offset(1, 0.5));
+    await tester.pump();
+    await tester.pump(_half);
+    expect(rect(), const m.Rect.fromLTWH(120, 55, 40, 20));
+    await tester.pump(_half);
+    expect(rect(), const m.Rect.fromLTWH(140, 60, 40, 20));
+    // Back while it has not moved: from where it is.
+    key.currentState!.change(offset: const funi.Offset(0, 0.5));
+    await tester.pump();
+    await tester.pump(_half);
+    expect(rect(), const m.Rect.fromLTWH(120, 60, 40, 20));
+  });
+
+  testWidgets('DefaultTextStyle.merge: the texts below, field by field', (
+    tester,
+  ) async {
+    await tester.pumpWidget(funiUiFlutter.widget(_texts()));
+    // The style a text is painted with: the default one, then its own.
+    m.TextStyle styleOf(String text) {
+      final rich = tester.widget<m.RichText>(
+        find.descendant(of: find.text(text), matching: find.byType(m.RichText)),
+      );
+      final span = rich.text as m.TextSpan;
+      final inner = span.children?.firstOrNull?.style;
+      return inner == null ? span.style! : span.style!.merge(inner);
+    }
+
+    List<Object?> fields(String text) {
+      final style = styleOf(text);
+      return [
+        style.fontSize,
+        style.color!.toARGB32() & 0xffffff,
+        style.fontWeight!.value,
+      ];
+    }
+
+    expect(fields('plain'), [20.0, 0x112233, 700]);
+    expect(fields('own'), [20.0, 0x445566, 700]);
+    expect(fields('nested'), [12.0, 0x112233, 700]);
   });
 }
