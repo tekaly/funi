@@ -1284,3 +1284,72 @@ Gaps:
   changes): a new paragraph measures in the fonts loaded. The site test
   "the cards fit their content, fonts loaded after the first frame" loads
   them after the first frame, as the web does.
+
+## 14. A consumer: tutorials replayed from a document (proposed, 2026-12-10)
+
+Not started. What a tutorial engine written on funi needs from funi_ui and
+its renderers, so that the need is written where it will be built.
+
+**The need.** A tutorial is a short animation of a UI: a pointer moves and
+clicks, a text is typed, a menu opens, a dialog fades in, a toast slides up,
+a caption says what the step is. Its scene is written with funi widgets, as
+a function of a small state; a script changes the state step by step. The
+scene is then **recorded**: built at each state of the script, down to its
+primitives, and written as JSON with the script. A player, a funi widget,
+replays that document on both renderers: in a Flutter app, and as an html
+page an `<iframe>` embeds in any site. A document holds no code.
+
+**What exists.** `Stack`, `Positioned`, `Align`, `Container` and
+`BoxDecoration`, `ClipRRect`, `Row`, `Column`, `Text` and `Text.rich`,
+`Icon` (45 icons), `Image` (network, asset, memory), `LayoutBuilder` (the
+width, enough to scale a fixed canvas), `Semantics` (a label), keys,
+`GlobalKey`, `State.reassemble` (a recording made again at each hot
+reload), the color scheme and the type scale in pure Dart. A widget is
+plain configuration and the primitives are sealed (§4.1, §4.4): a tree can
+be walked and written without a renderer.
+
+**What is missing**, in the order it is needed:
+
+| Need | Proposed (Flutter's names) | Flutter | html |
+|---|---|---|---|
+| Effects | `Opacity`, `Transform.translate`, `Transform.scale` (`alignment`), `IgnorePointer` | the same widgets | `opacity`, `transform`, `pointer-events: none` |
+| A text style for a subtree | `DefaultTextStyle` | the same widget | inherited css on a box |
+| Motion between two builds | `AnimatedOpacity`, `AnimatedScale`, `AnimatedSlide`, `AnimatedPositioned` (later `AnimatedContainer`, `AnimatedSwitcher`), `Curve`, `Curves` (`linear`, `ease`, `easeIn`, `easeOut`, `easeInOut`), `Cubic` | the same widgets | a css `transition` on the property, with the duration and the `cubic-bezier` of the curve (Flutter's four ease curves are the four css keywords, the same cubics) |
+| Where a widget is | the box of a keyed widget in the coordinates of an ancestor, once laid out, and a callback after the frame | `RenderBox.localToGlobal`, a post frame callback | `getBoundingClientRect`, after the build |
+| A tree without a renderer | a host in pure Dart that builds a widget down to its primitives: `build` of the stateless widgets, inherited widgets found, localization delegates loaded | none (pure Dart) | none (pure Dart) |
+| Widgets as data | the JSON of each primitive and of its values (`Color`, `EdgeInsets`, `BoxDecoration`, `TextStyle`, `Alignment`...), an encoder that is a `switch` without default over the primitives, decoders registered per set of primitives | none (pure Dart) | none (pure Dart) |
+| More icons | 13 Material icons for the first scene (a file manager and its share dialog) | const `IconData` | their svg paths |
+| A drawn shape | a vector shape: svg path data, a fill, a stroke (a mouse pointer, an icon outside the set) | a `CustomPaint` of the parsed path | an inline `<svg>` |
+
+Notes:
+
+- **These are funi's first animations.** §7 leaves them open ("css
+  transitions vs Flutter controllers"). The implicit ones are the css
+  transition half: the app gives two builds, a duration and a curve, and
+  each renderer runs the motion its own way, without a ticker in funi. An
+  explicit `AnimationController` is not needed here.
+- **A transition needs both ends.** A widget that appears has nothing to
+  start from, in Flutter (an `AnimatedOpacity` does not animate its first
+  build) as in css. A scene keeps what it fades in the tree, at opacity 0:
+  the same rule on both sides. To test: a change made while a transition is
+  running, on both renderers.
+- **The host without a renderer** is a third way to run a tree, next to the
+  two native hosts of §4.1. It only expands: no state kept between two
+  builds, no rebuild, no stateful widget of the app (it refuses one). It
+  also gives unit tests of stateless funi widgets without Flutter nor a
+  browser.
+- **Decoders per set**, not one `switch`: a decoder that can build a
+  `TextField` keeps the code of the text field in every player, used or
+  not. The encoder runs on the developer's machine only and can know every
+  primitive.
+- **The JSON of a primitive becomes a contract** when a document is
+  published: a field renamed in funi keeps its old name in the JSON, or the
+  decoder reads both.
+- **Callbacks** are written as present or absent: a button with a handler
+  looks enabled; the decoder gives it a handler that does nothing.
+- **An inline frame** (to embed the player page in a Flutter web app) is
+  not asked: a Flutter app takes the player as a widget (§5.4). It would be
+  one more case for the escape hatch of §7.
+
+The engine itself (the script, the recorder, the document, the player, the
+page for the iframe) is a package on top of funi_ui, not part of it.
