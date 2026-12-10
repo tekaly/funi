@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:meta/meta.dart';
 
+import 'animation.dart';
 import 'button_style.dart';
 import 'decoration.dart';
 import 'file.dart';
@@ -21,6 +22,7 @@ import 'theme.dart';
 import 'widget_state.dart';
 
 part 'buttons.dart';
+part 'effects.dart';
 part 'inputs.dart';
 part 'selection.dart';
 

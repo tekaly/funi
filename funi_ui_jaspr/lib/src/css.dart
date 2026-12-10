@@ -96,6 +96,13 @@ a.funi-anchor:focus-visible { outline: 2px solid currentColor;
 .funi-stack > * { grid-area: 1 / 1; position: relative; min-width: 0;
   min-height: 0; }
 .funi-stack > .funi-positioned { position: absolute; grid-area: auto; }
+/* IgnorePointer: the pointer goes through the box, and through the box a
+   stack puts around it to place it (an element is in the way of the
+   pointer even when it paints nothing, a Flutter Positioned or Align is
+   not). */
+.funi-ignore, .funi-positioned:has(> .funi-ignore),
+  .funi-align:has(> .funi-align-row > .funi-ignore),
+  .funi-align-row:has(> .funi-ignore) { pointer-events: none; }
 .funi-long-press { -webkit-user-select: none; user-select: none;
   -webkit-touch-callout: none; }
 /* A drag (GestureDetector.onPan*): no scroll, no text selected. */
@@ -507,6 +514,35 @@ String colorCss(funi.Color color) {
 /// A css length in pixels.
 String pxCss(num value) =>
     value == value.roundToDouble() ? '${value.round()}px' : '${value}px';
+
+/// A css number: an integer as one, four decimals at most otherwise.
+String numberCss(num value) {
+  if (value == value.roundToDouble()) {
+    return '${value.round()}';
+  }
+  final text = value.toStringAsFixed(4);
+  return text.replaceFirst(RegExp(r'0+$'), '');
+}
+
+/// The css easing of a curve: `linear`, or the `cubic-bezier` of its
+/// control points (the ones Flutter runs).
+String curveCss(funi.Curve curve) => switch (curve) {
+  funi.Cubic(a: 0, b: 0, c: 1, d: 1) => 'linear',
+  funi.Cubic(:final a, :final b, :final c, :final d) =>
+    'cubic-bezier(${numberCss(a)}, ${numberCss(b)}, ${numberCss(c)}, '
+        '${numberCss(d)})',
+};
+
+/// The css `transition` of [properties], each over [duration] and eased by
+/// [curve].
+String transitionCss(
+  List<String> properties,
+  Duration duration,
+  funi.Curve curve,
+) {
+  final timing = '${duration.inMilliseconds}ms ${curveCss(curve)}';
+  return [for (final property in properties) '$property $timing'].join(', ');
+}
 
 /// The css declarations of a text style (its non null fields only, the
 /// others are inherited).

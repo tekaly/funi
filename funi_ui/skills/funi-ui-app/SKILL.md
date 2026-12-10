@@ -7,6 +7,7 @@ description: >-
   StatelessWidget, StatefulWidget, State, InheritedWidget, GlobalKey,
   ChangeNotifier, ValueNotifier, ListenableBuilder, MaterialApp, Scaffold,
   AppBar, Text, Text.rich, Row, Column, Container, Stack, ListView, Image,
+  Opacity, Transform, AnimatedOpacity, AnimatedPositioned, findRenderObject,
   Card, ListTile, InkWell, the buttons, MediaQuery, Clipboard, and what of
   Flutter funi does not have. Not the theme and fonts, the router and links,
   the forms, the localization nor the head of a web page: the other funi_ui
@@ -193,6 +194,53 @@ class _CounterPageState extends State<CounterPage> {
     build in a browser, then at each change of the width;
   - never in an `IntrinsicHeight` or a `ResponsiveGrid` item (Flutter
     throws).
+
+### Effects and motion
+
+* `Opacity`, `Transform.translate`, `Transform.scale` (`alignment`),
+  `IgnorePointer`: as Flutter's; a transform does not change the layout.
+* Two implicit animations, no controller: `AnimatedOpacity` and
+  `AnimatedPositioned` (`duration`, `curve`: `Curves.linear`, `ease`,
+  `easeIn`, `easeOut`, `easeInOut`, or a `Cubic`). Flutter runs them with
+  its controller, html with a css transition: the same values at the same
+  time on both (tested).
+* What fades or slides in stays in the tree, invisible (opacity 0, or
+  placed outside a clipping `Stack`): a first build never animates, and a
+  distance that is null before or after the change jumps.
+* An invisible widget still takes the pointer: put an `IgnorePointer`
+  right under its `Positioned` (or as the child of the `Stack`); in html a
+  `Padding` or an `Opacity` between the two stays in the way of the
+  pointer.
+* Closing what is still opening (back to the value it was leaving) takes
+  the whole duration in Flutter, the time already spent in html.
+* Not there: `AnimationController`, `AnimatedContainer`, `AnimatedScale`,
+  `AnimatedSlide`, `AnimatedSwitcher`, `Hero`, rotation.
+
+### Where a widget is
+
+* `context.findRenderObject() as RenderBox?` is the box of what the widget
+  built: its `size`, `localToGlobal(point)` (on the screen) and
+  `localToGlobal(point, ancestor: otherBox)` (in that box, in its own
+  pixels). Flutter's names, the same values on both renderers, under a
+  `Transform.scale` too (tested).
+* Ask once it is laid out: in
+  `WidgetsBinding.instance.addPostFrameCallback((_) { ... })` or from an
+  event, never during `build`. The callback asks for no frame: call
+  `setState` when nothing else rebuilds.
+
+  ```dart
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    final box = context.findRenderObject() as RenderBox?;
+    final scene = sceneKey.currentContext?.findRenderObject();
+    if (box != null && scene != null) {
+      final topLeft = box.localToGlobal(Offset.zero, ancestor: scene);
+    }
+  });
+  ```
+* Null out of the tree, for a widget that shows nothing, and always in a
+  page rendered on a server. Keep the context (or a `GlobalKey`:
+  `key.currentContext`), not the box.
+* In html the box is the first element the widget built.
 
 ### Taps
 

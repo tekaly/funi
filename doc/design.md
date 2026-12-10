@@ -100,6 +100,13 @@ Phase 1 added, still with Flutter's names and defaults:
   `IntrinsicHeight`, `Wrap`, `LayoutBuilder` (2026-12-06: the width only
   in html, never on a server, §5 and §7); `Spacer` is a composed
   widget, no renderer knows it;
+- effects and motion (2026-12-10, §14): `Opacity`, `Transform.translate`,
+  `Transform.scale`, `IgnorePointer`; the first implicit animations,
+  `AnimatedOpacity` and `AnimatedPositioned`, with `Curve`, `Cubic` and
+  `Curves` (`linear`, `ease`, `easeIn`, `easeOut`, `easeInOut`);
+- where a widget is (2026-12-10, §14.1): `context.findRenderObject()`
+  giving a `RenderBox` (`size`, `localToGlobal(point, ancestor:)`), and
+  `WidgetsBinding.instance.addPostFrameCallback`;
 - scrolling: `ListView` (children, no builder yet), `SingleChildScrollView`;
 - content: `Image.network`, `Card`, `Divider`, `Text` `textAlign`,
   `maxLines`, `overflow`; 21 icons;
@@ -354,6 +361,13 @@ Material Symbols ligature for an unknown icon.
 | `Align` | `Align` | a flex column, then a row, whose `::before` / `::after` spacers grow in the ratio of the alignment; a child filling the width takes the whole row (`funi-align-row-fill`, or found by the page when it is built later) |
 | `Stack` | `Stack` | a css grid of one cell: the children not positioned overlap in it (the stack as big as the biggest, `fit: expand` stretches them), aligned by the grid or an align box; `overflow: clip` for `Clip.hardEdge` (the default) |
 | `Positioned` | `Positioned` | `position: absolute`, its edges and sizes in px |
+| `Opacity` | `Opacity` | a box with `opacity` (an invisible child keeps its place and the pointer, on both) |
+| `Transform.translate`, `Transform.scale` | the same constructors | a box with `transform: translate(x, y)` or `scale(x, y)` and its `transform-origin` (the alignment, in %): the layout does not change, as Flutter's |
+| `IgnorePointer` | `IgnorePointer` | `pointer-events: none` (`funi-ignore`) on the box, and on the box a stack puts around it to place it (`:has`): an element is in the way of the pointer where it paints nothing, a Flutter `Positioned` is not |
+| `AnimatedOpacity` | `AnimatedOpacity` (its controller) | the `Opacity` box with `transition: opacity <ms> <curve>` |
+| `AnimatedPositioned` | `AnimatedPositioned` | the `Positioned` box with a `transition` on its six properties; from or to `auto` (a null distance) it jumps, as Flutter's |
+| `Curve`, `Cubic`, `Curves` | Flutter's `Curves.linear` for the linear cubic, a `Cubic` of the same control points otherwise | `linear`, or `cubic-bezier(a, b, c, d)` (`Curves.ease`, `easeIn`, `easeOut`, `easeInOut` have the control points of the css keywords) |
+| `context.findRenderObject()`, `RenderBox`, `WidgetsBinding.instance.addPostFrameCallback` | the render box of the widget (attached, with a size); `SchedulerBinding.addPostFrameCallback` | the first element the widget built, measured when asked (`getBoundingClientRect`), the scale above it taken out; jaspr's post frame callbacks; no box on a server (§14.1) |
 | `GestureDetector` | `GestureDetector` (opaque, `DragStartBehavior.down`; the pan recognizer only when a pan callback is set) | its child's element with a click (a tap, after 300ms when a double tap is listened to), pointer down/move/up (a long press: 500ms within 18px), no text selection, no long press menu; a pan: the pointer captured at its down, started past 2px (a mouse) or 36px (a finger) at the down position, its moves as deltas, ended by the up, cancelled by `pointercancel` or a lost capture, no click after it; `funi-pan` (`touch-action: none`) |
 | `MouseRegion` (`cursor`) | `MouseRegion` | a box with the css `cursor` (`grab`, `nwse-resize`...) |
 | `DropTarget` (`desktop_drop.dart`) | desktop_drop's `DropTarget` (its files only, no folders) | a box (`funi-drop-target`) counting `dragenter` / `dragleave` of files (`dataTransfer.types` has `Files`), its `drop` the `File`s as `XFile`s; the page's own `dragover` / `drop` stopped while one is mounted (a file dropped beside it is not opened by the browser) |
@@ -1287,8 +1301,10 @@ Gaps:
 
 ## 14. A consumer: tutorials replayed from a document (proposed, 2026-12-10)
 
-Not started. What a tutorial engine written on funi needs from funi_ui and
-its renderers, so that the need is written where it will be built.
+Started (§14.1: the effects, the first two implicit animations, where a
+widget is). What a
+tutorial engine written on funi needs from funi_ui and its renderers, so
+that the need is written where it will be built.
 
 **The need.** A tutorial is a short animation of a UI: a pointer moves and
 clicks, a text is typed, a menu opens, a dialog fades in, a toast slides up,
@@ -1364,3 +1380,78 @@ Notes:
 
 The engine itself (the script, the recorder, the document, the player, the
 page for the iframe) is a package on top of funi_ui, not part of it.
+
+### 14.1 Built: effects, the first implicit animations, where a widget is (2026-12-10)
+
+`Opacity`, `Transform.translate`, `Transform.scale`, `IgnorePointer`,
+`AnimatedOpacity`, `AnimatedPositioned`, `Curve`, `Cubic`, `Curves`,
+`findRenderObject` with `RenderBox`, `WidgetsBinding.addPostFrameCallback`
+(§5). Not yet: `DefaultTextStyle`, `AnimatedScale`, `AnimatedSlide`, the
+icons, a drawn shape.
+
+**The question was whether a css transition and a Flutter implicit
+animation agree.** They do, on what a recorded scene does. The same
+scenarios run in both test suites (`funi_ui_flutter/test/effects_test.dart`
+with the test clock, `funi_ui_jaspr/test/effects_browser_test.dart` in
+Chrome, each transition paused and its time set through the Web Animations
+api, so no result depends on the speed of the machine):
+
+| Scenario | Flutter | css |
+|---|---|---|
+| A first build | in place at once, nothing runs | the same: no transition on the first style of an element |
+| Halfway through a linear change | 0.5 of the way, opacity and left | the same |
+| At 25, 50 and 75% of `ease`, `easeIn`, `easeOut`, `easeInOut` | the value of the cubic | the same within 0.005 (opacity) and 1px of 200 |
+| A change to a third value during a change | starts from the value shown, the whole duration again | the same |
+| Two changes before a frame | one move to the last value | the same: one build, one transition |
+| A distance from or to null | jumps | jumps (`auto` does not interpolate) |
+| **Back to the value it was leaving** | starts from the value shown, the **whole** duration | starts from the value shown, the **time already spent** (css shortens a reversed transition) |
+
+The last line is the one difference found: a menu closed while it is still
+opening closes faster in html. funi's own `Cubic.transform` is Flutter's
+algorithm (equal to 1e-9 on the five curves), for code that needs the value
+of a curve.
+
+**The pointer and the boxes that paint nothing.** A Flutter `Positioned`,
+`Padding` or `Opacity` is never hit; an html element is, over its whole
+box. An `IgnorePointer` therefore also frees the box its stack puts around
+it (a `Positioned`, an aligned child); a box between the two stays in the
+way: the `IgnorePointer` goes right under the `Positioned`.
+
+**One more frame in Flutter.** A Flutter controller has its last value at
+the end of the duration and stops on the frame after: a test asking
+`hasRunningAnimations` pumps once more.
+
+**Where a widget is, with Flutter's names.** `context.findRenderObject()`
+gives a `RenderBox` (`size`, `localToGlobal(point, ancestor:)`), and
+`WidgetsBinding.instance.addPostFrameCallback` runs code once what was
+built is laid out: the code that measures is valid Flutter. One scene is
+asked the same questions in both suites
+(`funi_ui_flutter/test/rendering_test.dart`,
+`funi_ui_jaspr/test/rendering_browser_test.dart` in Chrome): a box in a
+stack, a box painted twice its size, the whole scene at its size and
+scaled by a half.
+
+| Asked | Flutter | html |
+|---|---|---|
+| `size` | the size the layout gave | the rectangle on the screen divided by the scale above it |
+| `localToGlobal(point)` | on the screen, the transforms applied | the corner of the rectangle plus the point, scaled |
+| `localToGlobal(point, ancestor:)` | in the box of the ancestor, in its own pixels | the difference of the two rectangles divided by the scale of the ancestor |
+| The callback | at the end of the frame being built, or of the next one; it asks for no frame | the same, on jaspr's post frame callbacks |
+| No box (null) | out of the tree, not laid out | the same, and always on a server |
+
+- **The box in html is the first element the widget built.** A fragment
+  has none (a button is in one): its first element is taken. A widget of
+  several elements side by side answers for the first; a bare text has no
+  box.
+- **The scale above an element** is its size on the screen over its layout
+  size (`offsetWidth`, `offsetHeight`): right for the two transforms funi
+  has, a translation and a scale. `offsetWidth` is a whole number: a box
+  whose size is not whole is measured within a pixel when it is scaled. A
+  rotation, if funi gets one, needs the matrix of the transforms instead.
+- **Read when asked.** A box holds its element, not values: asked again
+  after a frame it answers for the page as it is. Code keeps the context
+  (or a `GlobalKey`), not the box.
+- **For the renderers**: `PlatformBuildContext.renderObject` and
+  `funiWidgetsBinding` (`funi_ui_renderer.dart`), set by `runApp` and by
+  the build of a funi widget embedded in a native app. Without a renderer
+  (a test of widgets on the VM) there is no box and no callback comes.

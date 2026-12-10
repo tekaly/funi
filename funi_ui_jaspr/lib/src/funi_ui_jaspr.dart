@@ -194,6 +194,7 @@ class FuniUiJaspr implements funi.FuniUi {
     FuniUrlStrategy urlStrategy = FuniUrlStrategy.hash,
   }) {
     funiPlatformServices = _BrowserPlatformServices();
+    funiWidgetsBinding = _widgetsBinding;
     j.runApp(component(app, urlStrategy: urlStrategy));
   }
 
@@ -326,6 +327,11 @@ bool _fillsWidth(funi.Widget? widget) => switch (widget) {
     true,
   funi.Container(width: null, :final child?) => _fillsWidth(child),
   funi.Padding(:final child) => _fillsWidth(child),
+  // The effects take the width of their child.
+  funi.Opacity(:final child) => _fillsWidth(child),
+  funi.AnimatedOpacity(:final child) => _fillsWidth(child),
+  funi.Transform(:final child) => _fillsWidth(child),
+  funi.IgnorePointer(:final child) => _fillsWidth(child),
   _ => false,
 };
 
@@ -338,6 +344,10 @@ bool _passesWidth(funi.Widget? widget) => switch (widget) {
   null => false,
   funi.Container(width: null, :final child?) => _passesWidth(child),
   funi.Padding(:final child) => _passesWidth(child),
+  funi.Opacity(:final child) => _passesWidth(child),
+  funi.AnimatedOpacity(:final child) => _passesWidth(child),
+  funi.Transform(:final child) => _passesWidth(child),
+  funi.IgnorePointer(:final child) => _passesWidth(child),
   funi.PrimitiveWidget() => false,
   _ => true,
 };
@@ -522,25 +532,99 @@ j.Component _primitive(funi.PrimitiveWidget widget, funi.BuildContext context) {
     case funi.Stack():
       return _stack(widget, key, context);
     case funi.Positioned():
-      final left = widget.left;
-      final top = widget.top;
-      final right = widget.right;
-      final bottom = widget.bottom;
-      final width = widget.width;
-      final height = widget.height;
+      return _box(
+        widget.child,
+        context,
+        key: key,
+        classes: 'funi-box funi-positioned',
+        styles: _positionedCss(
+          left: widget.left,
+          top: widget.top,
+          right: widget.right,
+          bottom: widget.bottom,
+          width: widget.width,
+          height: widget.height,
+        ),
+      );
+    case funi.AnimatedPositioned():
+      // The same element at each build: the css transition runs between
+      // the two values of a property (none on the first build, none from
+      // or to `auto`, as Flutter's from or to null).
       return _box(
         widget.child,
         context,
         key: key,
         classes: 'funi-box funi-positioned',
         styles: {
-          if (left != null) 'left': pxCss(left),
-          if (top != null) 'top': pxCss(top),
-          if (right != null) 'right': pxCss(right),
-          if (bottom != null) 'bottom': pxCss(bottom),
-          if (width != null) 'width': pxCss(width),
-          if (height != null) 'height': pxCss(height),
+          ..._positionedCss(
+            left: widget.left,
+            top: widget.top,
+            right: widget.right,
+            bottom: widget.bottom,
+            width: widget.width,
+            height: widget.height,
+          ),
+          'transition': transitionCss(
+            const ['left', 'top', 'right', 'bottom', 'width', 'height'],
+            widget.duration,
+            widget.curve,
+          ),
         },
+      );
+    case funi.Opacity():
+      return _box(
+        widget.child,
+        context,
+        key: key,
+        classes: ['funi-box', ?_widthClass(widget)].join(' '),
+        styles: {'opacity': numberCss(widget.opacity)},
+      );
+    case funi.AnimatedOpacity():
+      return _box(
+        widget.child,
+        context,
+        key: key,
+        classes: ['funi-box', ?_widthClass(widget)].join(' '),
+        styles: {
+          'opacity': numberCss(widget.opacity),
+          'transition': transitionCss(
+            const ['opacity'],
+            widget.duration,
+            widget.curve,
+          ),
+        },
+      );
+    case funi.Transform():
+      final offset = widget.offset;
+      final alignment = widget.alignment;
+      return _box(
+        widget.child,
+        context,
+        key: key,
+        classes: ['funi-box', ?_widthClass(widget)].join(' '),
+        styles: {
+          if (offset != null)
+            'transform': 'translate(${pxCss(offset.dx)}, ${pxCss(offset.dy)})'
+          else ...{
+            'transform':
+                'scale(${numberCss(widget.scaleX ?? 1)}, '
+                '${numberCss(widget.scaleY ?? 1)})',
+            'transform-origin':
+                '${numberCss((alignment.x + 1) * 50)}% '
+                '${numberCss((alignment.y + 1) * 50)}%',
+          },
+        },
+      );
+    case funi.IgnorePointer():
+      return _box(
+        widget.child,
+        context,
+        key: key,
+        classes: [
+          'funi-box',
+          if (widget.ignoring) 'funi-ignore',
+          ?_widthClass(widget),
+        ].join(' '),
       );
     case funi.GestureDetector():
       return _FuniPressable(
@@ -904,6 +988,24 @@ j.Component _container(
   );
 }
 
+/// The css of a positioned child of a stack: the distances and sizes
+/// given, in pixels.
+Map<String, String> _positionedCss({
+  double? left,
+  double? top,
+  double? right,
+  double? bottom,
+  double? width,
+  double? height,
+}) => {
+  if (left != null) 'left': pxCss(left),
+  if (top != null) 'top': pxCss(top),
+  if (right != null) 'right': pxCss(right),
+  if (bottom != null) 'bottom': pxCss(bottom),
+  if (width != null) 'width': pxCss(width),
+  if (height != null) 'height': pxCss(height),
+};
+
 /// The css keyword of an alignment coordinate (-1, 0 or 1), null for a
 /// value between.
 String? _alignKeyword(double value) => switch (value) {
@@ -976,7 +1078,9 @@ j.Component _stack(funi.Stack stack, j.Key? key, funi.BuildContext context) {
     },
     children: [
       for (final child in stack.children)
-        if (byGrid || child is funi.Positioned)
+        if (byGrid ||
+            child is funi.Positioned ||
+            child is funi.AnimatedPositioned)
           _toJaspr(child, context)
         else
           _align(child, alignment, context),
@@ -5046,6 +5150,99 @@ j.Component _icon(funi.Icon icon, j.Key? key) {
 /// The funi context of a native element: the pickers funi draws
 /// ([DatePickerDialogBody], [TimePickerDialogBody]) in a dialog of the
 /// app, the formats of the browser.
+/// The frames of jaspr, for `WidgetsBinding.instance`: the binding of the
+/// app whose funi widgets were built last (one app in a page, but for a
+/// site embedding several funi components).
+class _JasprWidgetsBinding extends funi.WidgetsBinding {
+  _JasprWidgetsBinding();
+
+  j.AppBinding? _binding;
+
+  /// Asked before any funi widget was built: kept for the first frame.
+  final _waiting = <funi.FrameCallback>[];
+
+  /// Called at each build of a host of a funi widget.
+  void seen(j.AppBinding binding) {
+    // A funi component in a jaspr site has no runApp of funi.
+    funiWidgetsBinding = this;
+    _binding = binding;
+    if (_waiting.isNotEmpty) {
+      final waiting = List.of(_waiting);
+      _waiting.clear();
+      waiting.forEach(addPostFrameCallback);
+    }
+  }
+
+  @override
+  void addPostFrameCallback(funi.FrameCallback callback) {
+    final binding = _binding;
+    if (binding == null) {
+      _waiting.add(callback);
+      return;
+    }
+    binding.addPostFrameCallback(
+      () => callback(
+        j.kIsWeb
+            ? Duration(
+                microseconds: (web.window.performance.now() * 1000).round(),
+              )
+            : Duration.zero,
+      ),
+    );
+  }
+}
+
+final _widgetsBinding = _JasprWidgetsBinding();
+
+/// How much a transform above an element scales it along one axis: its
+/// size on the screen over its layout size ([layout], whole pixels). A
+/// difference of the rounding only is no scale.
+double _scaleOf(double screen, int layout) =>
+    layout == 0 || (screen - layout).abs() <= 0.5 ? 1 : screen / layout;
+
+/// The box of an element of the page, measured when asked.
+class _DomRenderBox extends funi.RenderBox {
+  const _DomRenderBox(this.node);
+
+  final web.Element node;
+
+  /// The rectangle on the screen, and the scale of the transforms above.
+  ({web.DOMRect rect, double sx, double sy}) _measure() {
+    final rect = node.getBoundingClientRect();
+    if (!node.isA<web.HTMLElement>()) {
+      return (rect: rect, sx: 1, sy: 1);
+    }
+    final html = node as web.HTMLElement;
+    return (
+      rect: rect,
+      sx: _scaleOf(rect.width, html.offsetWidth),
+      sy: _scaleOf(rect.height, html.offsetHeight),
+    );
+  }
+
+  @override
+  funi.Size get size {
+    final box = _measure();
+    return funi.Size(box.rect.width / box.sx, box.rect.height / box.sy);
+  }
+
+  @override
+  funi.Offset localToGlobal(funi.Offset point, {funi.RenderObject? ancestor}) {
+    final box = _measure();
+    final x = box.rect.left + point.dx * box.sx;
+    final y = box.rect.top + point.dy * box.sy;
+    if (ancestor is! _DomRenderBox) {
+      return funi.Offset(x, y);
+    }
+    // In the pixels of the ancestor: what scales it is taken out.
+    final above = ancestor._measure();
+    return funi.Offset(
+      (x - above.rect.left) / above.sx,
+      (y - above.rect.top) / above.sy,
+    );
+  }
+}
+
 class _FuniBuildContext implements PlatformBuildContext {
   _FuniBuildContext(this.element, this._widget, this._mounted);
 
@@ -5058,6 +5255,34 @@ class _FuniBuildContext implements PlatformBuildContext {
 
   @override
   bool get mounted => _mounted();
+
+  @override
+  funi.RenderObject? get renderObject {
+    // No page on a server: nothing is laid out.
+    if (!j.kIsWeb || !_mounted()) {
+      return null;
+    }
+    // The first element of the page below this one: a fragment (a button
+    // is in one) has no box of its own, nor has a bare text.
+    web.Element? node;
+    void visit(j.Element element) {
+      if (node != null) {
+        return;
+      }
+      if (element is j.RenderObjectElement) {
+        final below = element.renderObject.node;
+        if (below != null && below.isA<web.Element>()) {
+          node = below as web.Element;
+          return;
+        }
+      }
+      element.visitChildren(visit);
+    }
+
+    visit(element as j.Element);
+    final found = node;
+    return found == null ? null : _DomRenderBox(found);
+  }
 
   @override
   T? dependOnInheritedWidgetOfExactType<T extends funi.InheritedWidget>() {
@@ -5123,6 +5348,7 @@ class _FuniStatelessHost extends j.StatelessComponent {
 
   @override
   j.Component build(j.BuildContext context) {
+    _widgetsBinding.seen(context.binding);
     final funiContext = _FuniBuildContext(
       context,
       () => funiWidget,
@@ -5168,6 +5394,7 @@ class _FuniStatefulHostState extends j.State<_FuniStatefulHost>
   );
 
   void _mount() {
+    _widgetsBinding.seen(context.binding);
     final funiWidget = component.funiWidget;
     _state = funiWidget.funiCreateState();
     _state.funiMount(funiWidget, this);
@@ -5215,8 +5442,10 @@ class _FuniStatefulHostState extends j.State<_FuniStatefulHost>
   }
 
   @override
-  j.Component build(j.BuildContext context) =>
-      _toJaspr(_state.funiBuild(), funiContext);
+  j.Component build(j.BuildContext context) {
+    _widgetsBinding.seen(context.binding);
+    return _toJaspr(_state.funiBuild(), funiContext);
+  }
 }
 
 class _FuniInheritedHost extends j.InheritedComponent {

@@ -12,6 +12,7 @@
 /// `package:funi_ui/funi_ui_material.dart`.
 library;
 
+export 'src/animation.dart' show Cubic, Curve, Curves;
 export 'src/decoration.dart';
 export 'src/form.dart';
 export 'src/foundation.dart'
@@ -96,6 +97,13 @@ export 'src/primitives.dart'
         resolveRadioColors,
         resolveSwitchColors,
         responsiveGridColumns;
+export 'src/rendering.dart'
+    show
+        FrameCallback,
+        FuniRenderObjectContext,
+        RenderBox,
+        RenderObject,
+        WidgetsBinding;
 export 'src/router.dart';
 export 'src/text_input.dart';
 export 'src/text_span.dart';

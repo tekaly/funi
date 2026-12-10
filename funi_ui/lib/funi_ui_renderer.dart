@@ -26,6 +26,7 @@ export 'src/primitives.dart'
         resolveChipStyle,
         resolveRadioColors,
         resolveSwitchColors;
+export 'src/rendering.dart' show funiWidgetsBinding;
 export 'src/services.dart'
     show FuniMemoryPlatformServices, FuniPlatformServices, funiPlatformServices;
 export 'src/url_strategy.dart';

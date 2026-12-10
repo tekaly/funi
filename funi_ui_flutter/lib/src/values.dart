@@ -149,6 +149,13 @@ m.Alignment flutterAlignment(funi.Alignment value) =>
     m.Alignment(value.x, value.y);
 
 /// The Flutter clip of a funi one.
+/// Flutter's own linear curve for the linear cubic (exact), a cubic of the
+/// same control points otherwise.
+m.Curve flutterCurve(funi.Curve curve) => switch (curve) {
+  funi.Cubic(a: 0, b: 0, c: 1, d: 1) => m.Curves.linear,
+  funi.Cubic(:final a, :final b, :final c, :final d) => m.Cubic(a, b, c, d),
+};
+
 m.Clip flutterClip(funi.Clip value) => switch (value) {
   funi.Clip.none => m.Clip.none,
   funi.Clip.hardEdge => m.Clip.hardEdge,

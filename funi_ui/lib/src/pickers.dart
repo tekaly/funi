@@ -4,6 +4,7 @@ import 'date.dart';
 import 'foundation.dart';
 import 'framework.dart';
 import 'material_localizations.dart';
+import 'rendering.dart';
 import 'time.dart';
 
 /// How a time picker starts, as a Flutter `TimePickerEntryMode`.
@@ -156,6 +157,11 @@ abstract interface class PlatformBuildContext implements BuildContext {
   /// Shows a time picker over the app; the time picked, null when
   /// dismissed.
   Future<TimeOfDay?> showTimePicker(TimePickerRequest request);
+
+  /// The box of what the widget of this context built, null when it has
+  /// none (not in the tree, nothing laid out): what
+  /// `context.findRenderObject()` returns.
+  RenderObject? get renderObject;
 }
 
 PlatformBuildContext _platform(BuildContext context, String call) {

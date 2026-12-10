@@ -154,6 +154,7 @@ class FuniUiFlutter implements funi.FuniUi {
     FuniUrlStrategy urlStrategy = FuniUrlStrategy.hash,
   }) {
     funiPlatformServices = const _FlutterPlatformServices();
+    funiWidgetsBinding = const _FlutterWidgetsBinding();
     web.webUseUrlStrategy(switch (urlStrategy) {
       FuniUrlStrategy.hash => web.WebUrlStrategy.hash,
       FuniUrlStrategy.path => web.WebUrlStrategy.path,
@@ -165,6 +166,7 @@ class FuniUiFlutter implements funi.FuniUi {
   /// [FuniWidget] (the theme and the locale of the app).
   m.Widget widget(funi.Widget widget) {
     funiPlatformServices = const _FlutterPlatformServices();
+    funiWidgetsBinding = const _FlutterWidgetsBinding();
     return FuniWidget(widget);
   }
 
@@ -204,6 +206,8 @@ class FuniWidget extends m.StatelessWidget {
 
   @override
   m.Widget build(m.BuildContext context) {
+    // A FuniWidget placed in a Flutter app by hand has no runApp of funi.
+    funiWidgetsBinding = const _FlutterWidgetsBinding();
     final locale = m.Localizations.maybeLocaleOf(context);
     final brightness = m.MediaQuery.maybePlatformBrightnessOf(context);
     final size = m.MediaQuery.maybeSizeOf(context);
@@ -442,6 +446,47 @@ m.Widget _primitive(funi.PrimitiveWidget widget) {
       width: widget.width,
       height: widget.height,
       child: _toFlutter(widget.child),
+    ),
+    funi.AnimatedPositioned() => m.AnimatedPositioned(
+      key: key,
+      left: widget.left,
+      top: widget.top,
+      right: widget.right,
+      bottom: widget.bottom,
+      width: widget.width,
+      height: widget.height,
+      duration: widget.duration,
+      curve: flutterCurve(widget.curve),
+      child: _toFlutter(widget.child),
+    ),
+    funi.Opacity() => m.Opacity(
+      key: key,
+      opacity: widget.opacity,
+      child: _toFlutterOrNull(widget.child),
+    ),
+    funi.AnimatedOpacity() => m.AnimatedOpacity(
+      key: key,
+      opacity: widget.opacity,
+      duration: widget.duration,
+      curve: flutterCurve(widget.curve),
+      child: _toFlutterOrNull(widget.child),
+    ),
+    funi.Transform(:final offset?) => m.Transform.translate(
+      key: key,
+      offset: m.Offset(offset.dx, offset.dy),
+      child: _toFlutterOrNull(widget.child),
+    ),
+    funi.Transform() => m.Transform.scale(
+      key: key,
+      scaleX: widget.scaleX,
+      scaleY: widget.scaleY,
+      alignment: flutterAlignment(widget.alignment),
+      child: _toFlutterOrNull(widget.child),
+    ),
+    funi.IgnorePointer() => m.IgnorePointer(
+      key: key,
+      ignoring: widget.ignoring,
+      child: _toFlutterOrNull(widget.child),
     ),
     // The whole box takes the taps, as an html element (Flutter's default
     // only where a child paints).
@@ -1754,6 +1799,34 @@ m.PreferredSizeWidget? _appBar(funi.Widget? appBar) {
 
 /// The funi context of a native element: Flutter's own pickers and
 /// Material localizations, from that element.
+/// The frames of Flutter, for `WidgetsBinding.instance`.
+class _FlutterWidgetsBinding extends funi.WidgetsBinding {
+  const _FlutterWidgetsBinding();
+
+  @override
+  void addPostFrameCallback(funi.FrameCallback callback) =>
+      s.SchedulerBinding.instance.addPostFrameCallback(callback);
+}
+
+/// A Flutter render box as a funi one.
+class _FlutterRenderBox extends funi.RenderBox {
+  const _FlutterRenderBox(this.box);
+
+  final m.RenderBox box;
+
+  @override
+  funi.Size get size => funiSize(box.size);
+
+  @override
+  funi.Offset localToGlobal(funi.Offset point, {funi.RenderObject? ancestor}) {
+    final global = box.localToGlobal(
+      m.Offset(point.dx, point.dy),
+      ancestor: ancestor is _FlutterRenderBox ? ancestor.box : null,
+    );
+    return funi.Offset(global.dx, global.dy);
+  }
+}
+
 class _FuniBuildContext implements PlatformBuildContext {
   _FuniBuildContext(this.element, this._widget);
 
@@ -1765,6 +1838,17 @@ class _FuniBuildContext implements PlatformBuildContext {
 
   @override
   bool get mounted => element.mounted;
+
+  @override
+  funi.RenderObject? get renderObject {
+    if (!element.mounted) {
+      return null;
+    }
+    final object = element.findRenderObject();
+    return object is m.RenderBox && object.attached && object.hasSize
+        ? _FlutterRenderBox(object)
+        : null;
+  }
 
   @override
   T? dependOnInheritedWidgetOfExactType<T extends funi.InheritedWidget>() {
