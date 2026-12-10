@@ -1,6 +1,8 @@
 // CallbackShortcuts with Flutter (its own `CallbackShortcuts`): what
 // funi_ui_jaspr's shortcuts_browser_test.dart expects of a keydown
-// listener, the same scenarios.
+// listener, the same scenarios. Then ExcludeFocus, Flutter's own too.
+import 'dart:ui' show SemanticsAction;
+
 import 'package:flutter/services.dart' as sv;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:funi_ui/funi_ui_material.dart' as funi;
@@ -91,6 +93,41 @@ class _CounterState extends funi.State<_Counter> {
     child: funi.Row(children: [_button('one'), funi.Text('count $_count')]),
   );
 }
+
+/// A button, two more in an [funi.ExcludeFocus], and a last one that
+/// turns it off and on.
+class _Excluder extends funi.StatefulWidget {
+  const _Excluder({this.excluding = true});
+
+  /// Whether it excludes at first.
+  final bool excluding;
+
+  @override
+  funi.State<_Excluder> createState() => _ExcluderState();
+}
+
+class _ExcluderState extends funi.State<_Excluder> {
+  late var _excluding = widget.excluding;
+
+  @override
+  funi.Widget build(funi.BuildContext context) => funi.Column(
+    children: [
+      _button('one'),
+      funi.ExcludeFocus(
+        excluding: _excluding,
+        child: funi.Row(children: [_button('two'), _button('three')]),
+      ),
+      funi.TextButton(
+        onPressed: () => setState(() => _excluding = !_excluding),
+        child: const funi.Text('toggle'),
+      ),
+    ],
+  );
+}
+
+/// Whether the button [name] has the focus.
+bool _focused(WidgetTester tester, String name) =>
+    m.Focus.of(tester.element(find.text(name))).hasPrimaryFocus;
 
 /// Gives the focus to the button [name], as a Tab reaching it does.
 Future<void> _focus(WidgetTester tester, String name) async {
@@ -237,6 +274,74 @@ void main() {
     await tester.sendKeyEvent(sv.LogicalKeyboardKey.arrowUp);
     await tester.pump();
     expect(find.text('count 3'), findsOneWidget);
+  });
+
+  testWidgets('ExcludeFocus: Tab passes over what is in it', (tester) async {
+    await tester.pumpWidget(
+      funiUiFlutter.widget(const funi.MaterialApp(home: _Excluder())),
+    );
+    await tester.sendKeyEvent(sv.LogicalKeyboardKey.tab);
+    await tester.pump();
+    expect(_focused(tester, 'one'), isTrue);
+    // Over two and three.
+    await tester.sendKeyEvent(sv.LogicalKeyboardKey.tab);
+    await tester.pump();
+    expect(_focused(tester, 'toggle'), isTrue);
+    await _with(tester, [
+      sv.LogicalKeyboardKey.shiftLeft,
+    ], sv.LogicalKeyboardKey.tab);
+    await tester.pump();
+    expect(_focused(tester, 'one'), isTrue);
+    // Asked for, the focus is not given either: it stays where it is.
+    await _focus(tester, 'two');
+    expect(_focused(tester, 'two'), isFalse);
+    expect(_focused(tester, 'one'), isTrue);
+  });
+
+  testWidgets('ExcludeFocus: what had the focus loses it; off, as without', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      funiUiFlutter.widget(
+        const funi.MaterialApp(home: _Excluder(excluding: false)),
+      ),
+    );
+    // Not excluding: Tab goes through it.
+    await tester.sendKeyEvent(sv.LogicalKeyboardKey.tab);
+    await tester.sendKeyEvent(sv.LogicalKeyboardKey.tab);
+    await tester.pump();
+    expect(_focused(tester, 'two'), isTrue);
+    // Turned on with the focus in it: the focus leaves (a tap does not
+    // move the focus with Flutter).
+    await tester.tap(find.text('toggle'));
+    await tester.pumpAndSettle();
+    expect(_focused(tester, 'two'), isFalse);
+    await _focus(tester, 'two');
+    expect(_focused(tester, 'two'), isFalse);
+    // Off again: it can be given.
+    await tester.tap(find.text('toggle'));
+    await tester.pumpAndSettle();
+    await _focus(tester, 'three');
+    expect(_focused(tester, 'three'), isTrue);
+    expect(_log, isEmpty);
+  });
+
+  testWidgets('ExcludeFocus with Flutter: the focus only, a tap presses, a '
+      'screen reader reads', (tester) async {
+    // In html it is `inert`: the pointer and the screen readers go too
+    // (shortcuts_browser_test.dart).
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(
+      funiUiFlutter.widget(const funi.MaterialApp(home: _Excluder())),
+    );
+    await tester.tap(find.text('two'));
+    await tester.pumpAndSettle();
+    expect(_log, ['press two']);
+    // Its node is there, with its name and its tap.
+    final node = tester.getSemantics(find.text('two')).getSemanticsData();
+    expect(node.label, 'two');
+    expect(node.hasAction(SemanticsAction.tap), isTrue);
+    handle.dispose();
   });
 
   test('the keys funi knows are keys of Flutter, of the same name', () {

@@ -410,6 +410,7 @@ Web pages (§13):
 | `Link` (`link.dart`) | url_launcher's `Link`, its builder given `followLink` | `<a href>` (`target=_blank rel=noopener` for a new tab), its builder given no `followLink` (the anchor follows); a box without a uri |
 | `Semantics` (`container`, `header`, `headingLevel`, `label`, `image`, `liveRegion`) | `Semantics` | `<h1>`..`<h6>` (`header` alone: `<h2>`), `aria-label`, `role="img"`, `aria-live="polite"` with `aria-atomic`; nothing for `container`, an element is apart already |
 | `ExcludeSemantics` (§14.4) | `ExcludeSemantics` | a box with `aria-hidden="true"` |
+| `ExcludeFocus` (§14.5) | `ExcludeFocus` | a box with `inert`: the pointer and the screen readers go with the focus |
 | `CallbackShortcuts` (`SingleActivator`; `LogicalKeyboardKey` of `services.dart`; §14.4) | `CallbackShortcuts` | a box with a `keydown` listener (and a `keyup` one, for the space bar of a button) |
 | `DocumentHead` (`funi_ui_web.dart`) | its child, the window title (`Title`) | `Document.head`: title, description, canonical, `hreflang` alternates, robots, `meta`, Open Graph `property`, JSON-LD |
 | `ResponsiveGrid` (`responsive.dart`) | `LayoutBuilder`: the same columns, each row the `Expanded` items of a stretched `Row` in an `IntrinsicHeight` | `display: grid`, `repeat(auto-fill, minmax(min(100%, M), 1fr))`, the gaps |
@@ -1485,11 +1486,11 @@ Found while a player was written on what §14.1 gave. All built since:
 | A subtree hidden from a screen reader | `ExcludeSemantics` | `aria-hidden="true"` | §14.4 |
 | A text said when it changes | `Semantics(liveRegion: true)` | `aria-live="polite"` | §14.4 |
 
-Still open, found with §14.4: a picture made of widgets keeps its buttons
-in the order of Tab. `IgnorePointer` and `ExcludeSemantics` take the
-pointer and the screen reader away, not the keyboard. Flutter's name for
-it is `ExcludeFocus`; html has `inert`, which takes the three away at
-once, so `ExcludeFocus` alone has no css that holds. Not built: to decide.
+Found with §14.4 and built since (§14.5): a picture made of widgets kept
+its buttons in the order of Tab. `IgnorePointer` and `ExcludeSemantics`
+take the pointer and the screen reader away, not the keyboard. Flutter's
+name for it is `ExcludeFocus`; html has `inert`, which takes the three
+away at once.
 
 One thing a recorder needs from the host without a renderer, learnt on the
 way: it must be able to build **one composed widget at a time**, not only
@@ -1655,3 +1656,33 @@ both were also tried once by hand in headless Chrome driven from outside
 (real key presses: a bound space bar does not press the focused button,
 Enter does; the setting emulated: the value turns true and the transition
 of an `AnimatedOpacity` takes 0 s).
+
+### 14.5 Built: out of the focus (2026-12-10)
+
+`ExcludeFocus(excluding: true, child:)`, Flutter's name: Tab passes over
+what is in it, a control in it cannot be given the focus, and the one that
+had it loses it.
+
+| | Flutter | html |
+|---|---|---|
+| The focus | `ExcludeFocus` | `inert` on a box |
+| The pointer in it | still there: a tap presses | gone: no click, no hover, no text selected |
+| A screen reader | still reads it | does not |
+
+It is the one primitive whose html does more than its Flutter, against
+the rule of §7 that a mapping holds: html has no way to take the focus
+of a subtree away alone (`tabindex="-1"` is per element: each control of
+funi would have to look for a flag above it). `inert` was chosen, its
+difference written here and in the doc comment, for the use that asked
+for it: a picture made of widgets gives up the three anyway.
+`IgnorePointer`, `ExcludeSemantics` and `ExcludeFocus` together are the
+same on both. Alone, it is for what is neither clicked nor read.
+
+Tested on both sides with the same scenarios: Tab over it (with Flutter;
+a script in a page cannot press Tab, so in Chrome it is "cannot be given
+the focus"), the focus asked for and not given, lost when it turns on,
+given again when it turns off. The difference has a test on each side:
+with Flutter a tap in it presses and its semantics node is there; in
+Chrome what a pointer finds at the middle of a button in it is not in the
+box. Tried once with a real Tab key in headless Chrome driven from
+outside: three buttons drawn in such a box are passed over.

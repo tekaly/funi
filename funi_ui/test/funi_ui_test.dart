@@ -256,6 +256,17 @@ void main() {
     expect(const ExcludeSemantics(excluding: false).excluding, isFalse);
   });
 
+  test('ExcludeFocus: excluding unless told', () {
+    const child = Text('shown');
+    const excluded = ExcludeFocus(child: child);
+    expect(excluded.excluding, isTrue);
+    expect(excluded.child, same(child));
+    expect(
+      const ExcludeFocus(excluding: false, child: child).excluding,
+      isFalse,
+    );
+  });
+
   test('CallbackShortcuts: a key and its modifiers', () {
     const plain = SingleActivator(LogicalKeyboardKey.arrowLeft);
     expect(plain.trigger, LogicalKeyboardKey.arrowLeft);

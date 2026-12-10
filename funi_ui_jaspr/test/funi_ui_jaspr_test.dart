@@ -1022,6 +1022,13 @@ funi:
               const funi.ExcludeSemantics(
                 child: funi.SizedBox(width: double.infinity, height: 4),
               ),
+              // Out of the focus: inert, the pointer and the screen
+              // readers with it.
+              const funi.ExcludeFocus(child: funi.Text('shown')),
+              const funi.ExcludeFocus(
+                excluding: false,
+                child: funi.Text('used'),
+              ),
               // The VM knows nothing of the system: no less motion.
               funi.Builder(
                 builder: (context) => funi.Text(
@@ -1044,6 +1051,19 @@ funi:
       expect(
         html,
         contains('<div class="funi-box funi-fill-w" aria-hidden="true">'),
+      );
+      expect(
+        html,
+        matches(
+          '<div class="funi-box" inert(="")?>'
+          '<span class="funi-text">shown</span></div>',
+        ),
+      );
+      expect(
+        html,
+        contains(
+          '<div class="funi-box"><span class="funi-text">used</span></div>',
+        ),
       );
       expect(html, contains('less motion false'));
     },

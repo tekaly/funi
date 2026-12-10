@@ -339,6 +339,7 @@ bool _fillsWidth(funi.Widget? widget) => switch (widget) {
   funi.DefaultTextStyle(:final child) => _fillsWidth(child),
   funi.ExcludeSemantics(:final child) => _fillsWidth(child),
   funi.CallbackShortcuts(:final child) => _fillsWidth(child),
+  funi.ExcludeFocus(:final child) => _fillsWidth(child),
   _ => false,
 };
 
@@ -360,6 +361,7 @@ bool _passesWidth(funi.Widget? widget) => switch (widget) {
   funi.DefaultTextStyle(:final child) => _passesWidth(child),
   funi.ExcludeSemantics(:final child) => _passesWidth(child),
   funi.CallbackShortcuts(:final child) => _passesWidth(child),
+  funi.ExcludeFocus(:final child) => _passesWidth(child),
   funi.PrimitiveWidget() => false,
   _ => true,
 };
@@ -888,6 +890,16 @@ j.Component _primitive(funi.PrimitiveWidget widget, funi.BuildContext context) {
         key: key,
         classes: ['funi-box', ?_widthClass(widget)].join(' '),
         attributes: {if (widget.excluding) 'aria-hidden': 'true'},
+      );
+    case funi.ExcludeFocus():
+      return _box(
+        widget.child,
+        context,
+        key: key,
+        classes: ['funi-box', ?_widthClass(widget)].join(' '),
+        // The one tool of html: the pointer and the screen readers go
+        // with the focus.
+        attributes: {if (widget.excluding) 'inert': ''},
       );
     case funi.CallbackShortcuts():
       final bindings = widget.bindings;

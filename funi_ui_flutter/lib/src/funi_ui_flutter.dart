@@ -746,6 +746,11 @@ m.Widget _primitive(funi.PrimitiveWidget widget) {
       excluding: widget.excluding,
       child: _toFlutterOrNull(widget.child),
     ),
+    funi.ExcludeFocus() => m.ExcludeFocus(
+      key: key,
+      excluding: widget.excluding,
+      child: _toFlutter(widget.child),
+    ),
     funi.CallbackShortcuts() => m.CallbackShortcuts(
       key: key,
       bindings: {

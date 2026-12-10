@@ -1,6 +1,7 @@
 // CallbackShortcuts in a real page (`dart test -p chrome`), a keydown
 // listener on a box: what funi_ui_flutter's shortcuts_test.dart expects of
-// Flutter's `CallbackShortcuts`, the same scenarios.
+// Flutter's `CallbackShortcuts`, the same scenarios. Then ExcludeFocus,
+// the `inert` attribute.
 //
 // A key made by a script does not press a button (the browser does not
 // trust it): whether the page took a key is read on the event (its default
@@ -94,6 +95,46 @@ class _CounterState extends funi.State<_Counter> {
           setState(() => _count++),
     },
     child: funi.Row(children: [_button('one'), funi.Text('count $_count')]),
+  );
+}
+
+/// A button, two more in an [funi.ExcludeFocus], and a last one that
+/// turns it off and on.
+class _Excluder extends funi.StatefulWidget {
+  const _Excluder({this.excluding = true});
+
+  /// Whether it excludes at first.
+  final bool excluding;
+
+  @override
+  funi.State<_Excluder> createState() => _ExcluderState();
+}
+
+class _ExcluderState extends funi.State<_Excluder> {
+  late var _excluding = widget.excluding;
+
+  @override
+  funi.Widget build(funi.BuildContext context) => funi.Column(
+    children: [
+      _button('one'),
+      funi.ExcludeFocus(
+        excluding: _excluding,
+        child: funi.Row(children: [_button('two'), _button('three')]),
+      ),
+      funi.TextButton(
+        onPressed: () => setState(() => _excluding = !_excluding),
+        child: const funi.Text('toggle'),
+      ),
+    ],
+  );
+}
+
+/// The element at the middle of the button [name], for a pointer.
+web.Element? _under(String name) {
+  final rect = _buttonOf(name).getBoundingClientRect();
+  return web.document.elementFromPoint(
+    rect.left + rect.width / 2,
+    rect.top + rect.height / 2,
   );
 }
 
@@ -268,6 +309,72 @@ void main() {
     expect(_key('ArrowUp'), isTrue);
     await Future<void>.delayed(const Duration(milliseconds: 50));
     expect(web.document.body!.textContent, contains('count 3'));
+  });
+
+  testClient('ExcludeFocus: what is in it cannot take the focus', (
+    tester,
+  ) async {
+    tester.pumpComponent(
+      funiUiJaspr.component(const funi.MaterialApp(home: _Excluder())),
+    );
+    final box = _buttonOf('two').closest('[inert]')!;
+    expect((box as web.HTMLElement).inert, isTrue);
+    expect(box.contains(_buttonOf('three')), isTrue);
+    expect(box.contains(_buttonOf('one')), isFalse);
+    expect(box.contains(_buttonOf('toggle')), isFalse);
+    // A script cannot press Tab: what Tab passes over is what cannot be
+    // given the focus. Asked for, it stays where it is.
+    _focus('one');
+    _buttonOf('two').focus();
+    expect(web.document.activeElement, _buttonOf('one'));
+    _buttonOf('three').focus();
+    expect(web.document.activeElement, _buttonOf('one'));
+    _focus('toggle');
+  });
+
+  testClient('ExcludeFocus: what had the focus loses it; off, as without', (
+    tester,
+  ) async {
+    tester.pumpComponent(
+      funiUiJaspr.component(
+        const funi.MaterialApp(home: _Excluder(excluding: false)),
+      ),
+    );
+    expect(_buttonOf('two').closest('[inert]'), isNull);
+    _focus('two');
+    // Turned on with the focus in it: the focus leaves (the click of a
+    // script does not move the focus).
+    _buttonOf('toggle').click();
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(_buttonOf('two').closest('[inert]'), isNotNull);
+    expect(web.document.activeElement, isNot(_buttonOf('two')));
+    _buttonOf('two').focus();
+    expect(web.document.activeElement, isNot(_buttonOf('two')));
+    // Off again: it can be given.
+    _buttonOf('toggle').click();
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(_buttonOf('two').closest('[inert]'), isNull);
+    _focus('three');
+    expect(_log, isEmpty);
+  });
+
+  testClient('ExcludeFocus in html: inert, the pointer goes with the focus', (
+    tester,
+  ) async {
+    // With Flutter a tap still presses and a screen reader still reads
+    // (shortcuts_test.dart): html has one tool for the three.
+    tester.pumpComponent(
+      funiUiJaspr.component(const funi.MaterialApp(home: _Excluder())),
+    );
+    final box = _buttonOf('two').closest('[inert]')!;
+    // What a pointer finds at the middle of the button is not in the box.
+    final under = _under('two');
+    expect(under, isNotNull);
+    expect(box.contains(under), isFalse);
+    // Off: the button itself, or what is in it.
+    _buttonOf('toggle').click();
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(_buttonOf('two').contains(_under('two')), isTrue);
   });
 
   testClient('a text being composed keeps its keys', (tester) async {

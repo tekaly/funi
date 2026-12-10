@@ -1624,7 +1624,7 @@ class Semantics extends PrimitiveWidget {
 /// parts of a picture made of widgets).
 ///
 /// Flutter: an `ExcludeSemantics`. jaspr: `aria-hidden="true"`. It does
-/// not take the focus away: keep what can be focused out of it.
+/// not take the focus away: an [ExcludeFocus] does.
 class ExcludeSemantics extends PrimitiveWidget {
   /// Creates a box hidden from screen readers when [excluding].
   const ExcludeSemantics({super.key, this.excluding = true, this.child});
@@ -1670,6 +1670,30 @@ class CallbackShortcuts extends PrimitiveWidget {
   /// What each key (a [SingleActivator]) calls. The first one that matches
   /// is called, in the order of the map.
   final Map<ShortcutActivator, VoidCallback> bindings;
+
+  /// The widget below this widget in the tree.
+  final Widget child;
+}
+
+/// Takes its child out of the focus of a keyboard, as a Flutter
+/// `ExcludeFocus`: Tab passes over what is in it, a control in it cannot
+/// be given the focus, and the one that had it loses it. For what is
+/// shown and not used: a picture made of widgets, a panel behind another
+/// one.
+///
+/// Flutter: an `ExcludeFocus`, which takes the focus away and nothing
+/// else. jaspr: the `inert` attribute on a box, the one tool of html,
+/// which cannot be split: there the child is also out of reach of the
+/// pointer (no click, no hover, no text selected) and hidden from screen
+/// readers. For the same on both, give it an [IgnorePointer] and an
+/// [ExcludeSemantics] too; alone, keep it for what is neither clicked nor
+/// read.
+class ExcludeFocus extends PrimitiveWidget {
+  /// Creates a box whose [child] cannot take the focus when [excluding].
+  const ExcludeFocus({super.key, this.excluding = true, required this.child});
+
+  /// Whether the child is out of the focus.
+  final bool excluding;
 
   /// The widget below this widget in the tree.
   final Widget child;

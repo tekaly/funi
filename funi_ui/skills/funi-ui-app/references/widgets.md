@@ -80,6 +80,7 @@ name as text in html.
 | `GestureDetector` | `onTap`, `onDoubleTap`, `onLongPress`, `child` | with `onDoubleTap`, a tap is told after 300 ms; opaque in html |
 | `Semantics` | `container` (false), `header`, `headingLevel` (1 to 6), `label`, `image`, `liveRegion`, `child` | an `<h1>`...`<h6>`, an `aria-label`, `role="img"`, `aria-live="polite"` in html; `container`: a node of its own in Flutter |
 | `ExcludeSemantics` | `excluding` (true), `child` | hidden from screen readers: `aria-hidden="true"` in html |
+| `ExcludeFocus` | `excluding` (true), `child` | out of the focus of a keyboard; `inert` in html, where the pointer and the screen readers go too |
 | `CallbackShortcuts` | `bindings` (a map of `SingleActivator` to a callback), `child` | keys while the focus is in the child; a `keydown` listener in html |
 | `SingleActivator` | a `LogicalKeyboardKey` (`services.dart`), `control`, `shift`, `alt`, `meta`, `includeRepeats` (true) | the modifiers held are exactly those |
 

@@ -10,7 +10,8 @@ description: >-
   Opacity, Transform, DefaultTextStyle.merge, AnimatedOpacity,
   AnimatedPositioned, AnimatedScale, AnimatedSlide, findRenderObject,
   VectorShape (a drawing from svg path data), Card, ListTile, InkWell, the
-  buttons, CallbackShortcuts (keys), Semantics and ExcludeSemantics,
+  buttons, CallbackShortcuts (keys), ExcludeFocus, Semantics and
+  ExcludeSemantics,
   MediaQuery (less motion asked by the system), Clipboard, and what of
   Flutter funi does not have. Not the theme and fonts, the router and links,
   the forms, the localization nor the head of a web page: the other funi_ui
@@ -139,7 +140,7 @@ class _CounterPageState extends State<CounterPage> {
   `AnimationController` and the explicit animations, `Transform.rotate`,
   `CustomPaint` (a drawing is a `VectorShape`, below), `SafeArea`,
   `AspectRatio`, `ConstrainedBox`, `Tooltip`, `Slider`, `Focus`,
-  `FocusNode`, `ExcludeFocus`, `Shortcuts` and `Actions` (keys are a
+  `FocusNode`, `Shortcuts` and `Actions` (keys are a
   `CallbackShortcuts`, below), `MergeSemantics`,
   `ScrollController`. Compose them from what exists (a bottom bar is a
   `Row` given to `Scaffold.bottomNavigationBar`) or keep the feature out.
@@ -295,6 +296,12 @@ class _CounterPageState extends State<CounterPage> {
   a key a text field below needs.
 * The nearest `CallbackShortcuts` that binds a key gets it, not the ones
   around it.
+* `ExcludeFocus(child: ...)` takes what is in it out of the focus: Tab
+  passes over it, nothing in it can be focused. In html it is `inert`:
+  the pointer and the screen readers go with the focus, with Flutter they
+  stay. So use it for what is shown and not used (buttons drawn in a
+  picture), with an `IgnorePointer` and an `ExcludeSemantics` around to
+  get the same on both. Never around something to click or to read.
 
 ### Screen readers
 
@@ -304,8 +311,8 @@ class _CounterPageState extends State<CounterPage> {
 * `ExcludeSemantics(child: ...)` hides what is only for the eye, or what
   a label above already says: a picture made of widgets is
   `Semantics(container: true, label: ..., image: true, child:
-  ExcludeSemantics(child: ...))`. It does not take the keyboard away: keep
-  buttons out of it.
+  ExcludeSemantics(child: ...))`. It does not take the keyboard away:
+  with buttons drawn in it, add an `ExcludeFocus` (Keys, above).
 * `Semantics(container: true, liveRegion: true, child: Text(status))` has
   its text said when it changes (a status, a caption), not when it first
   appears. Not announced by Flutter on iOS.
