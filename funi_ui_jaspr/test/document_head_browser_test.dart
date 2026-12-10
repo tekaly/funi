@@ -50,6 +50,8 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 50));
     expect(web.document.title, 'Survey');
     // A DocumentHead below has the last word.
+    // jaspr 0.24.0-beta.3 refuses a second root: the first one unmounted.
+    tester.binding.detachRootComponent();
     tester.pumpComponent(
       funiUiJaspr.component(
         const funi.MaterialApp(

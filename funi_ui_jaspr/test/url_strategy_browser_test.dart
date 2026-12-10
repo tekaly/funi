@@ -168,6 +168,8 @@ void main() {
     await _settle();
     expect(_screen, 'screen /b');
     web.window.history.replaceState(null, '', '/x?url-strategy=hash#/b');
+    // jaspr 0.24.0-beta.3 refuses a second root: the first one unmounted.
+    tester.binding.detachRootComponent();
     tester.pumpComponent(funiUiJaspr.component(testRouterApp()));
     await _settle();
     expect(_screen, 'screen /b');

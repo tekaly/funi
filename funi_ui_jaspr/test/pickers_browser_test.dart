@@ -678,6 +678,8 @@ void main() {
     Future<(funi.MaterialLocalizations, String)> of(funi.Locale locale) async {
       late funi.MaterialLocalizations localizations;
       late String formatted;
+      // jaspr 0.24.0-beta.3 refuses a second root: the first one unmounted.
+      tester.binding.detachRootComponent();
       tester.pumpComponent(
         funiUiJaspr.component(
           _app(
