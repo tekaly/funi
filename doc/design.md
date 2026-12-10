@@ -1316,10 +1316,21 @@ be walked and written without a renderer.
 | A text style for a subtree | `DefaultTextStyle` | the same widget | inherited css on a box |
 | Motion between two builds | `AnimatedOpacity`, `AnimatedScale`, `AnimatedSlide`, `AnimatedPositioned` (later `AnimatedContainer`, `AnimatedSwitcher`), `Curve`, `Curves` (`linear`, `ease`, `easeIn`, `easeOut`, `easeInOut`), `Cubic` | the same widgets | a css `transition` on the property, with the duration and the `cubic-bezier` of the curve (Flutter's four ease curves are the four css keywords, the same cubics) |
 | Where a widget is | the box of a keyed widget in the coordinates of an ancestor, once laid out, and a callback after the frame | `RenderBox.localToGlobal`, a post frame callback | `getBoundingClientRect`, after the build |
-| A tree without a renderer | a host in pure Dart that builds a widget down to its primitives: `build` of the stateless widgets, inherited widgets found, localization delegates loaded | none (pure Dart) | none (pure Dart) |
-| Widgets as data | the JSON of each primitive and of its values (`Color`, `EdgeInsets`, `BoxDecoration`, `TextStyle`, `Alignment`...), an encoder that is a `switch` without default over the primitives, decoders registered per set of primitives | none (pure Dart) | none (pure Dart) |
 | More icons | 13 Material icons for the first scene (a file manager and its share dialog) | const `IconData` | their svg paths |
-| A drawn shape | a vector shape: svg path data, a fill, a stroke (a mouse pointer, an icon outside the set) | a `CustomPaint` of the parsed path | an inline `<svg>` |
+| A drawn shape, later | a vector shape: svg path data, a fill, a stroke (a mouse pointer, an icon outside the set); a small image does until then | a `CustomPaint` of the parsed path | an inline `<svg>` |
+
+**Built outside funi at first.** Two more pieces are pure Dart and need no
+renderer. The engine writes them itself, from outside, the way a renderer
+is written (`package:funi_ui/funi_ui_renderer.dart`, the public
+primitives); they can come into funi_ui later, when they have settled:
+
+- a tree without a renderer: a host that builds a widget down to its
+  primitives (`build` of the stateless widgets, inherited widgets found,
+  localization delegates loaded);
+- widgets as data: the JSON of each primitive and of its values (`Color`,
+  `EdgeInsets`, `BoxDecoration`, `TextStyle`, `Alignment`...), an encoder
+  that is a `switch` without default over the primitives, decoders
+  registered per set of primitives.
 
 Notes:
 
