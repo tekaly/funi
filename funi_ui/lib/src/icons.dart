@@ -329,4 +329,39 @@ abstract final class Icons {
     fontFamily: 'MaterialIcons',
     name: 'lock_outline',
   );
+
+  /// The `upload_file` icon.
+  static const upload_file = IconData(
+    0xe696,
+    fontFamily: 'MaterialIcons',
+    name: 'upload_file',
+  );
+
+  /// The `crop` icon.
+  static const crop = IconData(
+    0xe1a3,
+    fontFamily: 'MaterialIcons',
+    name: 'crop',
+  );
+
+  /// The `crop_free` icon.
+  static const crop_free = IconData(
+    0xe1a9,
+    fontFamily: 'MaterialIcons',
+    name: 'crop_free',
+  );
+
+  /// The `download` icon.
+  static const download = IconData(
+    0xe201,
+    fontFamily: 'MaterialIcons',
+    name: 'download',
+  );
+
+  /// The `image` icon.
+  static const image = IconData(
+    0xe332,
+    fontFamily: 'MaterialIcons',
+    name: 'image',
+  );
 }

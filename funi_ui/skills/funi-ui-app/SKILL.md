@@ -104,8 +104,9 @@ class _CounterPageState extends State<CounterPage> {
   `Localizations`, the router), as Flutter's `widgets.dart`.
 * Separate imports: `link.dart` (`Link`), `responsive.dart`
   (`ResponsiveGrid`), `funi_ui_web.dart` (`DocumentHead`), `services.dart`
-  (`Clipboard`), `url_launcher.dart` (`launchUrl`), `gen_l10n.dart` (a tool
-  function). A markdown text: `MarkdownBody` of package:funi_markdown.
+  (`Clipboard`), `url_launcher.dart` (`launchUrl`), `file_selector.dart`
+  (`openFile`, `saveFile`, `XFile`, `XTypeGroup`), `desktop_drop.dart`
+  (`DropTarget`), `gen_l10n.dart` (a tool function). A markdown text: `MarkdownBody` of package:funi_markdown.
 * Never import `funi_ui_renderer.dart` in app code: it is the side of the
   renderers. A test may use its `funiPlatformServices`.
 * Never import `package:flutter/...` in the shared package, and never mix a
@@ -196,8 +197,12 @@ class _CounterPageState extends State<CounterPage> {
 * A tappable area is an `InkWell` in a `Material` or a `Card` of the color
   of the area: a colored `Container` between them hides the ink. A
   `ListTile` with `onTap` follows the same rule.
-* `GestureDetector` has `onTap`, `onDoubleTap`, `onLongPress` only, no ink,
-  no keyboard: for a button use a Material button or an `InkWell`.
+* `GestureDetector` has `onTap`, `onDoubleTap`, `onLongPress` and the pan
+  callbacks (`onPanStart`, `onPanUpdate` with its `delta`, `onPanEnd`,
+  `onPanCancel`), no ink, no keyboard: for a button use a Material button
+  or an `InkWell`. A pan starts where the pointer went down; in html the
+  pointer is captured and the page does not scroll under it. Put a
+  `MouseRegion(cursor: SystemMouseCursors.grab, ...)` around a handle.
 * A null `onPressed` (and `onLongPress`) disables a button. Style one with
   `FilledButton.styleFrom(...)` or a `ButtonStyle` of
   `WidgetStateProperty`s; html follows the rest, hovered, focused, pressed
@@ -224,6 +229,12 @@ class _CounterPageState extends State<CounterPage> {
   render, a test on the VM) the size is 800 x 600 and the brightness light.
 * `Clipboard.setData(const ClipboardData(text: '...'))` from a tap: a
   browser refuses a copy without a user gesture, and the call then throws.
+* `openFile(acceptedTypeGroups: [...])` from a tap too (a browser opens
+  its file picker only in a user gesture), null when cancelled;
+  `saveFile(XFile.fromData(bytes, name: ..., mimeType: ...))` asks for a
+  location on a desktop and downloads in a browser. A `DropTarget` gives
+  the files dropped on it (`details.files`, `readAsBytes()`). In a test:
+  `FuniMemoryPlatformServices` (`filesToOpen`, `savedFiles`).
 
 ### Tests
 

@@ -6,10 +6,22 @@ import 'package:funi_ui/funi_ui_material.dart' as funi;
 /// The `data:` url of [image] (the `src` of its `<img>`): its type, or the
 /// one its first bytes tell (JPEG, PNG, GIF, WebP), `image/*` otherwise
 /// (the browser sniffs it).
+///
+/// Kept per bytes: a rebuild (a drag over the image) does not encode them
+/// again, and the same string leaves the element as it is.
 String funiMemoryImageDataUrl(funi.MemoryImage image) {
-  var type = image.mimeType ?? funiSniffImageMimeType(image.bytes);
-  return 'data:$type;base64,${base64Encode(image.bytes)}';
+  final bytes = image.bytes;
+  final type = image.mimeType ?? funiSniffImageMimeType(bytes);
+  final cached = _dataUrls[bytes];
+  if (cached != null && cached.type == type) {
+    return cached.url;
+  }
+  final url = 'data:$type;base64,${base64Encode(bytes)}';
+  _dataUrls[bytes] = (type: type, url: url);
+  return url;
 }
+
+final _dataUrls = Expando<({String type, String url})>();
 
 /// The image type of [bytes] from their signature, `image/*` when unknown.
 String funiSniffImageMimeType(Uint8List bytes) {

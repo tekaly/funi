@@ -1,9 +1,15 @@
 import 'dart:async';
+import 'dart:typed_data';
 
+import 'package:cross_file/cross_file.dart' as xf;
+import 'package:desktop_drop/desktop_drop.dart' as dd;
+import 'package:file_selector/file_selector.dart' as fs;
 import 'package:flutter/foundation.dart' as f;
 import 'package:flutter/gestures.dart' as g;
 import 'package:flutter/scheduler.dart' as s;
 import 'package:flutter/services.dart' as sv;
+import 'package:funi_ui/desktop_drop.dart' as funi;
+import 'package:funi_ui/file_selector.dart' as funi;
 import 'package:funi_ui/funi_ui_material.dart' as funi;
 import 'package:funi_ui/funi_ui_renderer.dart';
 import 'package:funi_ui/funi_ui_web.dart' as funi;
@@ -31,7 +37,105 @@ class _FlutterPlatformServices implements FuniPlatformServices {
   @override
   Future<bool> launchUrl(Uri url, {String? webOnlyWindowName}) =>
       ul.launchUrl(url, webOnlyWindowName: webOnlyWindowName);
+
+  @override
+  Future<funi.XFile?> openFile({
+    List<funi.XTypeGroup> acceptedTypeGroups = const [],
+    String? initialDirectory,
+    String? confirmButtonText,
+  }) async {
+    final file = await fs.openFile(
+      acceptedTypeGroups: _typeGroups(acceptedTypeGroups),
+      initialDirectory: initialDirectory,
+      confirmButtonText: confirmButtonText,
+    );
+    return file == null ? null : _FlutterXFile(file);
+  }
+
+  /// A download on the web, file_selector's save dialog elsewhere (false
+  /// where it has none: Android, iOS).
+  @override
+  Future<bool> saveFile(
+    funi.XFile file, {
+    List<funi.XTypeGroup> acceptedTypeGroups = const [],
+    String? confirmButtonText,
+  }) async {
+    final bytes = await file.readAsBytes();
+    final native = xf.XFile.fromData(
+      bytes,
+      name: file.name,
+      mimeType: file.mimeType,
+      length: bytes.length,
+    );
+    if (f.kIsWeb) {
+      await native.saveTo(file.name);
+      return true;
+    }
+    final fs.FileSaveLocation? location;
+    try {
+      location = await fs.getSaveLocation(
+        acceptedTypeGroups: _typeGroups(acceptedTypeGroups),
+        suggestedName: file.name,
+        confirmButtonText: confirmButtonText,
+      );
+    } on UnimplementedError {
+      return false;
+    }
+    if (location == null) {
+      return false;
+    }
+    await native.saveTo(location.path);
+    return true;
+  }
 }
+
+List<fs.XTypeGroup> _typeGroups(List<funi.XTypeGroup> groups) => [
+  for (final group in groups)
+    fs.XTypeGroup(
+      label: group.label,
+      extensions: group.extensions,
+      mimeTypes: group.mimeTypes,
+      uniformTypeIdentifiers: group.uniformTypeIdentifiers,
+      webWildCards: group.webWildCards,
+    ),
+];
+
+/// A cross_file file as a funi one.
+class _FlutterXFile extends funi.XFile {
+  _FlutterXFile(this._file) : super.platform();
+
+  final xf.XFile _file;
+
+  @override
+  String get name => _file.name;
+
+  @override
+  String? get mimeType => _file.mimeType;
+
+  @override
+  Future<int> length() => _file.length();
+
+  @override
+  Future<Uint8List> readAsBytes() => _file.readAsBytes();
+}
+
+funi.Offset _funiOffset(m.Offset offset) => funi.Offset(offset.dx, offset.dy);
+
+m.MouseCursor _flutterCursor(funi.MouseCursor cursor) => switch (cursor.kind) {
+  'basic' => m.SystemMouseCursors.basic,
+  'click' => m.SystemMouseCursors.click,
+  'text' => m.SystemMouseCursors.text,
+  'forbidden' => m.SystemMouseCursors.forbidden,
+  'move' => m.SystemMouseCursors.move,
+  'grab' => m.SystemMouseCursors.grab,
+  'grabbing' => m.SystemMouseCursors.grabbing,
+  'precise' => m.SystemMouseCursors.precise,
+  'resizeLeftRight' => m.SystemMouseCursors.resizeLeftRight,
+  'resizeUpDown' => m.SystemMouseCursors.resizeUpDown,
+  'resizeUpLeftDownRight' => m.SystemMouseCursors.resizeUpLeftDownRight,
+  'resizeUpRightDownLeft' => m.SystemMouseCursors.resizeUpRightDownLeft,
+  _ => m.MouseCursor.defer,
+};
 
 /// The Flutter platform of funi.
 class FuniUiFlutter implements funi.FuniUi {
@@ -347,7 +451,42 @@ m.Widget _primitive(funi.PrimitiveWidget widget) {
       onTap: widget.onTap,
       onDoubleTap: widget.onDoubleTap,
       onLongPress: widget.onLongPress,
+      // Started where the pointer went down, as on html: a handle dragged
+      // from its edge moves with the whole drag.
+      dragStartBehavior: g.DragStartBehavior.down,
+      // Only when set: a pan recognizer takes the drags from a scroll view.
+      onPanStart: _flutterPanStart(widget.onPanStart),
+      onPanUpdate: _flutterPanUpdate(widget.onPanUpdate),
+      onPanEnd: _flutterPanEnd(widget.onPanEnd),
+      onPanCancel: widget.onPanCancel,
       child: _toFlutterOrNull(widget.child),
+    ),
+    funi.MouseRegion() => m.MouseRegion(
+      key: key,
+      cursor: _flutterCursor(widget.cursor),
+      child: _toFlutterOrNull(widget.child),
+    ),
+    funi.DropTarget() => dd.DropTarget(
+      key: key,
+      enable: widget.enable,
+      onDragEntered: _flutterDropEvent(widget.onDragEntered),
+      onDragUpdated: _flutterDropEvent(widget.onDragUpdated),
+      onDragExited: _flutterDropEvent(widget.onDragExited),
+      onDragDone: switch (widget.onDragDone) {
+        final onDragDone? => (details) => onDragDone(
+          funi.DropDoneDetails(
+            // The files only, not the folders.
+            files: [
+              for (final file in details.files)
+                if (file is dd.DropItemFile) _FlutterXFile(file),
+            ],
+            localPosition: _funiOffset(details.localPosition),
+            globalPosition: _funiOffset(details.globalPosition),
+          ),
+        ),
+        null => null,
+      },
+      child: _toFlutter(widget.child),
     ),
     // Exact: the funi constraints of Flutter's, the funi builder run in
     // a funi context of its own native element.
@@ -1805,3 +1944,51 @@ class _FuniInheritedHost extends m.InheritedWidget with _FuniHostDiagnostics {
       oldWidget.funiWidget.runtimeType != funiWidget.runtimeType ||
       funiWidget.funiUpdateShouldNotify(oldWidget.funiWidget);
 }
+
+m.GestureDragStartCallback? _flutterPanStart(
+  funi.GestureDragStartCallback? callback,
+) => callback == null
+    ? null
+    : (details) => callback(
+        funi.DragStartDetails(
+          globalPosition: _funiOffset(details.globalPosition),
+          localPosition: _funiOffset(details.localPosition),
+        ),
+      );
+
+m.GestureDragUpdateCallback? _flutterPanUpdate(
+  funi.GestureDragUpdateCallback? callback,
+) => callback == null
+    ? null
+    : (details) => callback(
+        funi.DragUpdateDetails(
+          delta: _funiOffset(details.delta),
+          globalPosition: _funiOffset(details.globalPosition),
+          localPosition: _funiOffset(details.localPosition),
+        ),
+      );
+
+m.GestureDragEndCallback? _flutterPanEnd(
+  funi.GestureDragEndCallback? callback,
+) => callback == null
+    ? null
+    : (details) => callback(
+        funi.DragEndDetails(
+          velocity: funi.Velocity(
+            pixelsPerSecond: _funiOffset(details.velocity.pixelsPerSecond),
+          ),
+          globalPosition: _funiOffset(details.globalPosition),
+          localPosition: _funiOffset(details.localPosition),
+        ),
+      );
+
+void Function(dd.DropEventDetails details)? _flutterDropEvent(
+  void Function(funi.DropEventDetails details)? callback,
+) => callback == null
+    ? null
+    : (details) => callback(
+        funi.DropEventDetails(
+          localPosition: _funiOffset(details.localPosition),
+          globalPosition: _funiOffset(details.globalPosition),
+        ),
+      );

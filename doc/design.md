@@ -136,7 +136,16 @@ Phase 2, input (2026-12-03):
 
 - layout: `Stack` (`alignment`, `fit`, `clipBehavior`), `Positioned`
   (`.fill`), `Align`, `StackFit`, `Clip`;
-- gestures: `GestureDetector` (`onTap`, `onDoubleTap`, `onLongPress`);
+- gestures: `GestureDetector` (`onTap`, `onDoubleTap`, `onLongPress`;
+  `onPanStart`, `onPanUpdate`, `onPanEnd`, `onPanCancel`, with
+  `DragStartDetails`, `DragUpdateDetails`, `DragEndDetails`: added
+  2026-12-10 for the crop handles of pdfpnging), `MouseRegion` (`cursor`,
+  `SystemMouseCursors`);
+- files (2026-12-10): `file_selector.dart` (`openFile`, `saveFile`,
+  `XFile`, `XTypeGroup`, as package:file_selector; through
+  `FuniPlatformServices`, `FuniMemoryPlatformServices` gives
+  `filesToOpen` and keeps `savedFiles`) and `desktop_drop.dart`
+  (`DropTarget`, `DropDoneDetails`, as package:desktop_drop);
 - states: `WidgetState`, `WidgetStateProperty` (`resolveWith`, `all`),
   `WidgetStatePropertyAll`;
 - buttons (`buttons.dart`, `button_style.dart`): a sealed
@@ -345,7 +354,10 @@ Material Symbols ligature for an unknown icon.
 | `Align` | `Align` | a flex column, then a row, whose `::before` / `::after` spacers grow in the ratio of the alignment; a child filling the width takes the whole row (`funi-align-row-fill`, or found by the page when it is built later) |
 | `Stack` | `Stack` | a css grid of one cell: the children not positioned overlap in it (the stack as big as the biggest, `fit: expand` stretches them), aligned by the grid or an align box; `overflow: clip` for `Clip.hardEdge` (the default) |
 | `Positioned` | `Positioned` | `position: absolute`, its edges and sizes in px |
-| `GestureDetector` | `GestureDetector` (opaque) | its child's element with a click (a tap, after 300ms when a double tap is listened to), pointer down/move/up (a long press: 500ms within 18px), no text selection, no long press menu |
+| `GestureDetector` | `GestureDetector` (opaque, `DragStartBehavior.down`; the pan recognizer only when a pan callback is set) | its child's element with a click (a tap, after 300ms when a double tap is listened to), pointer down/move/up (a long press: 500ms within 18px), no text selection, no long press menu; a pan: the pointer captured at its down, started past 2px (a mouse) or 36px (a finger) at the down position, its moves as deltas, ended by the up, cancelled by `pointercancel` or a lost capture, no click after it; `funi-pan` (`touch-action: none`) |
+| `MouseRegion` (`cursor`) | `MouseRegion` | a box with the css `cursor` (`grab`, `nwse-resize`...) |
+| `DropTarget` (`desktop_drop.dart`) | desktop_drop's `DropTarget` (its files only, no folders) | a box (`funi-drop-target`) counting `dragenter` / `dragleave` of files (`dataTransfer.types` has `Files`), its `drop` the `File`s as `XFile`s; the page's own `dragover` / `drop` stopped while one is mounted (a file dropped beside it is not opened by the browser) |
+| `openFile`, `saveFile` (`file_selector.dart`, no primitive: `FuniPlatformServices`) | file_selector's `openFile`; `getSaveLocation` then `XFile.saveTo` (on the web cross_file's download) | a hidden `<input type=file>` (`accept` from the type groups) clicked in the gesture; the bytes downloaded by an `<a download>` of a `Blob` url (revoked a minute later), no location asked |
 | `TextButton`, `ElevatedButton`, `FilledButton`, `OutlinedButton` | the same, of the converted `ButtonStyle` | `<button>`: the style resolved by Flutter's order (own, theme, Material 3) for rest and disabled, then hovered, focused, pressed as css variables (`--funi-bg-hover`...), a `::before` state layer; labelLarge, 18px icons 8px from the label; a 48px tap target (a margin) |
 | `IconButton` (`.filled`, `.filledTonal`, `.outlined`) | `IconButton` | the same `<button>`, 40x40, round, `title` + `aria-label` from the tooltip |
 | `TextField` | `TextField` of a native controller kept in step with the funi one, the converted `InputDecoration` | `div.funi-field`: a box (fill, underline or outline `fieldset` with its notch `legend`), the `<label for>` floated by a class (a text, `always`) or `:focus-within` (`auto`), the `<input>` or `<textarea>` (type, `inputmode`, `enterkeyhint`, `autocomplete` and `name` from the first hint), the icons, the helper or error (`role=alert`) and counter line; every size from `InputDecoratorLayout` (Flutter's rules, §9), the colors per state as css variables |

@@ -4,6 +4,8 @@
 /// without one (a test on the VM) the clipboard is kept in memory.
 library;
 
+import 'file.dart';
+
 /// The text of the clipboard, as Flutter's `ClipboardData`.
 class ClipboardData {
   /// Creates clipboard data holding [text].
@@ -52,6 +54,21 @@ abstract interface class FuniPlatformServices {
   /// Opens [url] (see [launchUrl], which refuses the unsafe ones first);
   /// false when nothing opened it.
   Future<bool> launchUrl(Uri url, {String? webOnlyWindowName});
+
+  /// Asks for a file to open (see [openFile]); null when none was chosen.
+  Future<XFile?> openFile({
+    List<XTypeGroup> acceptedTypeGroups = const [],
+    String? initialDirectory,
+    String? confirmButtonText,
+  });
+
+  /// Saves [file] where the user says (see [saveFile]); false when nothing
+  /// was saved.
+  Future<bool> saveFile(
+    XFile file, {
+    List<XTypeGroup> acceptedTypeGroups = const [],
+    String? confirmButtonText,
+  });
 }
 
 /// The services kept in memory: the default, and tests.
@@ -74,6 +91,32 @@ class FuniMemoryPlatformServices implements FuniPlatformServices {
   @override
   Future<bool> launchUrl(Uri url, {String? webOnlyWindowName}) async {
     launchedUrls.add(url);
+    return true;
+  }
+
+  /// The files the next calls of [openFile] return, first first; null
+  /// (nothing chosen) once empty.
+  final filesToOpen = <XFile?>[];
+
+  /// Returns the first of [filesToOpen].
+  @override
+  Future<XFile?> openFile({
+    List<XTypeGroup> acceptedTypeGroups = const [],
+    String? initialDirectory,
+    String? confirmButtonText,
+  }) async => filesToOpen.isEmpty ? null : filesToOpen.removeAt(0);
+
+  /// The files saved, oldest first.
+  final savedFiles = <XFile>[];
+
+  /// Keeps [file] in [savedFiles]: true.
+  @override
+  Future<bool> saveFile(
+    XFile file, {
+    List<XTypeGroup> acceptedTypeGroups = const [],
+    String? confirmButtonText,
+  }) async {
+    savedFiles.add(file);
     return true;
   }
 }

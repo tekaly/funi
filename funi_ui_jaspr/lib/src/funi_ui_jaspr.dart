@@ -1,6 +1,9 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:typed_data';
 
+import 'package:funi_ui/desktop_drop.dart' as funi;
+import 'package:funi_ui/file_selector.dart' as funi;
 import 'package:funi_ui/funi_ui_material.dart' as funi;
 import 'package:funi_ui/funi_ui_renderer.dart';
 import 'package:funi_ui/funi_ui_web.dart' as funi;
@@ -14,6 +17,7 @@ import 'package:universal_web/web.dart' as web;
 import 'css.dart';
 import 'material_localizations.dart';
 import 'memory_image.dart';
+import 'mouse_position.dart';
 
 /// The services of funi in the browser (the clipboard, the urls), set by
 /// [FuniUiJaspr.runApp]; a component on the VM (tests, server rendering)
@@ -69,6 +73,108 @@ class _BrowserPlatformServices implements FuniPlatformServices {
       return null;
     }
   }
+
+  /// The file input of the browser, clicked at once (not after an await:
+  /// the browser opens it from a user action only).
+  @override
+  Future<funi.XFile?> openFile({
+    List<funi.XTypeGroup> acceptedTypeGroups = const [],
+    String? initialDirectory,
+    String? confirmButtonText,
+  }) {
+    final completer = Completer<funi.XFile?>();
+    final input = web.document.createElement('input') as web.HTMLInputElement
+      ..type = 'file';
+    final accept = _acceptOfTypeGroups(acceptedTypeGroups);
+    if (accept.isNotEmpty) {
+      input.accept = accept;
+    }
+    input.style.display = 'none';
+    void done(funi.XFile? file) {
+      input.remove();
+      if (!completer.isCompleted) {
+        completer.complete(file);
+      }
+    }
+
+    input
+      ..addEventListener(
+        'change',
+        ((web.Event _) {
+          final files = input.files;
+          done(
+            files == null || files.length == 0
+                ? null
+                : _BrowserXFile(files.item(0)!),
+          );
+        }).toJS,
+      )
+      ..addEventListener('cancel', ((web.Event _) => done(null)).toJS);
+    web.document.body!.append(input);
+    input.click();
+    return completer.future;
+  }
+
+  /// A download, named as [file].
+  @override
+  Future<bool> saveFile(
+    funi.XFile file, {
+    List<funi.XTypeGroup> acceptedTypeGroups = const [],
+    String? confirmButtonText,
+  }) async {
+    final bytes = await file.readAsBytes();
+    final blob = web.Blob(
+      [bytes.toJS].toJS,
+      web.BlobPropertyBag(type: file.mimeType ?? 'application/octet-stream'),
+    );
+    final url = web.URL.createObjectURL(blob);
+    final anchor = web.document.createElement('a') as web.HTMLAnchorElement
+      ..href = url
+      ..download = file.name;
+    anchor.style.display = 'none';
+    web.document.body!.append(anchor);
+    anchor.click();
+    anchor.remove();
+    // Once the browser read it.
+    Timer(const Duration(minutes: 1), () => web.URL.revokeObjectURL(url));
+    return true;
+  }
+}
+
+/// The `accept` of a file input: the extensions (`.png`), the types and
+/// the wild cards; empty when a group takes any file.
+String _acceptOfTypeGroups(List<funi.XTypeGroup> groups) {
+  if (groups.isEmpty || groups.any((group) => group.allowsAny)) {
+    return '';
+  }
+  return [
+    for (final group in groups) ...[
+      for (final extension in group.extensions ?? const <String>[])
+        if (extension.startsWith('.')) extension else '.$extension',
+      ...?group.mimeTypes,
+      ...?group.webWildCards,
+    ],
+  ].join(',');
+}
+
+/// A file of the browser (an input or a drop).
+class _BrowserXFile extends funi.XFile {
+  _BrowserXFile(this._file) : super.platform();
+
+  final web.File _file;
+
+  @override
+  String get name => _file.name;
+
+  @override
+  String? get mimeType => _file.type.isEmpty ? null : _file.type;
+
+  @override
+  Future<int> length() async => _file.size;
+
+  @override
+  Future<Uint8List> readAsBytes() async =>
+      (await _file.arrayBuffer().toDart).toDart.asUint8List();
 }
 
 /// The jaspr platform of funi.
@@ -442,6 +548,11 @@ j.Component _primitive(funi.PrimitiveWidget widget, funi.BuildContext context) {
         onTap: widget.onTap,
         onDoubleTap: widget.onDoubleTap,
         onLongPress: widget.onLongPress,
+        onPanStart: widget.onPanStart,
+        onPanUpdate: widget.onPanUpdate,
+        onPanEnd: widget.onPanEnd,
+        onPanCancel: widget.onPanCancel,
+        pan: widget.hasPan,
         builder: (events) => _box(
           widget.child,
           context,
@@ -449,7 +560,22 @@ j.Component _primitive(funi.PrimitiveWidget widget, funi.BuildContext context) {
             'funi-box',
             if (widget.onLongPress != null) 'funi-long-press',
             if (widget.onDoubleTap != null) 'funi-double-tap',
+            if (widget.hasPan) 'funi-pan',
           ].join(' '),
+          events: events,
+        ),
+      );
+    case funi.MouseRegion():
+      final cursor = _cursorCss(widget.cursor);
+      return _box(widget.child, context, key: key, styles: {'cursor': ?cursor});
+    case funi.DropTarget():
+      return _FuniDropTarget(
+        widget,
+        key: key,
+        builder: (events) => _box(
+          widget.child,
+          context,
+          classes: 'funi-box funi-drop-target',
           events: events,
         ),
       );
@@ -867,12 +993,24 @@ class _FuniPressable extends j.StatefulComponent {
     this.onTap,
     this.onDoubleTap,
     this.onLongPress,
+    this.onPanStart,
+    this.onPanUpdate,
+    this.onPanEnd,
+    this.onPanCancel,
+    this.pan = false,
     required this.builder,
   });
 
   final funi.VoidCallback? onTap;
   final funi.VoidCallback? onDoubleTap;
   final funi.VoidCallback? onLongPress;
+  final funi.GestureDragStartCallback? onPanStart;
+  final funi.GestureDragUpdateCallback? onPanUpdate;
+  final funi.GestureDragEndCallback? onPanEnd;
+  final funi.GestureDragCancelCallback? onPanCancel;
+
+  /// Whether it follows drags.
+  final bool pan;
 
   /// Builds the element, given its events.
   final j.Component Function(Map<String, j.EventCallback> events) builder;
@@ -902,6 +1040,122 @@ class _FuniPressableState extends j.State<_FuniPressable> {
   /// A long press happened: the click that ends it is not a tap.
   var _longPressed = false;
 
+  /// Flutter's `kPrecisePointerPanSlop` (a mouse) and `kPanSlop` (a
+  /// finger, a pen).
+  static const _mousePanSlop = 2.0;
+  static const _touchPanSlop = 36.0;
+
+  /// The pointer of a drag (down, maybe not yet past the slop).
+  int? _panPointer;
+
+  /// The pointer went past the slop: a drag, reported.
+  var _panning = false;
+
+  /// A drag happened: the click that ends it is not a tap.
+  var _panned = false;
+
+  web.Element? _panElement;
+  var _panDownX = 0.0;
+  var _panDownY = 0.0;
+  var _panLastX = 0.0;
+  var _panLastY = 0.0;
+
+  funi.Offset _local(double clientX, double clientY) {
+    final rect = _panElement?.getBoundingClientRect();
+    return rect == null
+        ? funi.Offset(clientX, clientY)
+        : funi.Offset(clientX - rect.left, clientY - rect.top);
+  }
+
+  void _panDown(web.PointerEvent pointer) {
+    _panned = false;
+    if (pointer.button != 0 || _panPointer != null) {
+      return;
+    }
+    final element = pointer.currentTarget as web.Element?;
+    _panPointer = pointer.pointerId;
+    _panning = false;
+    _panElement = element;
+    _panDownX = _panLastX = mouseClientX(pointer);
+    _panDownY = _panLastY = mouseClientY(pointer);
+    // The moves outside of the box are its own until the pointer is up.
+    try {
+      element?.setPointerCapture(pointer.pointerId);
+    } catch (_) {
+      // The pointer is gone already.
+    }
+  }
+
+  void _panMove(web.PointerEvent pointer) {
+    if (pointer.pointerId != _panPointer) {
+      return;
+    }
+    final x = mouseClientX(pointer);
+    final y = mouseClientY(pointer);
+    if (!_panning) {
+      final slop = pointer.pointerType == 'mouse'
+          ? _mousePanSlop
+          : _touchPanSlop;
+      final dx = x - _panDownX;
+      final dy = y - _panDownY;
+      if (dx * dx + dy * dy <= slop * slop) {
+        return;
+      }
+      _panning = true;
+      _panned = true;
+      // Neither a long press nor a tap any more.
+      _longPressTimer?.cancel();
+      _longPressTimer = null;
+      _tapTimer?.cancel();
+      _tapTimer = null;
+      // Started where the pointer went down: the moves add up to the drag.
+      component.onPanStart?.call(
+        funi.DragStartDetails(
+          globalPosition: funi.Offset(_panDownX, _panDownY),
+          localPosition: _local(_panDownX, _panDownY),
+        ),
+      );
+    }
+    final delta = funi.Offset(x - _panLastX, y - _panLastY);
+    _panLastX = x;
+    _panLastY = y;
+    if (delta != funi.Offset.zero) {
+      component.onPanUpdate?.call(
+        funi.DragUpdateDetails(
+          delta: delta,
+          globalPosition: funi.Offset(x, y),
+          localPosition: _local(x, y),
+        ),
+      );
+    }
+  }
+
+  void _panUp(web.PointerEvent pointer, {required bool cancelled}) {
+    if (pointer.pointerId != _panPointer) {
+      return;
+    }
+    final panning = _panning;
+    final x = mouseClientX(pointer);
+    final y = mouseClientY(pointer);
+    final local = _local(x, y);
+    _panPointer = null;
+    _panning = false;
+    _panElement = null;
+    if (!panning) {
+      return;
+    }
+    if (cancelled) {
+      component.onPanCancel?.call();
+    } else {
+      component.onPanEnd?.call(
+        funi.DragEndDetails(
+          globalPosition: funi.Offset(x, y),
+          localPosition: local,
+        ),
+      );
+    }
+  }
+
   @override
   void dispose() {
     _tapTimer?.cancel();
@@ -912,6 +1166,10 @@ class _FuniPressableState extends j.State<_FuniPressable> {
   void _click() {
     if (_longPressed) {
       _longPressed = false;
+      return;
+    }
+    if (_panned) {
+      _panned = false;
       return;
     }
     final onDoubleTap = component.onDoubleTap;
@@ -940,8 +1198,8 @@ class _FuniPressableState extends j.State<_FuniPressable> {
     if (pointer.button != 0) {
       return;
     }
-    _downX = pointer.clientX.toDouble();
-    _downY = pointer.clientY.toDouble();
+    _downX = mouseClientX(pointer);
+    _downY = mouseClientY(pointer);
     _longPressTimer?.cancel();
     _longPressTimer = Timer(_longPressTimeout, () {
       _longPressTimer = null;
@@ -961,8 +1219,8 @@ class _FuniPressableState extends j.State<_FuniPressable> {
       return;
     }
     final pointer = event as web.PointerEvent;
-    final dx = pointer.clientX - _downX;
-    final dy = pointer.clientY - _downY;
+    final dx = mouseClientX(pointer) - _downX;
+    final dy = mouseClientY(pointer) - _downY;
     if (dx * dx + dy * dy > _touchSlop * _touchSlop) {
       timer.cancel();
       _longPressTimer = null;
@@ -978,22 +1236,213 @@ class _FuniPressableState extends j.State<_FuniPressable> {
   j.Component build(j.BuildContext context) {
     final tap = component.onTap != null || component.onDoubleTap != null;
     final longPress = component.onLongPress != null;
+    final pan = component.pan;
     return component.builder({
       if (tap || longPress) 'click': (_) => _click(),
-      if (longPress) ...{
-        'pointerdown': _pointerDown,
-        'pointermove': _pointerMove,
-        'pointerup': _pointerEnd,
-        'pointercancel': _pointerEnd,
-        'pointerleave': _pointerEnd,
-        // The menu of a long press on a touch screen.
+      if (longPress || pan) ...{
+        'pointerdown': (event) {
+          if (longPress) {
+            _pointerDown(event);
+          }
+          if (pan) {
+            _panDown(event as web.PointerEvent);
+          }
+        },
+        'pointermove': (event) {
+          if (longPress) {
+            _pointerMove(event);
+          }
+          if (pan) {
+            _panMove(event as web.PointerEvent);
+          }
+        },
+        'pointerup': (event) {
+          if (longPress) {
+            _pointerEnd(event);
+          }
+          if (pan) {
+            _panUp(event as web.PointerEvent, cancelled: false);
+          }
+        },
+        'pointercancel': (event) {
+          if (longPress) {
+            _pointerEnd(event);
+          }
+          if (pan) {
+            _panUp(event as web.PointerEvent, cancelled: true);
+          }
+        },
+        // Captured during a drag: a leave ends a long press only.
+        if (longPress) 'pointerleave': _pointerEnd,
+      },
+      if (pan) ...{
+        // No drag of the browser's own (an image, a selection).
+        'dragstart': (event) => event.preventDefault(),
+        'lostpointercapture': (event) =>
+            _panUp(event as web.PointerEvent, cancelled: true),
+      },
+      // The menu of a long press on a touch screen.
+      if (longPress)
         'contextmenu': (event) {
           if (_longPressTimer != null || _longPressed) {
             event.preventDefault();
           }
         },
-      },
     });
+  }
+}
+
+/// The css cursor of [cursor], null for `defer`.
+String? _cursorCss(funi.MouseCursor cursor) => switch (cursor.kind) {
+  'basic' => 'default',
+  'click' => 'pointer',
+  'text' => 'text',
+  'forbidden' => 'not-allowed',
+  'move' => 'move',
+  'grab' => 'grab',
+  'grabbing' => 'grabbing',
+  'precise' => 'crosshair',
+  'resizeLeftRight' => 'ew-resize',
+  'resizeUpDown' => 'ns-resize',
+  'resizeUpLeftDownRight' => 'nwse-resize',
+  'resizeUpRightDownLeft' => 'nesw-resize',
+  _ => null,
+};
+
+/// A [funi.DropTarget]: the drag and drop events of its box, files only
+/// (a drag of a text or a link of the page is not one).
+class _FuniDropTarget extends j.StatefulComponent {
+  const _FuniDropTarget(this.widget, {super.key, required this.builder});
+
+  final funi.DropTarget widget;
+
+  /// Builds the element, given its events.
+  final j.Component Function(Map<String, j.EventCallback>? events) builder;
+
+  @override
+  j.State<_FuniDropTarget> createState() => _FuniDropTargetState();
+}
+
+class _FuniDropTargetState extends j.State<_FuniDropTarget> {
+  /// The enter events not yet left (each child entered sends its own).
+  var _depth = 0;
+
+  final _pageSubscriptions = <StreamSubscription<web.Event>>[];
+
+  @override
+  void initState() {
+    super.initState();
+    if (j.kIsWeb) {
+      // A file dropped next to the target is not opened by the browser
+      // (the page replaced by the file).
+      void keepPage(web.Event event) {
+        if (_hasFiles(event)) {
+          event.preventDefault();
+        }
+      }
+
+      _pageSubscriptions
+        ..add(
+          web.EventStreamProviders.dragOverEvent
+              .forTarget(web.window)
+              .listen(keepPage),
+        )
+        ..add(
+          web.EventStreamProviders.dropEvent
+              .forTarget(web.window)
+              .listen(keepPage),
+        );
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final subscription in _pageSubscriptions) {
+      subscription.cancel();
+    }
+    super.dispose();
+  }
+
+  static bool _hasFiles(web.Event event) {
+    final types = (event as web.DragEvent).dataTransfer?.types.toDart;
+    return types?.any((type) => type.toDart == 'Files') ?? false;
+  }
+
+  funi.DropEventDetails _details(web.Event event) {
+    final drag = event as web.DragEvent;
+    final x = mouseClientX(drag);
+    final y = mouseClientY(drag);
+    final rect = (drag.currentTarget as web.Element?)?.getBoundingClientRect();
+    return funi.DropEventDetails(
+      localPosition: rect == null
+          ? funi.Offset(x, y)
+          : funi.Offset(x - rect.left, y - rect.top),
+      globalPosition: funi.Offset(x, y),
+    );
+  }
+
+  void _exit(web.Event event) {
+    if (_depth > 0) {
+      _depth = 0;
+      component.widget.onDragExited?.call(_details(event));
+    }
+  }
+
+  @override
+  j.Component build(j.BuildContext context) {
+    final widget = component.widget;
+    return component.builder(
+      !widget.enable
+          ? null
+          : {
+              'dragenter': (event) {
+                if (!_hasFiles(event)) {
+                  return;
+                }
+                event.preventDefault();
+                if (_depth++ == 0) {
+                  widget.onDragEntered?.call(_details(event));
+                }
+              },
+              'dragover': (event) {
+                if (!_hasFiles(event)) {
+                  return;
+                }
+                event.preventDefault();
+                (event as web.DragEvent).dataTransfer?.dropEffect = 'copy';
+                widget.onDragUpdated?.call(_details(event));
+              },
+              'dragleave': (event) {
+                if (!_hasFiles(event) || _depth == 0) {
+                  return;
+                }
+                if (--_depth == 0) {
+                  widget.onDragExited?.call(_details(event));
+                }
+              },
+              'drop': (event) {
+                if (!_hasFiles(event)) {
+                  return;
+                }
+                event.preventDefault();
+                _exit(event);
+                final list = (event as web.DragEvent).dataTransfer?.files;
+                final files = <funi.XFile>[
+                  if (list != null)
+                    for (var i = 0; i < list.length; i++)
+                      _BrowserXFile(list.item(i)!),
+                ];
+                final position = _details(event);
+                widget.onDragDone?.call(
+                  funi.DropDoneDetails(
+                    files: files,
+                    localPosition: position.localPosition,
+                    globalPosition: position.globalPosition,
+                  ),
+                );
+              },
+            },
+    );
   }
 }
 

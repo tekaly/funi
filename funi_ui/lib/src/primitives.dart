@@ -5,9 +5,11 @@ import 'package:meta/meta.dart';
 
 import 'button_style.dart';
 import 'decoration.dart';
+import 'file.dart';
 import 'foundation.dart';
 import 'framework.dart';
 import 'geometry.dart';
+import 'gestures.dart';
 import 'icons.dart';
 import 'input_decoration.dart';
 import 'localizations.dart';
@@ -679,6 +681,14 @@ class Positioned extends PrimitiveWidget {
 /// With an [onDoubleTap], a tap is reported once the double tap time is
 /// over (300ms, as Flutter's), so a double tap is not two taps first. A long
 /// press is a pointer held 500ms without moving away (18px).
+///
+/// A pan (a drag in any direction: [onPanStart], [onPanUpdate],
+/// [onPanEnd], [onPanCancel]) starts once the pointer moved past the slop
+/// of Flutter (2px for a mouse, 36px for a finger) and is not a tap; it
+/// starts where the pointer went down (Flutter's
+/// `DragStartBehavior.down`), its updates add up to the whole move. On
+/// html the box keeps the pointer during the drag (pointer capture) and a
+/// finger drag on it does not scroll the page (`touch-action: none`).
 class GestureDetector extends PrimitiveWidget {
   /// Creates a gesture detector.
   const GestureDetector({
@@ -686,6 +696,10 @@ class GestureDetector extends PrimitiveWidget {
     this.onTap,
     this.onDoubleTap,
     this.onLongPress,
+    this.onPanStart,
+    this.onPanUpdate,
+    this.onPanEnd,
+    this.onPanCancel,
     this.child,
   });
 
@@ -698,8 +712,177 @@ class GestureDetector extends PrimitiveWidget {
   /// Called on a long press.
   final VoidCallback? onLongPress;
 
+  /// Called when a drag starts.
+  final GestureDragStartCallback? onPanStart;
+
+  /// Called on each move of a drag.
+  final GestureDragUpdateCallback? onPanUpdate;
+
+  /// Called when the pointer of a drag is released.
+  final GestureDragEndCallback? onPanEnd;
+
+  /// Called when a drag stops without its pointer released.
+  final GestureDragCancelCallback? onPanCancel;
+
+  /// Whether a pan callback is set.
+  bool get hasPan =>
+      onPanStart != null ||
+      onPanUpdate != null ||
+      onPanEnd != null ||
+      onPanCancel != null;
+
   /// The widget below this widget in the tree.
   final Widget? child;
+}
+
+/// The look of the mouse pointer over a region, as Flutter's
+/// `MouseCursor`: one of [SystemMouseCursors].
+@immutable
+class MouseCursor {
+  const MouseCursor._(this.kind);
+
+  /// The name of the cursor, as Flutter's `SystemMouseCursor.kind`.
+  final String kind;
+
+  /// The cursor of the region below (no cursor of its own).
+  static const defer = MouseCursor._('defer');
+
+  @override
+  bool operator ==(Object other) => other is MouseCursor && other.kind == kind;
+
+  @override
+  int get hashCode => kind.hashCode;
+
+  @override
+  String toString() => 'SystemMouseCursor($kind)';
+}
+
+/// The cursors of the platform, as Flutter's `SystemMouseCursors` (the
+/// css cursor on html).
+abstract final class SystemMouseCursors {
+  /// The default arrow.
+  static const basic = MouseCursor._('basic');
+
+  /// A link or a button: a hand.
+  static const click = MouseCursor._('click');
+
+  /// Text: a beam.
+  static const text = MouseCursor._('text');
+
+  /// Not allowed.
+  static const forbidden = MouseCursor._('forbidden');
+
+  /// Moves something: four arrows.
+  static const move = MouseCursor._('move');
+
+  /// Something can be grabbed.
+  static const grab = MouseCursor._('grab');
+
+  /// Something is grabbed.
+  static const grabbing = MouseCursor._('grabbing');
+
+  /// A precise point: a cross.
+  static const precise = MouseCursor._('precise');
+
+  /// Resizes from the left or the right edge.
+  static const resizeLeftRight = MouseCursor._('resizeLeftRight');
+
+  /// Resizes from the top or the bottom edge.
+  static const resizeUpDown = MouseCursor._('resizeUpDown');
+
+  /// Resizes from the top left or the bottom right corner.
+  static const resizeUpLeftDownRight = MouseCursor._('resizeUpLeftDownRight');
+
+  /// Resizes from the top right or the bottom left corner.
+  static const resizeUpRightDownLeft = MouseCursor._('resizeUpRightDownLeft');
+}
+
+/// Gives the mouse pointer a [cursor] over its child, as a Flutter
+/// `MouseRegion` (the cursor only).
+class MouseRegion extends PrimitiveWidget {
+  /// Creates a mouse region.
+  const MouseRegion({super.key, this.cursor = MouseCursor.defer, this.child});
+
+  /// The cursor over the region.
+  final MouseCursor cursor;
+
+  /// The widget below this widget in the tree.
+  final Widget? child;
+}
+
+// ---------------------------------------------------------------------------
+// Files dropped.
+
+/// Where a drag of files is over a [DropTarget], as desktop_drop's
+/// `DropEventDetails`.
+class DropEventDetails {
+  /// Creates the details of a drag of files.
+  const DropEventDetails({
+    required this.localPosition,
+    required this.globalPosition,
+  });
+
+  /// The position in the box of the target.
+  final Offset localPosition;
+
+  /// The position in the window.
+  final Offset globalPosition;
+}
+
+/// Files dropped on a [DropTarget], as desktop_drop's `DropDoneDetails`.
+class DropDoneDetails {
+  /// Creates the details of a drop.
+  const DropDoneDetails({
+    required this.files,
+    required this.localPosition,
+    required this.globalPosition,
+  });
+
+  /// The files, in the order of the platform.
+  final List<XFile> files;
+
+  /// The position in the box of the target.
+  final Offset localPosition;
+
+  /// The position in the window.
+  final Offset globalPosition;
+}
+
+/// Takes files dropped from the system (a file manager, the desktop), as
+/// desktop_drop's `DropTarget`, from `package:funi_ui/desktop_drop.dart`.
+///
+/// Flutter: desktop_drop's `DropTarget` (Linux, macOS, Windows, the web).
+/// html: the drag and drop events of its box; a drop elsewhere in the page
+/// is not opened by the browser while a target is shown.
+class DropTarget extends PrimitiveWidget {
+  /// Creates a drop target.
+  const DropTarget({
+    super.key,
+    this.onDragEntered,
+    this.onDragUpdated,
+    this.onDragExited,
+    this.onDragDone,
+    this.enable = true,
+    required this.child,
+  });
+
+  /// Called when a drag of files enters the box.
+  final void Function(DropEventDetails details)? onDragEntered;
+
+  /// Called when a drag of files moves over the box.
+  final void Function(DropEventDetails details)? onDragUpdated;
+
+  /// Called when a drag of files leaves the box (dropped or not).
+  final void Function(DropEventDetails details)? onDragExited;
+
+  /// Called with the files dropped.
+  final void Function(DropDoneDetails details)? onDragDone;
+
+  /// Whether files can be dropped.
+  final bool enable;
+
+  /// The widget below this widget in the tree.
+  final Widget child;
 }
 
 // ---------------------------------------------------------------------------

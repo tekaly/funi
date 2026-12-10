@@ -288,6 +288,11 @@ const _icons = <int, m.IconData>{
   0xe217: m.Icons.eco,
   0xe190: m.Icons.content_copy,
   0xe3b1: m.Icons.lock_outline,
+  0xe696: m.Icons.upload_file,
+  0xe1a3: m.Icons.crop,
+  0xe1a9: m.Icons.crop_free,
+  0xe201: m.Icons.download,
+  0xe332: m.Icons.image,
 };
 
 m.IconData? flutterIconData(funi.IconData? icon) {

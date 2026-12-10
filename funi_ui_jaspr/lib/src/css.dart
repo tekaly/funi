@@ -95,6 +95,9 @@ a.funi-anchor:focus-visible { outline: 2px solid currentColor;
 .funi-stack > .funi-positioned { position: absolute; grid-area: auto; }
 .funi-long-press { -webkit-user-select: none; user-select: none;
   -webkit-touch-callout: none; }
+/* A drag (GestureDetector.onPan*): no scroll, no text selected. */
+.funi-pan { touch-action: none; -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none; }
 /* A control is no text to select (Flutter selects no label of a button,
    a chip, a tile): a double click on a button selected its label, a double
    tap a word of its box. The text of the page and a link stay selectable. */
@@ -921,6 +924,15 @@ const iconSvgPaths = <String, String>{
       'M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z',
   'lock_outline':
       'M12 17c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm6-9h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM8.9 6c0-1.71 1.39-3.1 3.1-3.1s3.1 1.39 3.1 3.1v2H8.9V6zM18 20H6V10h12v10z',
+  'upload_file':
+      'M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11zM8 15.01l1.41 1.41L11 14.84V19h2v-4.16l1.59 1.59L16 15.01 12.01 11z',
+  'crop':
+      'M17 15h2V7c0-1.1-.9-2-2-2H9v2h8v8zM7 17V1H5v4H1v2h4v10c0 1.1.9 2 2 2h10v4h2v-4h4v-2H7z',
+  'crop_free':
+      'M3 5v4h2V5h4V3H5c-1.1 0-2 .9-2 2zm2 10H3v4c0 1.1.9 2 2 2h4v-2H5v-4zm14 4h-4v2h4c1.1 0 2-.9 2-2v-4h-2v4zm0-16h-4v2h4v4h2V5c0-1.1-.9-2-2-2z',
+  'download': 'M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z',
+  'image':
+      'M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z',
 };
 
 /// The json of structured data in a `<script>`: `</` escaped, so a text of

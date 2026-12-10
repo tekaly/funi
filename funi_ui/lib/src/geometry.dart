@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:meta/meta.dart';
 
 /// Offsets for each of the four sides of a box, as a Flutter `EdgeInsets`.
@@ -154,6 +156,24 @@ class Offset {
 
   /// The vertical offset.
   final double dy;
+
+  /// The length of the offset.
+  double get distance => math.sqrt(dx * dx + dy * dy);
+
+  /// The sum of two offsets.
+  Offset operator +(Offset other) => Offset(dx + other.dx, dy + other.dy);
+
+  /// The difference of two offsets.
+  Offset operator -(Offset other) => Offset(dx - other.dx, dy - other.dy);
+
+  /// The offset pointing the other way.
+  Offset operator -() => Offset(-dx, -dy);
+
+  /// The offset multiplied by [operand].
+  Offset operator *(double operand) => Offset(dx * operand, dy * operand);
+
+  /// The offset divided by [operand].
+  Offset operator /(double operand) => Offset(dx / operand, dy / operand);
 
   @override
   bool operator ==(Object other) =>

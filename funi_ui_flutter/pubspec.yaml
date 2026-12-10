@@ -15,6 +15,11 @@ dependencies:
   material_ui: ">=1.5.0"
   # funi's Link.
   url_launcher: ">=6.3.0"
+  # funi's file_selector.dart (openFile, saveFile) and DropTarget.
+  cross_file: ">=0.3.4"
+  # 0.8 until file_selector takes cross_file 0.4 (desktop_drop 0.9 does).
+  desktop_drop: ">=0.8.4"
+  file_selector: ">=1.1.0"
   funi_ui:
     # Git, not a path: a consumer taking this package from git gets the
     # same funi_ui (the workspace member still wins here).
