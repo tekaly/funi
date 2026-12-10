@@ -110,6 +110,7 @@ class FuniUiJaspr implements funi.FuniUi {
   }) => _FuniRouteScope(
     location: location,
     urlStrategy: urlStrategy,
+    fieldIds: _FuniFieldIds(),
     basePath: basePath.endsWith('/') ? basePath : '$basePath/',
     child: _FuniLazyHost(widget),
   );
@@ -1234,8 +1235,24 @@ Map<String, String> _colorless(Map<String, String> css) =>
     {...css}..remove('color');
 
 /// The ids of the inputs of the text fields (their `<label for>`), in build
-/// order: the same on the server and in the browser.
-var _nextFieldId = 0;
+/// order: the same on the server and in the browser, counted per app (a
+/// server renders many pages, a browser hydrates one).
+class _FuniFieldIds {
+  var _next = 0;
+
+  String next() => 'funi-field-${_next++}';
+}
+
+/// The ids of the fields of an app without a route scope.
+final _fallbackFieldIds = _FuniFieldIds();
+
+/// The next field id of the app of [context].
+String _nextFieldId(j.BuildContext context) {
+  final element = context
+      .getElementForInheritedComponentOfExactType<_FuniRouteScope>();
+  final scope = element?.component as _FuniRouteScope?;
+  return (scope?.fieldIds ?? _fallbackFieldIds).next();
+}
 
 /// The `type` and `inputmode` of an input of a keyboard type.
 (String type, String? inputMode) _inputType(
@@ -1288,7 +1305,7 @@ class _FuniTextField extends j.StatefulComponent {
 }
 
 class _FuniTextFieldState extends j.State<_FuniTextField> {
-  final _id = 'funi-field-${_nextFieldId++}';
+  late final _id = _nextFieldId(context);
   final _inputKey = j.GlobalNodeKey<web.HTMLElement>();
   funi.TextEditingController? _own;
   funi.TextEditingController? _listened;
@@ -2862,7 +2879,7 @@ class _FuniDropdownField extends j.StatefulComponent {
 
 class _FuniDropdownFieldState extends j.State<_FuniDropdownField>
     with _DropdownMenuState<_FuniDropdownField> {
-  final _id = 'funi-field-${_nextFieldId++}';
+  late final _id = _nextFieldId(context);
   final _selectKey = j.GlobalNodeKey<web.HTMLSelectElement>();
 
   List<funi.DropdownMenuItem<Object?>> get _items =>
@@ -3127,7 +3144,7 @@ class _FuniDropdownMenu extends j.StatefulComponent {
 
 class _FuniDropdownMenuState extends j.State<_FuniDropdownMenu>
     with _DropdownMenuState<_FuniDropdownMenu> {
-  final _id = 'funi-field-${_nextFieldId++}';
+  late final _id = _nextFieldId(context);
   final _selectKey = j.GlobalNodeKey<web.HTMLSelectElement>();
   final _inputKey = j.GlobalNodeKey<web.HTMLInputElement>();
 
@@ -4762,12 +4779,16 @@ class _FuniRouteScope extends j.InheritedComponent {
     required this.location,
     required this.urlStrategy,
     required this.basePath,
+    required this.fieldIds,
     required super.child,
   });
 
   final Uri? location;
   final FuniUrlStrategy urlStrategy;
   final String basePath;
+
+  /// The ids of the fields of the app.
+  final _FuniFieldIds fieldIds;
 
   @override
   bool updateShouldNotify(_FuniRouteScope oldComponent) =>
