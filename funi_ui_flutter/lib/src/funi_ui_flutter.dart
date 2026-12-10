@@ -607,6 +607,7 @@ m.Widget _primitive(funi.PrimitiveWidget widget) {
       checkColor: flutterColorOrNull(widget.checkColor),
       side: widget.side == null ? null : flutterBorderSide(widget.side!),
       shape: widget.shape == null ? null : flutterOutlinedBorder(widget.shape!),
+      semanticLabel: widget.semanticLabel,
     ),
     funi.Switch() => m.Switch(
       key: key,

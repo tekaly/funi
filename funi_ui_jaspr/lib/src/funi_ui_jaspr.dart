@@ -2390,6 +2390,7 @@ j.Component _checkbox(
         : {
             'type': 'button',
             'role': 'checkbox',
+            'aria-label': ?checkbox.semanticLabel,
             'aria-checked': switch (value) {
               true => 'true',
               false => 'false',

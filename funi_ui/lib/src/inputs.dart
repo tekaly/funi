@@ -120,6 +120,7 @@ class Checkbox extends PrimitiveWidget {
     this.checkColor,
     this.side,
     this.shape,
+    this.semanticLabel,
   }) : assert(tristate || value != null);
 
   /// Checked, unchecked, or null (a dash) when [tristate].
@@ -145,6 +146,11 @@ class Checkbox extends PrimitiveWidget {
 
   /// The shape of the box (2 rounded corners by default).
   final RoundedRectangleBorder? shape;
+
+  /// What a screen reader says of the checkbox (its `aria-label` on the
+  /// web), as Flutter's `Checkbox.semanticLabel`: the box alone has no
+  /// text.
+  final String? semanticLabel;
 
   /// Whether a tap changes the value.
   bool get enabled => onChanged != null;

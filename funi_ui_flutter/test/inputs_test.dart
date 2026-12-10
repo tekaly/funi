@@ -351,7 +351,11 @@ void main() {
             child: funi.Column(
               crossAxisAlignment: funi.CrossAxisAlignment.start,
               children: [
-                funi.Checkbox(value: false, onChanged: values.add),
+                funi.Checkbox(
+                  value: false,
+                  onChanged: values.add,
+                  semanticLabel: 'Eggs',
+                ),
                 funi.Switch(value: true, onChanged: values.add),
                 const funi.Checkbox(value: true, onChanged: null),
               ],
@@ -369,6 +373,11 @@ void main() {
     expect(
       flutterTheme.switchTheme.trackColor!.resolve({}),
       const m.Color(0xFF445566),
+    );
+    // The semantic label passed on.
+    expect(
+      tester.widget<m.Checkbox>(find.byType(m.Checkbox).first).semanticLabel,
+      'Eggs',
     );
     // The padded tap targets.
     expect(tester.getSize(find.byType(m.Checkbox).first), const m.Size(48, 48));
