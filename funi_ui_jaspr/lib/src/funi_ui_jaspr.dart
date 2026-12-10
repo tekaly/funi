@@ -4527,12 +4527,15 @@ j.Component _appBar(funi.AppBar appBar, j.Key? key, funi.BuildContext context) {
   final scheme = theme.colorScheme;
   final appBarTheme = theme.appBarTheme;
   final actions = appBar.actions;
+  final leading = appBar.leading;
   final toolbarHeight = appBar.toolbarHeight ?? appBarTheme.toolbarHeight;
   final centerTitle = appBar.centerTitle ?? appBarTheme.centerTitle ?? false;
   return _element(
     'header',
     key: key,
-    classes: 'funi-app-bar',
+    classes: leading == null
+        ? 'funi-app-bar'
+        : 'funi-app-bar funi-app-bar-with-leading',
     styles: {
       'background-color': colorCss(
         appBar.backgroundColor ?? appBarTheme.backgroundColor ?? scheme.surface,
@@ -4550,6 +4553,12 @@ j.Component _appBar(funi.AppBar appBar, j.Key? key, funi.BuildContext context) {
       '--funi-icon-size': '24px',
     },
     children: [
+      if (leading != null)
+        _element(
+          'div',
+          classes: 'funi-app-bar-leading',
+          children: [_toJasprOrNull(leading, context)],
+        ),
       _element(
         'h1',
         classes: centerTitle

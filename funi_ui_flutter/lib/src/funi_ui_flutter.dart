@@ -571,6 +571,7 @@ m.Widget _primitive(funi.PrimitiveWidget widget) {
     ),
     funi.AppBar() => m.AppBar(
       key: key,
+      leading: _toFlutterOrNull(widget.leading),
       title: _toFlutterOrNull(widget.title),
       actions: widget.actions == null ? null : _toFlutterList(widget.actions!),
       backgroundColor: flutterColorOrNull(widget.backgroundColor),

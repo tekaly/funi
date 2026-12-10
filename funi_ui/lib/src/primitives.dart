@@ -1091,6 +1091,7 @@ class AppBar extends PrimitiveWidget {
   /// Creates an app bar.
   const AppBar({
     super.key,
+    this.leading,
     this.title,
     this.actions,
     this.backgroundColor,
@@ -1098,6 +1099,11 @@ class AppBar extends PrimitiveWidget {
     this.toolbarHeight,
     this.centerTitle,
   });
+
+  /// The widget before the title, usually an [IconButton] (a back arrow,
+  /// a close): in a 56px box, the title 16px after it. None by default:
+  /// funi has no navigator, so no back button is implied.
+  final Widget? leading;
 
   /// The main widget of the bar, usually a [Text], on one line.
   final Widget? title;

@@ -41,6 +41,9 @@ html, body { margin: 0; height: 100%; }
 .funi-scaffold-bottom { flex: none; }
 .funi-app-bar { flex: none; display: flex; align-items: center; height: 56px;
   padding: 0 0 0 16px; }
+.funi-app-bar-with-leading { padding-left: 0; }
+.funi-app-bar-leading { flex: none; display: flex; align-items: center;
+  justify-content: center; width: 56px; height: 100%; margin-right: 16px; }
 .funi-app-bar-title { flex: 1; min-width: 0; margin: 0 16px 0 0; overflow: hidden;
   white-space: nowrap; }
 .funi-app-bar-title > .funi-text { overflow: hidden; text-overflow: ellipsis; }

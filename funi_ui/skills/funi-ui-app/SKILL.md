@@ -173,7 +173,9 @@ class _CounterPageState extends State<CounterPage> {
   is in view (and disposes of the rest), html builds by batches of 20 near
   the end and keeps them. `itemCount` null: the list ends where the builder
   returns null.
-* Set `AppBar.centerTitle` (null centers on iOS and macOS only).
+* Set `AppBar.centerTitle` (null centers on iOS and macOS only). A back or
+  close button is yours: `AppBar(leading: IconButton(...))` (no navigator,
+  so none is implied).
 * `LayoutBuilder` exists but is **an approximation in html**: the page
   measures the box after a build and builds it again. Read its doc
   comment first. Rules:

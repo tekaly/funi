@@ -339,7 +339,7 @@ Material Symbols ligature for an unknown icon.
 | `MaterialApp.router` | `MaterialApp.router`, the funi delegate and parser behind two adapters (§5.2), the screen the one page of a `Navigator` (its overlay: the tooltips of a FAB; its routes: the menu of a dropdown) | the same app, the screen of the delegate, the url in the hash or the path of the page (§5.2) |
 | `MediaQuery` (`platformBrightness`) | from `MediaQuery.platformBrightnessOf` of the native app | `prefers-color-scheme` (`matchMedia`, rebuilt on its change event); light on the VM |
 | `Scaffold` | `Scaffold` | `div.funi-scaffold` flex column: app bar, `<main>` (the rest, not scrolling, its child fills it), the fab 16px from the bottom end of `<main>`, the bottom bar |
-| `AppBar` | `AppBar` (any funi widget is wrapped in `PreferredSize`) | `<header>` (56px or `toolbarHeight`), `<h1>` titleLarge on one line, 16px title spacing, actions centered |
+| `AppBar` | `AppBar` (any funi widget is wrapped in `PreferredSize`) | `<header>` (56px or `toolbarHeight`), `<h1>` titleLarge on one line, 16px title spacing, actions centered; `leading` (no implied back button: funi has no navigator) in a 56px box, the title 16px after it (72px) |
 | `FloatingActionButton` | `FloatingActionButton` | `<button>` 56px, radius 16, primaryContainer, elevation 6 shadow, state layer on hover/press, `title` + `aria-label` from the tooltip |
 | `Material` | `Material` | box: background (surface), radius, M3 elevation shadow, bodyMedium onSurface text |
 | `InkWell` | `Semantics(container, button)` + `InkWell` when enabled | box `role=button tabindex=0`, click + Enter/Space, an ink layer *below* the child (`z-index: -1`, Flutter's hover 4%, focus 12%, highlight `#BCBCBC` 40%) |
