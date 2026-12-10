@@ -54,6 +54,8 @@ html, body { margin: 0; height: 100%; }
 .funi-icon { display: inline-flex; flex: none; align-items: center;
   justify-content: center; line-height: 1;
   color: var(--funi-icon-color, currentColor); }
+.funi-vector-shape { display: inline-flex; flex: none; line-height: 0; }
+.funi-vector-shape > svg { display: block; overflow: visible; }
 .funi-link { cursor: pointer; outline: none; }
 .funi-heading { margin: 0; font: inherit; }
 a.funi-anchor { color: inherit; text-decoration: none; cursor: pointer;

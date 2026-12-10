@@ -9,6 +9,7 @@ import 'package:funi_ui/funi_ui_renderer.dart';
 import 'package:funi_ui/funi_ui_web.dart' as funi;
 import 'package:funi_ui/link.dart' as funi;
 import 'package:funi_ui/responsive.dart' as funi;
+import 'package:funi_ui/vector_shape.dart' as funi;
 import 'package:jaspr/dom.dart' as d;
 import 'package:jaspr/jaspr.dart' as j;
 import 'package:universal_web/js_interop.dart';
@@ -411,6 +412,8 @@ j.Component _primitive(funi.PrimitiveWidget widget, funi.BuildContext context) {
       );
     case funi.Icon():
       return _icon(widget, key);
+    case funi.VectorShape():
+      return _vectorShape(widget, key);
     case funi.Image():
       final width = widget.width;
       final height = widget.height;
@@ -5192,6 +5195,51 @@ j.Component _icon(funi.Icon icon, j.Key? key) {
       else
         // Material Symbols ligature, when the page loads that font.
         j.Component.text(icon.icon?.name ?? ''),
+    ],
+  );
+}
+
+/// A [funi.VectorShape]: a box of its size holding an svg of its space
+/// with its path. The svg scales the path to the box and centers it
+/// (`xMidYMid meet`, its default) and clips nothing, as Flutter's paint.
+j.Component _vectorShape(funi.VectorShape shape, j.Key? key) {
+  final size = shape.size;
+  final label = shape.semanticLabel;
+  final fill = shape.color;
+  final stroke = shape.strokeColor;
+  final box = shape.viewBox;
+  return _element(
+    'span',
+    key: key,
+    classes: 'funi-vector-shape',
+    styles: {'width': pxCss(size.width), 'height': pxCss(size.height)},
+    attributes: label == null
+        ? {'aria-hidden': 'true'}
+        : {'role': 'img', 'aria-label': label},
+    children: [
+      // An empty space has nothing to scale: nothing drawn, as Flutter.
+      if (box.width > 0 && box.height > 0)
+        _element(
+          'svg',
+          attributes: {
+            'viewBox': '0 0 ${numberCss(box.width)} ${numberCss(box.height)}',
+            'width': '100%',
+            'height': '100%',
+          },
+          children: [
+            _element(
+              'path',
+              attributes: {'d': shape.pathData},
+              styles: {
+                'fill': fill == null ? 'none' : colorCss(fill),
+                if (stroke != null && shape.strokeWidth > 0) ...{
+                  'stroke': colorCss(stroke),
+                  'stroke-width': numberCss(shape.strokeWidth),
+                },
+              },
+            ),
+          ],
+        ),
     ],
   );
 }

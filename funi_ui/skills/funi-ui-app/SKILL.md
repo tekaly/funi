@@ -9,7 +9,8 @@ description: >-
   AppBar, Text, Text.rich, Row, Column, Container, Stack, ListView, Image,
   Opacity, Transform, DefaultTextStyle.merge, AnimatedOpacity,
   AnimatedPositioned, AnimatedScale, AnimatedSlide, findRenderObject,
-  Card, ListTile, InkWell, the buttons, MediaQuery, Clipboard, and what of
+  VectorShape (a drawing from svg path data), Card, ListTile, InkWell, the
+  buttons, MediaQuery, Clipboard, and what of
   Flutter funi does not have. Not the theme and fonts, the router and links,
   the forms, the localization nor the head of a web page: the other funi_ui
   skills cover them.
@@ -105,7 +106,8 @@ class _CounterPageState extends State<CounterPage> {
   widgets layer (framework, layout, text, painting, `MediaQuery`,
   `Localizations`, the router), as Flutter's `widgets.dart`.
 * Separate imports: `link.dart` (`Link`), `responsive.dart`
-  (`ResponsiveGrid`), `funi_ui_web.dart` (`DocumentHead`), `services.dart`
+  (`ResponsiveGrid`), `vector_shape.dart` (`VectorShape`: a drawing from
+  the data of an svg path, see below), `funi_ui_web.dart` (`DocumentHead`), `services.dart`
   (`Clipboard`), `url_launcher.dart` (`launchUrl`), `file_selector.dart`
   (`openFile`, `saveFile`, `XFile`, `XTypeGroup`), `desktop_drop.dart`
   (`DropTarget`), `gen_l10n.dart` (a tool function). A markdown text: `MarkdownBody` of package:funi_markdown.
@@ -133,7 +135,8 @@ class _CounterPageState extends State<CounterPage> {
   `MaterialApp.router`), `showDialog`, `AlertDialog`, `SnackBar`,
   `Drawer`, `BottomNavigationBar`, `TabBar`, `GridView`,
   `PageView`, `FutureBuilder`, `StreamBuilder`, `ValueListenableBuilder`,
-  `Opacity`, `Transform`, the animations, `CustomPaint`, `SafeArea`,
+  `AnimationController` and the explicit animations, `Transform.rotate`,
+  `CustomPaint` (a drawing is a `VectorShape`, below), `SafeArea`,
   `AspectRatio`, `ConstrainedBox`, `Tooltip`, `Slider`, `FocusNode`,
   `ScrollController`. Compose them from what exists (a bottom bar is a
   `Row` given to `Scaffold.bottomNavigationBar`) or keep the feature out.
@@ -276,6 +279,37 @@ class _CounterPageState extends State<CounterPage> {
   AssetImage('assets/logo.webp', package: 'my_app'))` is. Give an image its
   `width` and `height` (a failed one keeps its box, empty) and a
   `semanticLabel` (the `alt` in html).
+
+### A drawing
+
+* No `CustomPaint`. A drawing is a `VectorShape`
+  (`package:funi_ui/vector_shape.dart`, funi's own, not a Flutter name):
+  the data of one svg path (the `d` of a `<path>`) in a space of its own,
+  a fill, an outline. A `CustomPaint` in Flutter, an inline `<svg>` in
+  html.
+
+  ```dart
+  const VectorShape(
+    'M2 2V18.2L5.8 14.6L8.9 21.6L11.4 20.5L8.4 13.7H13.7Z', // a mouse arrow
+    viewBox: Size(16, 24), // the space of the path, from 0, 0
+    width: 32, // the height follows: 48
+    color: Color(0xFF1D1B20),
+    strokeColor: Color(0xFFFFFFFF),
+    strokeWidth: 1.5, // in the units of the space
+  )
+  ```
+* Its size: a `width` or a `height` alone and the other follows the
+  proportions of the space; both and it is scaled to fit, centered; none
+  and it is the size of the space.
+* No `color`: not filled. No `strokeColor`: no outline. Both are given
+  (from `Theme.of(context).colorScheme` for a themed one): it is not an
+  `Icon` and takes no `IconTheme`.
+* Nothing is clipped: an outline on an edge of the space is half outside
+  the box. One path per shape; several shapes in a `Stack`.
+* A `semanticLabel` makes it an image for a screen reader; without one it
+  is hidden from it.
+* Data that is not valid is drawn up to its first error, without an
+  exception, on both sides.
 
 ### The platform
 

@@ -410,6 +410,7 @@ Web pages (§13):
 | `Semantics` (`header`, `headingLevel`, `label`) | `Semantics` | `<h1>`..`<h6>` (`header` alone: `<h2>`), `aria-label` |
 | `DocumentHead` (`funi_ui_web.dart`) | its child, the window title (`Title`) | `Document.head`: title, description, canonical, `hreflang` alternates, robots, `meta`, Open Graph `property`, JSON-LD |
 | `ResponsiveGrid` (`responsive.dart`) | `LayoutBuilder`: the same columns, each row the `Expanded` items of a stretched `Row` in an `IntrinsicHeight` | `display: grid`, `repeat(auto-fill, minmax(min(100%, M), 1fr))`, the gaps |
+| `VectorShape` (`vector_shape.dart`) | a `CustomPaint` of the parsed path, scaled to the box and centered, filled then stroked | a box holding an inline `<svg viewBox>` with one `<path>` (`fill`, `stroke`, `stroke-width`), nothing clipped (§14.3) |
 
 `ListenableBuilder`, `ValueNotifier`, `ThemeExtension` and `ThemeMode`
 are pure funi (no primitive): the same code on both renderers, as `Form`,
@@ -1337,7 +1338,7 @@ be walked and written without a renderer.
 | Motion between two builds | `AnimatedOpacity`, `AnimatedScale`, `AnimatedSlide`, `AnimatedPositioned` (later `AnimatedContainer`, `AnimatedSwitcher`), `Curve`, `Curves` (`linear`, `ease`, `easeIn`, `easeOut`, `easeInOut`), `Cubic` | the same widgets | a css `transition` on the property, with the duration and the `cubic-bezier` of the curve (Flutter's four ease curves are the four css keywords, the same cubics) |
 | Where a widget is | the box of a keyed widget in the coordinates of an ancestor, once laid out, and a callback after the frame | `RenderBox.localToGlobal`, a post frame callback | `getBoundingClientRect`, after the build |
 | More icons | 13 Material icons for the first scene (a file manager and its share dialog) | const `IconData` | their svg paths |
-| A drawn shape, later | a vector shape: svg path data, a fill, a stroke (a mouse pointer, an icon outside the set); a small image does until then | a `CustomPaint` of the parsed path | an inline `<svg>` |
+| A drawn shape | a vector shape: svg path data, a fill, a stroke (a mouse pointer, an icon outside the set): `VectorShape`, built (§14.3) | a `CustomPaint` of the parsed path | an inline `<svg>` |
 
 **Built outside funi at first.** Two more pieces are pure Dart and need no
 renderer. The engine writes them itself, from outside, the way a renderer
@@ -1392,7 +1393,7 @@ page for the iframe) is a package on top of funi_ui, not part of it.
 `AnimatedOpacity`, `AnimatedPositioned`, `Curve`, `Cubic`, `Curves`,
 `findRenderObject` with `RenderBox`, `WidgetsBinding.addPostFrameCallback`,
 then `AnimatedScale`, `AnimatedSlide` and `DefaultTextStyle.merge` (§5).
-Not yet: the icons, a drawn shape.
+Not yet: the icons. The drawn shape came next (§14.3).
 
 `DefaultTextStyle` has its merging form only: html inherits a text style
 field by field, which is what `DefaultTextStyle.merge` does in Flutter; the
@@ -1480,10 +1481,61 @@ today, so none blocks:
 | Keys on a group of controls (arrows, space) | `Focus(onKeyEvent:)` or `CallbackShortcuts` | a `keydown` listener on the box | the buttons, reached by Tab |
 | A subtree hidden from a screen reader | `ExcludeSemantics` | `aria-hidden="true"` | a `Semantics` label on the scene, its texts still read one by one |
 | A text said when it changes | `Semantics(liveRegion: true)` | `aria-live="polite"` | nothing: a new caption is not announced |
-| A drawn shape (the last line of the table of §14) | a `CustomPaint` of a path | an inline `<svg>` | a round dot for the pointer |
+
+The drawn shape, first in this list, is built: §14.3.
 
 One thing a recorder needs from the host without a renderer, learnt on the
 way: it must be able to build **one composed widget at a time**, not only
 down to the next primitive. A recorder that writes some widgets itself (a
 marker around a target) has to see each widget a composed one builds, and
 a marker returned at the top of a `build` is otherwise skipped.
+
+### 14.3 Built: a drawn shape (2026-12-10)
+
+`VectorShape` (`vector_shape.dart`), funi's own and not a Flutter name: the
+data of one svg path (the `d` of a `<path>`) in a space of its own
+(`viewBox`, from 0, 0), a fill (`color`), an outline (`strokeColor`, and
+`strokeWidth` in the units of the space), a `semanticLabel`. Its box: a
+`width` or a `height` alone and the other follows the proportions of the
+space; both and the shape is scaled to fit and centered; none and it is the
+size of the space.
+
+```dart
+import 'package:funi_ui/vector_shape.dart';
+
+const VectorShape(
+  'M2 2V18.2L5.8 14.6L8.9 21.6L11.4 20.5L8.4 13.7H13.7Z', // a mouse arrow
+  viewBox: Size(16, 24),
+  color: Color(0xFF1D1B20),
+  strokeColor: Color(0xFFFFFFFF),
+  strokeWidth: 1.5,
+)
+```
+
+| | Flutter | html |
+|---|---|---|
+| Drawn by | a `CustomPaint`: the path read by package:path_parsing (kept by its data), moved and scaled, filled then stroked | a `span` of the size holding an inline `<svg viewBox>` with one `<path>` (`fill`, `stroke`, `stroke-width`) |
+| Its box, for `findRenderObject` | the `CustomPaint` | the `span`: an svg element has no `offsetWidth` to measure |
+| What goes past its box (half of an outline on an edge) | painted, not clipped | `overflow: visible` on the svg |
+| A label | `Semantics(image: true)` | `role="img"` and `aria-label`; `aria-hidden` without one |
+| Data that is not valid | drawn up to its first error, no exception | the same, as svg says |
+| A space of no width or no height | nothing drawn | no svg in the box |
+
+The defaults of the two sides are the same and none can be changed: the non
+zero fill rule, miter joins (limit 4), butt caps.
+
+Tested on both sides with the same shapes and the same points of their
+boxes (a width alone, both sizes, an outline, relative commands and an arc,
+invalid data, a change, a label, its measured box). Flutter: what is
+painted, and the pixels of a capture (the fill, the outline above it, an
+outline of 2 in a space scaled by 2.5 being 5 wide). html: what the page
+finds at a point (`elementFromPoint`) and the computed style of the path.
+
+Limits:
+
+- One path, one fill, one outline: no gradient, no dash, no second path
+  (a `Stack` of shapes does it).
+- It is not an icon: it is not in `Icons` and takes no `IconTheme`; its
+  colors are given.
+- An outline is centered on the path: on an edge of the space, half of it
+  is outside the box.

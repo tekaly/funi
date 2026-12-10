@@ -58,6 +58,9 @@ Two runner apps next to it, one line each, run it:
 - `link.dart`: `Link`, as url_launcher's.
 - `responsive.dart`: `ResponsiveGrid`, a layout both renderers give
   without script.
+- `vector_shape.dart`: `VectorShape`, a drawing from the data of an svg
+  path (a fill, an outline): a `CustomPaint` in Flutter, an inline `<svg>`
+  in html.
 
 `LayoutBuilder` (widgets layer) is exact in Flutter but **only an
 approximation in html**: the page measures the box and builds again,

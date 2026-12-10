@@ -20,6 +20,8 @@ dependencies:
   # 0.8 until file_selector takes cross_file 0.4 (desktop_drop 0.9 does).
   desktop_drop: ">=0.8.4"
   file_selector: ">=1.1.0"
+  # funi's VectorShape: the data of an svg path read into a Path.
+  path_parsing: ">=1.1.0"
   funi_ui:
     # Git, not a path: a consumer taking this package from git gets the
     # same funi_ui (the workspace member still wins here).

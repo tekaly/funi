@@ -161,6 +161,118 @@ class Image extends PrimitiveWidget {
   final String? semanticLabel;
 }
 
+/// A shape drawn from the data of an svg path, filled and outlined: what
+/// no icon of the set draws (a mouse pointer, a mark of one color, an icon
+/// of another set). funi's own, Flutter has no such widget.
+///
+/// ```dart
+/// const VectorShape(
+///   'M2 2v16l4-4 3 7 3-1-3-7h5z',
+///   viewBox: Size(16, 24),
+///   color: Color(0xFF202020),
+///   strokeColor: Color(0xFFFFFFFF),
+///   strokeWidth: 1.5,
+/// )
+/// ```
+///
+/// [pathData] is the `d` of an svg `<path>`, every command of it (the
+/// relative ones, the arcs), in the units of [viewBox], which starts at
+/// 0, 0. The shape is scaled to its box ([size]) keeping its proportions
+/// and centered in it, as svg does by default. Nothing is clipped: an
+/// outline may go past the box.
+///
+/// jaspr: an inline `<svg>` with one `<path>`. Flutter: a `CustomPaint`
+/// of the parsed path. Data that is not valid is drawn up to its first
+/// error on both.
+class VectorShape extends PrimitiveWidget {
+  /// Creates the shape of [pathData], drawn in a space of [viewBox].
+  const VectorShape(
+    this.pathData, {
+    super.key,
+    required this.viewBox,
+    this.width,
+    this.height,
+    this.color,
+    this.strokeColor,
+    this.strokeWidth = 1,
+    this.semanticLabel,
+  }) : assert(strokeWidth >= 0, 'strokeWidth >= 0');
+
+  /// The path, as the `d` of an svg `<path>`: `M2 2L10 10H2Z`.
+  final String pathData;
+
+  /// The size of the space [pathData] is written in, from 0, 0: the
+  /// `viewBox` of an svg (`Size(24, 24)` for `0 0 24 24`).
+  final Size viewBox;
+
+  /// The width of the box. Null: the one that keeps the proportions of
+  /// [viewBox] for [height], the width of [viewBox] when both are null.
+  final double? width;
+
+  /// The height of the box. Null: the one that keeps the proportions of
+  /// [viewBox] for [width], the height of [viewBox] when both are null.
+  final double? height;
+
+  /// The color the shape is filled with (the inside of its path, by the
+  /// non zero rule); not filled when null.
+  final Color? color;
+
+  /// The color of the outline, a line centered on the path; none when
+  /// null.
+  final Color? strokeColor;
+
+  /// The width of the outline, in the units of [viewBox]: it is scaled
+  /// with the shape.
+  final double strokeWidth;
+
+  /// The description read by screen readers; hidden from them when null.
+  final String? semanticLabel;
+
+  /// The size of the box: [width] and [height], the one that is null
+  /// following the proportions of [viewBox].
+  Size get size {
+    final width = this.width;
+    final height = this.height;
+    if (width != null && height != null) {
+      return Size(width, height);
+    }
+    if (width != null) {
+      return Size(
+        width,
+        viewBox.width > 0 ? width * viewBox.height / viewBox.width : 0,
+      );
+    }
+    if (height != null) {
+      return Size(
+        viewBox.height > 0 ? height * viewBox.width / viewBox.height : 0,
+        height,
+      );
+    }
+    return viewBox;
+  }
+
+  /// How much the shape is scaled from the units of [viewBox] to fit
+  /// [size]: the smaller of the two ratios, 0 for an empty [viewBox].
+  double get scale {
+    if (viewBox.width <= 0 || viewBox.height <= 0) {
+      return 0;
+    }
+    final size = this.size;
+    return math.min(size.width / viewBox.width, size.height / viewBox.height);
+  }
+
+  /// Where the 0, 0 of [viewBox] is in the box: the shape, once scaled,
+  /// is centered in it.
+  Offset get origin {
+    final size = this.size;
+    final scale = this.scale;
+    return Offset(
+      (size.width - viewBox.width * scale) / 2,
+      (size.height - viewBox.height * scale) / 2,
+    );
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Layout.
 

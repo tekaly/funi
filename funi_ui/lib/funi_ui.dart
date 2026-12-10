@@ -92,6 +92,7 @@ export 'src/primitives.dart'
         TextButton,
         TextField,
         ToggleListTile,
+        VectorShape,
         resolveCheckboxColors,
         resolveChipStyle,
         resolveRadioColors,

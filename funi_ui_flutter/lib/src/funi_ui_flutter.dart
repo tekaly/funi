@@ -15,7 +15,9 @@ import 'package:funi_ui/funi_ui_renderer.dart';
 import 'package:funi_ui/funi_ui_web.dart' as funi;
 import 'package:funi_ui/link.dart' as funi;
 import 'package:funi_ui/responsive.dart' as funi;
+import 'package:funi_ui/vector_shape.dart' as funi;
 import 'package:material_ui/material_ui.dart' as m;
+import 'package:path_parsing/path_parsing.dart' as pp;
 import 'package:tekartik_app_flutter_common_web_utils/url_strategy.dart' as web;
 import 'package:url_launcher/link.dart' as ul;
 import 'package:url_launcher/url_launcher.dart' as ul;
@@ -235,6 +237,126 @@ class FuniWidget extends m.StatelessWidget {
   }
 }
 
+/// A [funi.VectorShape]: a box of its size painted with its path, read by
+/// screen readers as an image when it has a label.
+m.Widget _vectorShape(funi.VectorShape shape, m.Key? key) {
+  final size = shape.size;
+  final label = shape.semanticLabel;
+  final paint = m.CustomPaint(
+    key: label == null ? key : null,
+    size: m.Size(size.width, size.height),
+    painter: _VectorShapePainter(shape),
+  );
+  return label == null
+      ? paint
+      : m.Semantics(key: key, label: label, image: true, child: paint);
+}
+
+/// The paths read from svg path data, by their data: a shape is built at
+/// each build of its parent, its data is read once.
+final _vectorPaths = <String, m.Path>{};
+
+/// The path of [data], the `d` of an svg path; up to its first error when
+/// it is not valid, as a browser draws it.
+m.Path _vectorPath(String data) {
+  final cached = _vectorPaths[data];
+  if (cached != null) {
+    return cached;
+  }
+  final path = m.Path();
+  try {
+    pp.writeSvgPathDataToPath(data, _PathWriter(path));
+  } on StateError {
+    // What was read before the error stays in the path.
+  }
+  if (_vectorPaths.length >= 200) {
+    _vectorPaths.remove(_vectorPaths.keys.first);
+  }
+  return _vectorPaths[data] = path;
+}
+
+/// Writes the commands of an svg path to a Flutter [m.Path].
+class _PathWriter extends pp.PathProxy {
+  _PathWriter(this.path);
+
+  final m.Path path;
+
+  @override
+  void moveTo(double x, double y) => path.moveTo(x, y);
+
+  @override
+  void lineTo(double x, double y) => path.lineTo(x, y);
+
+  @override
+  void cubicTo(
+    double x1,
+    double y1,
+    double x2,
+    double y2,
+    double x3,
+    double y3,
+  ) => path.cubicTo(x1, y1, x2, y2, x3, y3);
+
+  @override
+  void close() => path.close();
+}
+
+/// Paints a [funi.VectorShape]: its path scaled to the box and centered,
+/// filled then outlined, as an svg `<path>` is.
+class _VectorShapePainter extends m.CustomPainter {
+  _VectorShapePainter(this.shape);
+
+  final funi.VectorShape shape;
+
+  @override
+  void paint(m.Canvas canvas, m.Size size) {
+    // The box may differ from the shape's own (a parent forcing a size):
+    // fitted to the box it is given.
+    final box = shape.viewBox;
+    if (box.width <= 0 || box.height <= 0) {
+      return;
+    }
+    final scaleX = size.width / box.width;
+    final scaleY = size.height / box.height;
+    final scale = scaleX < scaleY ? scaleX : scaleY;
+    if (scale <= 0) {
+      return;
+    }
+    final path = _vectorPath(shape.pathData);
+    canvas.save();
+    canvas.translate(
+      (size.width - box.width * scale) / 2,
+      (size.height - box.height * scale) / 2,
+    );
+    canvas.scale(scale, scale);
+    final fill = shape.color;
+    if (fill != null) {
+      canvas.drawPath(path, m.Paint()..color = flutterColor(fill));
+    }
+    final stroke = shape.strokeColor;
+    if (stroke != null && shape.strokeWidth > 0) {
+      canvas.drawPath(
+        path,
+        m.Paint()
+          ..style = m.PaintingStyle.stroke
+          ..strokeWidth = shape.strokeWidth
+          ..color = flutterColor(stroke),
+      );
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_VectorShapePainter oldDelegate) {
+    final old = oldDelegate.shape;
+    return old.pathData != shape.pathData ||
+        old.viewBox != shape.viewBox ||
+        old.color != shape.color ||
+        old.strokeColor != shape.strokeColor ||
+        old.strokeWidth != shape.strokeWidth;
+  }
+}
+
 /// The rows of a [funi.ResponsiveGrid] [width] wide: the columns of css
 /// grid's auto-fill, the items of a row stretched to its tallest.
 m.Widget _responsiveGrid(funi.ResponsiveGrid grid, double width) {
@@ -346,6 +468,7 @@ m.Widget _primitive(funi.PrimitiveWidget widget) {
       color: flutterColorOrNull(widget.color),
       semanticLabel: widget.semanticLabel,
     ),
+    funi.VectorShape() => _vectorShape(widget, key),
     funi.Image() => m.Image(
       image: flutterImageProvider(widget.image),
       key: key,

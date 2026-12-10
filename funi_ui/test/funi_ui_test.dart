@@ -1,4 +1,5 @@
 import 'package:funi_ui/funi_ui_material.dart';
+import 'package:funi_ui/vector_shape.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -178,6 +179,38 @@ void main() {
       0,
     );
     expect(const ListView().itemBuilder, isNull);
+  });
+
+  test('VectorShape: its box, its scale, where its space starts', () {
+    const path = 'M0 0H24V12Z';
+    const box = Size(24, 12);
+    // Neither size: the space itself.
+    const plain = VectorShape(path, viewBox: box);
+    expect(plain.size, box);
+    expect(plain.scale, 1);
+    expect(plain.origin, Offset.zero);
+    expect(plain.strokeWidth, 1);
+    expect(plain.color, isNull);
+    // One size: the other keeps the proportions.
+    const wide = VectorShape(path, viewBox: box, width: 48);
+    expect(wide.size, const Size(48, 24));
+    expect(wide.scale, 2);
+    const tall = VectorShape(path, viewBox: box, height: 6);
+    expect(tall.size, const Size(12, 6));
+    expect(tall.scale, 0.5);
+    // Both: scaled to fit, centered.
+    const square = VectorShape(path, viewBox: box, width: 60, height: 60);
+    expect(square.size, const Size(60, 60));
+    expect(square.scale, 2.5);
+    expect(square.origin, const Offset(0, 15));
+    const flat = VectorShape(path, viewBox: box, width: 60, height: 10);
+    expect(flat.scale, closeTo(10 / 12, 1e-9));
+    expect(flat.origin.dx, closeTo(20, 1e-9));
+    expect(flat.origin.dy, 0);
+    // An empty space draws nothing and divides nothing.
+    const empty = VectorShape(path, viewBox: Size.zero, width: 10);
+    expect(empty.size, const Size(10, 0));
+    expect(empty.scale, 0);
   });
 }
 
