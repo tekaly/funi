@@ -1000,6 +1000,52 @@ funi:
     expect('aria-live='.allMatches(html), hasLength(1));
   });
 
+  test('focusNode: the same button, the same ink well in the page', () async {
+    funi.Widget controls(funi.FocusNode? node) => funi.Column(
+      children: [
+        funi.TextButton(
+          focusNode: node,
+          onPressed: () {},
+          child: const funi.Text('a'),
+        ),
+        funi.TextButton(
+          focusNode: node == null ? null : funi.FocusNode(),
+          onPressed: () {},
+          onLongPress: () {},
+          child: const funi.Text('long'),
+        ),
+        funi.IconButton(
+          focusNode: node == null ? null : funi.FocusNode(),
+          onPressed: () {},
+          tooltip: 'More',
+          icon: const funi.Text('i'),
+        ),
+        funi.InkWell(
+          focusNode: node == null ? null : funi.FocusNode(),
+          onTap: () {},
+          child: const funi.Text('ink'),
+        ),
+        // Not to be pressed: a box without a tabindex, with a node too.
+        funi.InkWell(
+          focusNode: node == null ? null : funi.FocusNode(),
+          child: const funi.Text('still'),
+        ),
+      ],
+    );
+    final node = funi.FocusNode();
+    final plain = await renderFuniPage(funi.MaterialApp(home: controls(null)));
+    final focusable = await renderFuniPage(
+      funi.MaterialApp(home: controls(node)),
+    );
+    expect(focusable, plain);
+    expect('<button '.allMatches(plain), hasLength(3));
+    expect('role="button"'.allMatches(plain), hasLength(1));
+    // On a server no control has the focus, asking for it does nothing.
+    node.requestFocus();
+    expect([node.hasFocus, node.hasPrimaryFocus], [false, false]);
+    node.dispose();
+  });
+
   test(
     'CallbackShortcuts: a box around its child; no motion to read',
     () async {

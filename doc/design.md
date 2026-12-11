@@ -411,6 +411,7 @@ Web pages (§13):
 | `Semantics` (`container`, `header`, `headingLevel`, `label`, `image`, `liveRegion`) | `Semantics` | `<h1>`..`<h6>` (`header` alone: `<h2>`), `aria-label`, `role="img"`, `aria-live="polite"` with `aria-atomic`; nothing for `container`, an element is apart already |
 | `ExcludeSemantics` (§14.4) | `ExcludeSemantics` | a box with `aria-hidden="true"` |
 | `ExcludeFocus` (§14.5) | `ExcludeFocus` | a box with `inert`: the pointer and the screen readers go with the focus |
+| `FocusNode`, the `focusNode` of the buttons, `IconButton` and `InkWell` (§14.6) | a `FocusNode` of Flutter for each | the element of the control: `focus()`, `document.activeElement`, its `focus` and `blur` events; nothing added to the page |
 | `CallbackShortcuts` (`SingleActivator`; `LogicalKeyboardKey` of `services.dart`; §14.4) | `CallbackShortcuts` | a box with a `keydown` listener (and a `keyup` one, for the space bar of a button) |
 | `DocumentHead` (`funi_ui_web.dart`) | its child, the window title (`Title`) | `Document.head`: title, description, canonical, `hreflang` alternates, robots, `meta`, Open Graph `property`, JSON-LD |
 | `ResponsiveGrid` (`responsive.dart`) | `LayoutBuilder`: the same columns, each row the `Expanded` items of a stretched `Row` in an `IntrinsicHeight` | `display: grid`, `repeat(auto-fill, minmax(min(100%, M), 1fr))`, the gaps |
@@ -757,8 +758,8 @@ Limits seen so far:
    form (autofill, `Radio`, the list tiles with a control, `FilterChip`
    and `ChoiceChip`, `DropdownButtonFormField`; §3); the date and time
    pickers (§3, with a modal host in html); `DropdownMenu` (§3). Next:
-   Slider, SegmentedButton, `FocusNode` and focus traversal, input
-   formatters.*
+   Slider, SegmentedButton, `focusNode` on the fields and focus
+   traversal, input formatters.*
 3. **Navigation**: Navigator push/pop and named routes, mapped to the url on
    the web (hash or path, jaspr_router) and to Flutter's Navigator; dialogs,
    SnackBar; `Link` / url_launcher. *Started 2026-12-03:
@@ -1599,10 +1600,10 @@ of the Flutter renderer checks each against Flutter's own.
 
 Limits:
 
-- The focus is not given: nothing is focused for you, and funi has no
-  `Focus` nor `FocusNode` yet. Tab reaches a button. A click gives a
-  button the focus in most browsers, never with Flutter: after a click
-  there, the keys wait for a Tab.
+- The focus is not given by the box: nothing is focused for you. Tab
+  reaches a button. A click gives a button the focus in most browsers,
+  never with Flutter: after a click there, the keys wait for a Tab,
+  unless the press gives the focus itself (a `FocusNode`, §14.6).
 - Bind keys the controls below can do without. The space bar and Enter are
   how a keyboard presses a button: bound on a box of buttons, they press
   none.
@@ -1686,3 +1687,70 @@ with Flutter a tap in it presses and its semantics node is there; in
 Chrome what a pointer finds at the middle of a button in it is not in the
 box. Tried once with a real Tab key in headless Chrome driven from
 outside: three buttons drawn in such a box are passed over.
+
+### 14.6 Built: giving the focus (2026-12-10)
+
+`FocusNode`, Flutter's name, and a `focusNode` on the buttons
+(`TextButton`, `ElevatedButton`, `FilledButton`, `OutlinedButton`), on
+`IconButton` and on `InkWell`: `requestFocus()`, `unfocus()`, `hasFocus`,
+`hasPrimaryFocus`, listeners, `dispose()`.
+
+```dart
+final _next = FocusNode(); // in a State, disposed with it
+
+IconButton(
+  focusNode: _next,
+  onPressed: () {
+    _next.requestFocus(); // the keys bound around work after a click
+    next();
+  },
+  icon: const Icon(Icons.chevron_right),
+)
+```
+
+| | Flutter | html |
+|---|---|---|
+| The node | a `FocusNode` of Flutter for each funi node, given to the widget, disposed with it | the element of the control, found below a component that adds nothing to the page |
+| `requestFocus()` | the same; given at the next frame | `element.focus()`, given at once; asked before the element is in the page, after the frame |
+| `hasFocus`, `hasPrimaryFocus` | the same | `document.activeElement` is in, or is, the element |
+| A listener | told by Flutter's node | told on the `focus` and `blur` of the element |
+| What cannot be pressed, or is in an `ExcludeFocus` | not given the focus | the same: `focus()` does nothing there |
+| Asked before a control has the node | given when one does | the same |
+
+What it is for: keys bound around controls (§14.4) work only when one of
+them has the focus, and a click does not give it with Flutter, nor in
+every browser. A press that calls `requestFocus()` on the node of its
+control gives it on both. And a control turned off loses the focus: code
+hands it to another one first.
+
+Differences:
+
+- **When it is given.** With Flutter at the next frame: `hasFocus` is
+  still false right after `requestFocus()`. In html at once. Do not read
+  it in the same turn.
+- **A listener.** A browser sends no `blur` when a control loses the
+  focus by being turned off or removed; Flutter tells. `hasFocus` is
+  right on both.
+- **What shows.** Each side decides whether a control focused by code
+  looks focused: Flutter by its highlight mode (the last input, mouse and
+  keys or touch), a browser by `:focus-visible`, which funi's css uses
+  (after a key, as a rule). Not covered by a test.
+
+Not built:
+
+- The `Focus` widget (a box that takes the focus, `onFocusChange`). A box
+  with a `tabindex` takes the focus at any click in it in a browser,
+  never with Flutter: a mapping to decide when a use asks for it.
+- `autofocus` on the buttons (a `requestFocus()` in `initState` does it),
+  `focusNode` on the fields (`TextField` has `autofocus`), `FocusScope`,
+  the order of Tab.
+
+Tested on both sides with the same scenarios: the focus given to a text
+button, an icon button and an ink well, the keys of the box around
+following; what a listener sees; taken away; not given to a button that
+cannot be pressed nor in an `ExcludeFocus`; asked before its button is
+there; a node moved from a button to another. On the VM, the page is the
+same with and without a node. Tried with real keys in headless Chrome
+driven from outside: a button turned off while it had the focus, the
+focus handed to the next one by code first, the keys bound around still
+work (before, the focus went to the body and they stopped).

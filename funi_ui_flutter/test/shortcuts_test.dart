@@ -1,6 +1,7 @@
 // CallbackShortcuts with Flutter (its own `CallbackShortcuts`): what
 // funi_ui_jaspr's shortcuts_browser_test.dart expects of a keydown
-// listener, the same scenarios. Then ExcludeFocus, Flutter's own too.
+// listener, the same scenarios. Then ExcludeFocus and FocusNode,
+// Flutter's own too.
 import 'dart:ui' show SemanticsAction;
 
 import 'package:flutter/services.dart' as sv;
@@ -120,6 +121,91 @@ class _ExcluderState extends funi.State<_Excluder> {
       funi.TextButton(
         onPressed: () => setState(() => _excluding = !_excluding),
         child: const funi.Text('toggle'),
+      ),
+    ],
+  );
+}
+
+/// A text button, an icon button, an ink well and a button that cannot be
+/// pressed, with a focus node each, in a box of shortcuts.
+funi.Widget _nodes({
+  funi.FocusNode? one,
+  funi.FocusNode? two,
+  funi.FocusNode? ink,
+  funi.FocusNode? off,
+  funi.FocusNode? excluded,
+}) => funi.MaterialApp(
+  home: funi.Scaffold(
+    body: funi.CallbackShortcuts(
+      bindings: {
+        const funi.SingleActivator(funi.LogicalKeyboardKey.arrowRight): () =>
+            _log.add('right'),
+      },
+      child: funi.Column(
+        children: [
+          funi.TextButton(
+            focusNode: one,
+            onPressed: () => _log.add('press one'),
+            child: const funi.Text('one'),
+          ),
+          funi.IconButton(
+            focusNode: two,
+            onPressed: () => _log.add('press two'),
+            icon: const funi.Text('two'),
+          ),
+          funi.InkWell(
+            focusNode: ink,
+            onTap: () => _log.add('press ink'),
+            child: const funi.Text('ink'),
+          ),
+          funi.FilledButton(
+            focusNode: off,
+            onPressed: null,
+            child: const funi.Text('off'),
+          ),
+          funi.ExcludeFocus(
+            child: funi.TextButton(
+              focusNode: excluded,
+              onPressed: () => _log.add('press excluded'),
+              child: const funi.Text('excluded'),
+            ),
+          ),
+        ],
+      ),
+    ),
+  ),
+);
+
+/// Two buttons and one focus node, on the first one, then on the second
+/// one when "move" is pressed.
+class _Mover extends funi.StatefulWidget {
+  const _Mover(this.node);
+
+  final funi.FocusNode node;
+
+  @override
+  funi.State<_Mover> createState() => _MoverState();
+}
+
+class _MoverState extends funi.State<_Mover> {
+  var _moved = false;
+
+  @override
+  funi.Widget build(funi.BuildContext context) => funi.Column(
+    children: [
+      funi.TextButton(
+        focusNode: _moved ? null : widget.node,
+        onPressed: () {},
+        child: const funi.Text('one'),
+      ),
+      funi.TextButton(
+        focusNode: _moved ? widget.node : null,
+        onPressed: () {},
+        child: const funi.Text('two'),
+      ),
+      funi.TextButton(
+        onPressed: () => setState(() => _moved = !_moved),
+        child: const funi.Text('move'),
       ),
     ],
   );
@@ -342,6 +428,125 @@ void main() {
     expect(node.label, 'two');
     expect(node.hasAction(SemanticsAction.tap), isTrue);
     handle.dispose();
+  });
+
+  testWidgets('FocusNode: the focus given by code, the keys follow', (
+    tester,
+  ) async {
+    final one = funi.FocusNode();
+    final two = funi.FocusNode();
+    final ink = funi.FocusNode();
+    await tester.pumpWidget(
+      funiUiFlutter.widget(_nodes(one: one, two: two, ink: ink)),
+    );
+    // What its listeners see of the focus of "one", each time they are
+    // told.
+    final seen = <bool>[];
+    one.addListener(() {
+      if (seen.isEmpty || seen.last != one.hasFocus) {
+        seen.add(one.hasFocus);
+      }
+    });
+    expect([one.hasFocus, two.hasFocus, ink.hasFocus], [false, false, false]);
+    await tester.sendKeyEvent(sv.LogicalKeyboardKey.arrowRight);
+    expect(_log, isEmpty);
+    // Given: the keys of the box around are its keys, the space bar
+    // presses it.
+    one.requestFocus();
+    await tester.pump();
+    expect(_focused(tester, 'one'), isTrue);
+    expect([one.hasFocus, one.hasPrimaryFocus], [true, true]);
+    await tester.sendKeyEvent(sv.LogicalKeyboardKey.arrowRight);
+    await tester.sendKeyEvent(sv.LogicalKeyboardKey.space);
+    await tester.pumpAndSettle();
+    expect(_log, ['right', 'press one']);
+    // To an icon button, to an ink well: the one before loses it.
+    two.requestFocus();
+    await tester.pump();
+    expect(_focused(tester, 'two'), isTrue);
+    expect([one.hasFocus, two.hasFocus], [false, true]);
+    expect(seen, [true, false]);
+    ink.requestFocus();
+    await tester.pump();
+    expect(_focused(tester, 'ink'), isTrue);
+    expect(
+      [two.hasFocus, ink.hasFocus, ink.hasPrimaryFocus],
+      [false, true, true],
+    );
+    await tester.sendKeyEvent(sv.LogicalKeyboardKey.arrowRight);
+    expect(_log, ['right', 'press one', 'right']);
+    // Taken away: no control has it, the keys of the box do nothing.
+    ink.unfocus();
+    await tester.pump();
+    expect([one.hasFocus, two.hasFocus, ink.hasFocus], [false, false, false]);
+    await tester.sendKeyEvent(sv.LogicalKeyboardKey.arrowRight);
+    expect(_log, ['right', 'press one', 'right']);
+    // The page gone, then the nodes.
+    await tester.pumpWidget(const m.SizedBox());
+    one.dispose();
+    two.dispose();
+    ink.dispose();
+  });
+
+  testWidgets('FocusNode: not given to what cannot be pressed, nor in an '
+      'ExcludeFocus', (tester) async {
+    final one = funi.FocusNode();
+    final off = funi.FocusNode();
+    final excluded = funi.FocusNode();
+    await tester.pumpWidget(
+      funiUiFlutter.widget(_nodes(one: one, off: off, excluded: excluded)),
+    );
+    one.requestFocus();
+    await tester.pump();
+    off.requestFocus();
+    await tester.pump();
+    expect([one.hasFocus, off.hasFocus], [true, false]);
+    excluded.requestFocus();
+    await tester.pump();
+    expect([one.hasFocus, excluded.hasFocus], [true, false]);
+    await tester.pumpWidget(const m.SizedBox());
+    one.dispose();
+    off.dispose();
+    excluded.dispose();
+  });
+
+  testWidgets('FocusNode: asked before its button is there, given when it is', (
+    tester,
+  ) async {
+    final two = funi.FocusNode();
+    two.requestFocus();
+    expect(two.hasFocus, isFalse);
+    await tester.pumpWidget(funiUiFlutter.widget(_nodes(two: two)));
+    await tester.pump();
+    expect(_focused(tester, 'two'), isTrue);
+    expect(two.hasFocus, isTrue);
+    await tester.pumpWidget(const m.SizedBox());
+    two.dispose();
+  });
+
+  testWidgets('FocusNode: moved to another button, the one that has it now', (
+    tester,
+  ) async {
+    final node = funi.FocusNode();
+    await tester.pumpWidget(
+      funiUiFlutter.widget(funi.MaterialApp(home: _Mover(node))),
+    );
+    node.requestFocus();
+    await tester.pump();
+    expect(_focused(tester, 'one'), isTrue);
+    await tester.tap(find.text('move'));
+    await tester.pumpAndSettle();
+    node.requestFocus();
+    await tester.pump();
+    expect(_focused(tester, 'two'), isTrue);
+    expect(node.hasFocus, isTrue);
+    await tester.tap(find.text('move'));
+    await tester.pumpAndSettle();
+    node.requestFocus();
+    await tester.pump();
+    expect(_focused(tester, 'one'), isTrue);
+    await tester.pumpWidget(const m.SizedBox());
+    node.dispose();
   });
 
   test('the keys funi knows are keys of Flutter, of the same name', () {

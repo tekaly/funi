@@ -10,7 +10,7 @@ description: >-
   Opacity, Transform, DefaultTextStyle.merge, AnimatedOpacity,
   AnimatedPositioned, AnimatedScale, AnimatedSlide, findRenderObject,
   VectorShape (a drawing from svg path data), Card, ListTile, InkWell, the
-  buttons, CallbackShortcuts (keys), ExcludeFocus, Semantics and
+  buttons, CallbackShortcuts (keys), FocusNode, ExcludeFocus, Semantics and
   ExcludeSemantics,
   MediaQuery (less motion asked by the system), Clipboard, and what of
   Flutter funi does not have. Not the theme and fonts, the router and links,
@@ -140,8 +140,8 @@ class _CounterPageState extends State<CounterPage> {
   `AnimationController` and the explicit animations, `Transform.rotate`,
   `CustomPaint` (a drawing is a `VectorShape`, below), `SafeArea`,
   `AspectRatio`, `ConstrainedBox`, `Tooltip`, `Slider`, `Focus`,
-  `FocusNode`, `Shortcuts` and `Actions` (keys are a
-  `CallbackShortcuts`, below), `MergeSemantics`,
+  `FocusScope`, `Shortcuts` and `Actions` (keys are a
+  `CallbackShortcuts`, the focus a `FocusNode`, below), `MergeSemantics`,
   `ScrollController`. Compose them from what exists (a bottom bar is a
   `Row` given to `Scaffold.bottomNavigationBar`) or keep the feature out.
 
@@ -287,10 +287,10 @@ class _CounterPageState extends State<CounterPage> {
   `package:funi_ui/services.dart`: the space bar, the digits, the letters,
   `backspace`, `tab`, `enter`, `escape`, `delete`, the four arrows, `home`,
   `end`, `pageUp`, `pageDown`.
-* The focus must already be in the child: there is no `Focus`, no
-  `FocusNode`, no `autofocus` on a box. Tab reaches a button; a click
-  focuses a button in most browsers, never with Flutter. Do not make a
-  feature depend on keys alone.
+* The focus must be in the child, on a button. Tab reaches a button; a
+  click focuses a button in most browsers, never with Flutter: give it
+  from the press (a `FocusNode`, below). Do not make a feature depend on
+  keys alone.
 * A binding takes its key from the controls below. Never bind the space
   bar or Enter around buttons (they are how a keyboard presses one), nor
   a key a text field below needs.
@@ -302,6 +302,16 @@ class _CounterPageState extends State<CounterPage> {
   stay. So use it for what is shown and not used (buttons drawn in a
   picture), with an `IgnorePointer` and an `ExcludeSemantics` around to
   get the same on both. Never around something to click or to read.
+* A `FocusNode` gives the focus from code. Make it in a `State` and
+  dispose it there; give it to the `focusNode` of a button, an
+  `IconButton` or an `InkWell`. `node.requestFocus()` in the press of
+  that control makes the keys bound around it work after a click, on
+  both renderers. A control that is turned off loses the focus: hand it
+  to another one first (`other.requestFocus()`). `hasFocus` tells whether
+  the control has it; with Flutter it is given at the next frame, so do
+  not read it right after asking. A node is for one control at a time.
+  Not there: `focusNode` on the fields, `autofocus` on the buttons, the
+  `Focus` widget.
 
 ### Screen readers
 

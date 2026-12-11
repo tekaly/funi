@@ -20,6 +20,7 @@ sealed class ButtonStyleButton extends PrimitiveWidget {
     this.style,
     this.icon,
     this.iconAlignment,
+    this.focusNode,
     required this.child,
   });
 
@@ -39,6 +40,10 @@ sealed class ButtonStyleButton extends PrimitiveWidget {
 
   /// Where [icon] goes (the start by default).
   final IconAlignment? iconAlignment;
+
+  /// The node of its focus, to give it the focus from code
+  /// ([FocusNode.requestFocus]) and to know when it has it.
+  final FocusNode? focusNode;
 
   /// The label.
   final Widget? child;
@@ -149,6 +154,7 @@ class TextButton extends ButtonStyleButton {
     required super.onPressed,
     super.onLongPress,
     super.style,
+    super.focusNode,
     required super.child,
   });
 
@@ -159,6 +165,7 @@ class TextButton extends ButtonStyleButton {
     required super.onPressed,
     super.onLongPress,
     super.style,
+    super.focusNode,
     required Widget super.icon,
     required Widget label,
     super.iconAlignment,
@@ -229,6 +236,7 @@ class ElevatedButton extends ButtonStyleButton {
     required super.onPressed,
     super.onLongPress,
     super.style,
+    super.focusNode,
     required super.child,
   });
 
@@ -238,6 +246,7 @@ class ElevatedButton extends ButtonStyleButton {
     required super.onPressed,
     super.onLongPress,
     super.style,
+    super.focusNode,
     required Widget super.icon,
     required Widget label,
     super.iconAlignment,
@@ -309,6 +318,7 @@ class FilledButton extends ButtonStyleButton {
     required super.onPressed,
     super.onLongPress,
     super.style,
+    super.focusNode,
     required super.child,
   }) : _variant = _FilledButtonVariant.filled;
 
@@ -318,6 +328,7 @@ class FilledButton extends ButtonStyleButton {
     required super.onPressed,
     super.onLongPress,
     super.style,
+    super.focusNode,
     required Widget super.icon,
     required Widget label,
     super.iconAlignment,
@@ -330,6 +341,7 @@ class FilledButton extends ButtonStyleButton {
     required super.onPressed,
     super.onLongPress,
     super.style,
+    super.focusNode,
     required super.child,
   }) : _variant = _FilledButtonVariant.tonal;
 
@@ -339,6 +351,7 @@ class FilledButton extends ButtonStyleButton {
     required super.onPressed,
     super.onLongPress,
     super.style,
+    super.focusNode,
     required Widget super.icon,
     required Widget label,
     super.iconAlignment,
@@ -413,6 +426,7 @@ class OutlinedButton extends ButtonStyleButton {
     required super.onPressed,
     super.onLongPress,
     super.style,
+    super.focusNode,
     required super.child,
   });
 
@@ -422,6 +436,7 @@ class OutlinedButton extends ButtonStyleButton {
     required super.onPressed,
     super.onLongPress,
     super.style,
+    super.focusNode,
     required Widget super.icon,
     required Widget label,
     super.iconAlignment,
@@ -518,6 +533,7 @@ class IconButton extends PrimitiveWidget {
     this.iconSize,
     this.padding,
     this.style,
+    this.focusNode,
   }) : variant = IconButtonVariant.standard;
 
   /// Creates an icon button on the primary color.
@@ -530,6 +546,7 @@ class IconButton extends PrimitiveWidget {
     this.iconSize,
     this.padding,
     this.style,
+    this.focusNode,
   }) : variant = IconButtonVariant.filled;
 
   /// Creates an icon button on the secondary container.
@@ -542,6 +559,7 @@ class IconButton extends PrimitiveWidget {
     this.iconSize,
     this.padding,
     this.style,
+    this.focusNode,
   }) : variant = IconButtonVariant.filledTonal;
 
   /// Creates an icon button in an outline.
@@ -554,6 +572,7 @@ class IconButton extends PrimitiveWidget {
     this.iconSize,
     this.padding,
     this.style,
+    this.focusNode,
   }) : variant = IconButtonVariant.outlined;
 
   /// Called on a tap; null disables the button.
@@ -576,6 +595,10 @@ class IconButton extends PrimitiveWidget {
 
   /// The style, over the theme's.
   final ButtonStyle? style;
+
+  /// The node of its focus, to give it the focus from code
+  /// ([FocusNode.requestFocus]) and to know when it has it.
+  final FocusNode? focusNode;
 
   /// Which icon button.
   final IconButtonVariant variant;

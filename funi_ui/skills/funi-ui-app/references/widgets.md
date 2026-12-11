@@ -81,6 +81,7 @@ name as text in html.
 | `Semantics` | `container` (false), `header`, `headingLevel` (1 to 6), `label`, `image`, `liveRegion`, `child` | an `<h1>`...`<h6>`, an `aria-label`, `role="img"`, `aria-live="polite"` in html; `container`: a node of its own in Flutter |
 | `ExcludeSemantics` | `excluding` (true), `child` | hidden from screen readers: `aria-hidden="true"` in html |
 | `ExcludeFocus` | `excluding` (true), `child` | out of the focus of a keyboard; `inert` in html, where the pointer and the screen readers go too |
+| `FocusNode` | `requestFocus()`, `unfocus()`, `hasFocus`, `hasPrimaryFocus`, listeners, `dispose()` | the focus of one control, given from code: the `focusNode` of a button, an `IconButton`, an `InkWell` |
 | `CallbackShortcuts` | `bindings` (a map of `SingleActivator` to a callback), `child` | keys while the focus is in the child; a `keydown` listener in html |
 | `SingleActivator` | a `LogicalKeyboardKey` (`services.dart`), `control`, `shift`, `alt`, `meta`, `includeRepeats` (true) | the modifiers held are exactly those |
 
@@ -120,7 +121,7 @@ half the size.
 | `AppBar` | `title`, `actions`, `backgroundColor`, `foregroundColor`, `toolbarHeight` (56), `centerTitle` | no `leading`, no `bottom` |
 | `FloatingActionButton` | `onPressed`, `tooltip`, `backgroundColor`, `foregroundColor`, `child` | |
 | `Material` | `color`, `elevation`, `borderRadius`, `child` | the ink of an `InkWell` below is painted on it |
-| `InkWell` | `onTap`, `borderRadius`, `child` | a button of its own for screen readers |
+| `InkWell` | `onTap`, `borderRadius`, `focusNode`, `child` | a button of its own for screen readers |
 | `Card` | `color`, `elevation` (1), `shape` (12 rounded), `margin` (4), `child` | |
 | `Divider` | `height` (16), `thickness` (1), `indent`, `endIndent`, `color` | |
 | `CircularProgressIndicator` | `value`, `backgroundColor`, `color`, `strokeWidth` (4), `semanticsLabel` | 36 x 36, or the size of a `SizedBox.square` around it |
@@ -130,9 +131,9 @@ half the size.
 
 | Widget | Constructors |
 |---|---|
-| `TextButton`, `ElevatedButton`, `OutlinedButton` | `(onPressed:, onLongPress:, style:, child:)`, `.icon(onPressed:, icon:, label:, iconAlignment:, ...)` |
+| `TextButton`, `ElevatedButton`, `OutlinedButton` | `(onPressed:, onLongPress:, style:, focusNode:, child:)`, `.icon(onPressed:, icon:, label:, iconAlignment:, ...)` |
 | `FilledButton` | the same, with `.tonal(...)` and `.tonalIcon(...)` |
-| `IconButton` | `(onPressed:, icon:, tooltip:, color:, iconSize:, padding:, style:)`, `.filled`, `.filledTonal`, `.outlined` |
+| `IconButton` | `(onPressed:, icon:, tooltip:, color:, iconSize:, padding:, style:, focusNode:)`, `.filled`, `.filledTonal`, `.outlined` |
 
 `<Button>.styleFrom(foregroundColor:, backgroundColor:,
 disabledForegroundColor:, disabledBackgroundColor:, iconColor:,

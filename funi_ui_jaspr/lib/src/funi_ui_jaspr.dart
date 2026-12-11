@@ -1696,6 +1696,7 @@ j.Component _styledButton(
   required List<funi.ButtonStyle?> styles,
   required funi.VoidCallback? onPressed,
   funi.VoidCallback? onLongPress,
+  funi.FocusNode? focusNode,
   String? tooltip,
   required List<j.Component?> children,
   String classes = 'funi-button',
@@ -1833,6 +1834,23 @@ j.Component _styledButton(
     events: events,
     children: children,
   );
+  if (focusNode != null) {
+    // The same button, its element given to the node.
+    return _FuniFocusable(
+      key: key,
+      node: focusNode,
+      builder: (focus) => onLongPress == null
+          ? element({
+              if (onPressed != null) ...d.events(onClick: onPressed),
+              ...focus,
+            })
+          : _FuniPressable(
+              onTap: onPressed,
+              onLongPress: onLongPress,
+              builder: (events) => element({...events, ...focus}),
+            ),
+    );
+  }
   if (onLongPress == null) {
     return j.Component.fragment(key: key, [
       element(onPressed == null ? null : d.events(onClick: onPressed)),
@@ -1844,6 +1862,139 @@ j.Component _styledButton(
     onLongPress: onLongPress,
     builder: element,
   );
+}
+
+/// The first element of the page at [element] or below it: a fragment (a
+/// button is in one) has none of its own, nor has a bare text.
+web.Element? _firstDomElement(j.Element element) {
+  web.Element? node;
+  void visit(j.Element element) {
+    if (node != null) {
+      return;
+    }
+    if (element is j.RenderObjectElement) {
+      final below = element.renderObject.node;
+      if (below != null && below.isA<web.Element>()) {
+        node = below as web.Element;
+        return;
+      }
+    }
+    element.visitChildren(visit);
+  }
+
+  visit(element);
+  return node;
+}
+
+/// A control with a [funi.FocusNode]: the node is given the element of
+/// the control ([builder] builds it with the `focus` and `blur` listeners
+/// it is handed), nothing is added to the page.
+class _FuniFocusable extends j.StatefulComponent {
+  const _FuniFocusable({super.key, required this.node, required this.builder});
+
+  final funi.FocusNode node;
+
+  /// Builds the control, given the events that follow its focus.
+  final j.Component Function(Map<String, j.EventCallback> events) builder;
+
+  @override
+  j.State<_FuniFocusable> createState() => _FuniFocusableState();
+}
+
+class _FuniFocusableState extends j.State<_FuniFocusable>
+    implements FuniFocusAttachment {
+  /// Asked for the focus before its element is in the page.
+  var _wanted = false;
+
+  @override
+  void initState() {
+    super.initState();
+    funiAttachFocusNode(component.node, this);
+  }
+
+  @override
+  void didUpdateComponent(_FuniFocusable oldComponent) {
+    super.didUpdateComponent(oldComponent);
+    if (oldComponent.node != component.node) {
+      funiDetachFocusNode(oldComponent.node, this);
+      funiAttachFocusNode(component.node, this);
+    }
+  }
+
+  @override
+  void dispose() {
+    funiDetachFocusNode(component.node, this);
+    super.dispose();
+  }
+
+  /// The element of the control, null on a server and before it is in the
+  /// page.
+  web.HTMLElement? get _element {
+    if (!j.kIsWeb || !mounted) {
+      return null;
+    }
+    final node = _firstDomElement(context as j.Element);
+    return node != null && node.isA<web.HTMLElement>()
+        ? node as web.HTMLElement
+        : null;
+  }
+
+  @override
+  bool get hasFocus {
+    final element = _element;
+    final active = element == null ? null : web.document.activeElement;
+    return active != null && element!.contains(active);
+  }
+
+  @override
+  bool get hasPrimaryFocus {
+    final element = _element;
+    return element != null && element == web.document.activeElement;
+  }
+
+  @override
+  void requestFocus() {
+    if (!j.kIsWeb) {
+      return;
+    }
+    final element = _element;
+    if (element != null) {
+      // Nothing for a button turned off, or a box without a tabindex.
+      element.focus();
+      return;
+    }
+    // Not in the page yet: once it is.
+    if (!_wanted) {
+      _wanted = true;
+      context.binding.addPostFrameCallback(() {
+        if (_wanted && mounted) {
+          _wanted = false;
+          _element?.focus();
+        }
+      });
+    }
+  }
+
+  @override
+  void unfocus() {
+    _wanted = false;
+    if (hasFocus) {
+      final active = web.document.activeElement;
+      if (active != null && active.isA<web.HTMLElement>()) {
+        (active as web.HTMLElement).blur();
+      }
+    }
+  }
+
+  /// The node is disposed: nothing was made for it.
+  @override
+  void nodeDisposed() {}
+
+  void _changed(web.Event event) => funiFocusNodeChanged(component.node);
+
+  @override
+  j.Component build(j.BuildContext context) =>
+      component.builder({'focus': _changed, 'blur': _changed});
 }
 
 /// A text, elevated, filled or outlined button: its label, or its icon and
@@ -1868,6 +2019,7 @@ j.Component _button(
     styles: [widgetStyle, themeStyle, button.defaultStyleOf(context)],
     onPressed: button.onPressed,
     onLongPress: button.onLongPress,
+    focusNode: button.focusNode,
     classes: icon == null ? 'funi-button' : 'funi-button funi-button-icon',
     children: [
       if (icon != null && !end) _toJaspr(icon, context),
@@ -1902,6 +2054,7 @@ j.Component _iconButton(
       button.defaultStyleOf(context),
     ],
     onPressed: button.onPressed,
+    focusNode: button.focusNode,
     tooltip: button.tooltip,
     classes: 'funi-button funi-icon-button',
     children: [_toJaspr(button.icon, context)],
@@ -4493,18 +4646,26 @@ j.Component _inkWell(
   final styles = {
     if (borderRadius != null) 'border-radius': borderRadiusCss(borderRadius),
   };
-  if (onTap == null) {
-    return _box(inkWell.child, context, key: key, styles: styles);
-  }
-  return _box(
-    inkWell.child,
-    context,
-    key: key,
-    classes: 'funi-box funi-ink',
-    styles: styles,
-    attributes: {'role': 'button', 'tabindex': '0'},
-    events: _buttonEvents(onTap),
-  );
+  j.Component build(j.Key? key, Map<String, j.EventCallback> focus) =>
+      onTap == null
+      ? _box(inkWell.child, context, key: key, styles: styles)
+      : _box(
+          inkWell.child,
+          context,
+          key: key,
+          classes: 'funi-box funi-ink',
+          styles: styles,
+          attributes: {'role': 'button', 'tabindex': '0'},
+          events: {..._buttonEvents(onTap), ...focus},
+        );
+  final node = inkWell.focusNode;
+  return node == null
+      ? build(key, const {})
+      : _FuniFocusable(
+          key: key,
+          node: node,
+          builder: (focus) => build(null, focus),
+        );
 }
 
 /// A span of a rich text: a `span` when it has a style, a `role=link` span
@@ -5498,25 +5659,7 @@ class _FuniBuildContext implements PlatformBuildContext {
     if (!j.kIsWeb || !_mounted()) {
       return null;
     }
-    // The first element of the page below this one: a fragment (a button
-    // is in one) has no box of its own, nor has a bare text.
-    web.Element? node;
-    void visit(j.Element element) {
-      if (node != null) {
-        return;
-      }
-      if (element is j.RenderObjectElement) {
-        final below = element.renderObject.node;
-        if (below != null && below.isA<web.Element>()) {
-          node = below as web.Element;
-          return;
-        }
-      }
-      element.visitChildren(visit);
-    }
-
-    visit(element as j.Element);
-    final found = node;
+    final found = _firstDomElement(element as j.Element);
     return found == null ? null : _DomRenderBox(found);
   }
 

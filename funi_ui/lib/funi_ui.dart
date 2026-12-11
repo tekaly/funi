@@ -14,6 +14,7 @@ library;
 
 export 'src/animation.dart' show Cubic, Curve, Curves;
 export 'src/decoration.dart';
+export 'src/focus.dart' show FocusNode;
 export 'src/form.dart';
 export 'src/foundation.dart'
     show

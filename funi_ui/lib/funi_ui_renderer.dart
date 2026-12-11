@@ -3,6 +3,12 @@
 /// framework. Not for app code.
 library;
 
+export 'src/focus.dart'
+    show
+        FuniFocusAttachment,
+        funiAttachFocusNode,
+        funiDetachFocusNode,
+        funiFocusNodeChanged;
 export 'src/framework.dart'
     show
         FuniInheritedWidgetRenderer,

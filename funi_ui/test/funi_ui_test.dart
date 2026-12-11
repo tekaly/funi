@@ -1,4 +1,5 @@
 import 'package:funi_ui/funi_ui_material.dart';
+import 'package:funi_ui/funi_ui_renderer.dart';
 import 'package:funi_ui/services.dart';
 import 'package:funi_ui/vector_shape.dart';
 import 'package:test/test.dart';
@@ -256,6 +257,81 @@ void main() {
     expect(const ExcludeSemantics(excluding: false).excluding, isFalse);
   });
 
+  test('FocusNode: asks what a renderer gave it', () {
+    final node = FocusNode(debugLabel: 'next');
+    expect(node.debugLabel, 'next');
+    // No control has it: no focus, nothing to take away.
+    expect([node.hasFocus, node.hasPrimaryFocus], [false, false]);
+    node.unfocus();
+    // Asked for before a control has it: given when one does, once.
+    node.requestFocus();
+    final control = _FakeFocus();
+    funiAttachFocusNode(node, control);
+    expect(control.requests, 1);
+    expect([node.hasFocus, node.hasPrimaryFocus], [true, true]);
+    final other = _FakeFocus();
+    funiAttachFocusNode(node, other);
+    expect(other.requests, 0);
+    // Its listeners are told by the renderer.
+    var changes = 0;
+    node.addListener(() => changes++);
+    funiFocusNodeChanged(node);
+    expect(changes, 1);
+    // The last control given is the one asked.
+    node.requestFocus();
+    expect([control.requests, other.requests], [1, 1]);
+    node.unfocus();
+    expect([control.focused, other.focused], [true, false]);
+    funiDetachFocusNode(node, other);
+    expect(node.hasFocus, isTrue);
+    node.unfocus();
+    expect(node.hasFocus, isFalse);
+    // An unfocus forgets a focus asked for and not given yet.
+    funiDetachFocusNode(node, control);
+    node.requestFocus();
+    node.unfocus();
+    funiAttachFocusNode(node, control);
+    expect(control.requests, 1);
+    // Disposed: its controls are told, its listeners gone.
+    node.dispose();
+    expect([control.disposed, other.disposed], [true, false]);
+    funiFocusNodeChanged(node);
+    expect(changes, 1);
+  });
+
+  test('focusNode: on the buttons, the icon buttons, an ink well', () {
+    final node = FocusNode();
+    void press() {}
+    const label = Text('a');
+    final withNode = <Object?>[
+      TextButton(focusNode: node, onPressed: press, child: label).focusNode,
+      TextButton.icon(
+        focusNode: node,
+        onPressed: press,
+        icon: label,
+        label: label,
+      ).focusNode,
+      ElevatedButton(focusNode: node, onPressed: press, child: label).focusNode,
+      FilledButton(focusNode: node, onPressed: press, child: label).focusNode,
+      FilledButton.tonal(
+        focusNode: node,
+        onPressed: press,
+        child: label,
+      ).focusNode,
+      OutlinedButton(focusNode: node, onPressed: press, child: label).focusNode,
+      IconButton(focusNode: node, onPressed: press, icon: label).focusNode,
+      IconButton.filled(
+        focusNode: node,
+        onPressed: press,
+        icon: label,
+      ).focusNode,
+      InkWell(focusNode: node, onTap: press, child: label).focusNode,
+    ];
+    expect(withNode, everyElement(same(node)));
+    expect(TextButton(onPressed: press, child: label).focusNode, isNull);
+    expect(const InkWell().focusNode, isNull);
+  });
+
   test('ExcludeFocus: excluding unless told', () {
     const child = Text('shown');
     const excluded = ExcludeFocus(child: child);
@@ -326,4 +402,30 @@ class _NoContext implements BuildContext {
   @override
   Object? noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('${invocation.memberName}');
+}
+
+/// What a renderer gives a focus node, for a test: the focus is given at
+/// once.
+class _FakeFocus implements FuniFocusAttachment {
+  var requests = 0;
+  var focused = false;
+  var disposed = false;
+
+  @override
+  bool get hasFocus => focused;
+
+  @override
+  bool get hasPrimaryFocus => focused;
+
+  @override
+  void requestFocus() {
+    requests++;
+    focused = true;
+  }
+
+  @override
+  void unfocus() => focused = false;
+
+  @override
+  void nodeDisposed() => disposed = true;
 }

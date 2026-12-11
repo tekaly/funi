@@ -903,6 +903,47 @@ List<m.Widget> _toFlutterList(List<funi.Widget> widgets) => [
 /// the `role=button` element of the jaspr renderer (a bare Flutter
 /// `InkWell` merges its text and its tap into the nearest node: a whole
 /// card becomes the button).
+/// The Flutter node of each funi focus node, made the first time a widget
+/// with the node is converted and disposed with it.
+final _flutterFocusNodes = Expando<m.FocusNode>();
+
+/// The Flutter node of [node], null without one.
+m.FocusNode? _flutterFocusNode(funi.FocusNode? node) {
+  if (node == null) {
+    return null;
+  }
+  return _flutterFocusNodes[node] ??= _newFlutterFocusNode(node);
+}
+
+m.FocusNode _newFlutterFocusNode(funi.FocusNode node) {
+  final flutter = m.FocusNode(debugLabel: node.debugLabel);
+  flutter.addListener(() => funiFocusNodeChanged(node));
+  funiAttachFocusNode(node, _FlutterFocusAttachment(flutter));
+  return flutter;
+}
+
+/// A funi focus node on Flutter's own.
+class _FlutterFocusAttachment implements FuniFocusAttachment {
+  _FlutterFocusAttachment(this.node);
+
+  final m.FocusNode node;
+
+  @override
+  bool get hasFocus => node.hasFocus;
+
+  @override
+  bool get hasPrimaryFocus => node.hasPrimaryFocus;
+
+  @override
+  void requestFocus() => node.requestFocus();
+
+  @override
+  void unfocus() => node.unfocus();
+
+  @override
+  void nodeDisposed() => node.dispose();
+}
+
 m.Widget _inkWell(funi.InkWell inkWell, m.Key? key) {
   // Always the same widgets: enabling it keeps the states below.
   final enabled = inkWell.onTap != null;
@@ -912,6 +953,7 @@ m.Widget _inkWell(funi.InkWell inkWell, m.Key? key) {
     button: enabled ? true : null,
     child: m.InkWell(
       onTap: inkWell.onTap,
+      focusNode: _flutterFocusNode(inkWell.focusNode),
       borderRadius: flutterBorderRadiusOrNull(inkWell.borderRadius),
       child: _toFlutterOrNull(inkWell.child),
     ),
@@ -925,11 +967,13 @@ m.Widget _button(funi.ButtonStyleButton button, m.Key? key) {
   final funiIcon = button.icon;
   final onPressed = button.onPressed;
   final onLongPress = button.onLongPress;
+  final focusNode = _flutterFocusNode(button.focusNode);
   if (funiIcon == null) {
     return switch (button) {
       funi.TextButton() => m.TextButton(
         key: key,
         onPressed: onPressed,
+        focusNode: focusNode,
         onLongPress: onLongPress,
         style: style,
         child: child ?? const m.SizedBox.shrink(),
@@ -937,6 +981,7 @@ m.Widget _button(funi.ButtonStyleButton button, m.Key? key) {
       funi.ElevatedButton() => m.ElevatedButton(
         key: key,
         onPressed: onPressed,
+        focusNode: focusNode,
         onLongPress: onLongPress,
         style: style,
         child: child,
@@ -944,6 +989,7 @@ m.Widget _button(funi.ButtonStyleButton button, m.Key? key) {
       funi.FilledButton(isTonal: true) => m.FilledButton.tonal(
         key: key,
         onPressed: onPressed,
+        focusNode: focusNode,
         onLongPress: onLongPress,
         style: style,
         child: child,
@@ -951,6 +997,7 @@ m.Widget _button(funi.ButtonStyleButton button, m.Key? key) {
       funi.FilledButton() => m.FilledButton(
         key: key,
         onPressed: onPressed,
+        focusNode: focusNode,
         onLongPress: onLongPress,
         style: style,
         child: child,
@@ -958,6 +1005,7 @@ m.Widget _button(funi.ButtonStyleButton button, m.Key? key) {
       funi.OutlinedButton() => m.OutlinedButton(
         key: key,
         onPressed: onPressed,
+        focusNode: focusNode,
         onLongPress: onLongPress,
         style: style,
         child: child,
@@ -974,6 +1022,7 @@ m.Widget _button(funi.ButtonStyleButton button, m.Key? key) {
     funi.TextButton() => m.TextButton.icon(
       key: key,
       onPressed: onPressed,
+      focusNode: focusNode,
       onLongPress: onLongPress,
       style: style,
       icon: icon,
@@ -983,6 +1032,7 @@ m.Widget _button(funi.ButtonStyleButton button, m.Key? key) {
     funi.ElevatedButton() => m.ElevatedButton.icon(
       key: key,
       onPressed: onPressed,
+      focusNode: focusNode,
       onLongPress: onLongPress,
       style: style,
       icon: icon,
@@ -992,6 +1042,7 @@ m.Widget _button(funi.ButtonStyleButton button, m.Key? key) {
     funi.FilledButton(isTonal: true) => m.FilledButton.tonalIcon(
       key: key,
       onPressed: onPressed,
+      focusNode: focusNode,
       onLongPress: onLongPress,
       style: style,
       icon: icon,
@@ -1001,6 +1052,7 @@ m.Widget _button(funi.ButtonStyleButton button, m.Key? key) {
     funi.FilledButton() => m.FilledButton.icon(
       key: key,
       onPressed: onPressed,
+      focusNode: focusNode,
       onLongPress: onLongPress,
       style: style,
       icon: icon,
@@ -1010,6 +1062,7 @@ m.Widget _button(funi.ButtonStyleButton button, m.Key? key) {
     funi.OutlinedButton() => m.OutlinedButton.icon(
       key: key,
       onPressed: onPressed,
+      focusNode: focusNode,
       onLongPress: onLongPress,
       style: style,
       icon: icon,
@@ -1025,10 +1078,12 @@ m.Widget _iconButton(funi.IconButton button, m.Key? key) {
   final icon = _toFlutter(button.icon);
   final color = flutterColorOrNull(button.color);
   final padding = flutterEdgeInsetsOrNull(button.padding);
+  final focusNode = _flutterFocusNode(button.focusNode);
   return switch (button.variant) {
     funi.IconButtonVariant.standard => m.IconButton(
       key: key,
       onPressed: button.onPressed,
+      focusNode: focusNode,
       icon: icon,
       tooltip: button.tooltip,
       color: color,
@@ -1039,6 +1094,7 @@ m.Widget _iconButton(funi.IconButton button, m.Key? key) {
     funi.IconButtonVariant.filled => m.IconButton.filled(
       key: key,
       onPressed: button.onPressed,
+      focusNode: focusNode,
       icon: icon,
       tooltip: button.tooltip,
       color: color,
@@ -1049,6 +1105,7 @@ m.Widget _iconButton(funi.IconButton button, m.Key? key) {
     funi.IconButtonVariant.filledTonal => m.IconButton.filledTonal(
       key: key,
       onPressed: button.onPressed,
+      focusNode: focusNode,
       icon: icon,
       tooltip: button.tooltip,
       color: color,
@@ -1059,6 +1116,7 @@ m.Widget _iconButton(funi.IconButton button, m.Key? key) {
     funi.IconButtonVariant.outlined => m.IconButton.outlined(
       key: key,
       onPressed: button.onPressed,
+      focusNode: focusNode,
       icon: icon,
       tooltip: button.tooltip,
       color: color,

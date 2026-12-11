@@ -7,6 +7,7 @@ import 'animation.dart';
 import 'button_style.dart';
 import 'decoration.dart';
 import 'file.dart';
+import 'focus.dart';
 import 'foundation.dart';
 import 'framework.dart';
 import 'geometry.dart';
@@ -1299,11 +1300,21 @@ class Material extends PrimitiveWidget {
 /// colored [Container] in between hides it.
 class InkWell extends PrimitiveWidget {
   /// Creates an ink well.
-  const InkWell({super.key, this.onTap, this.borderRadius, this.child});
+  const InkWell({
+    super.key,
+    this.onTap,
+    this.borderRadius,
+    this.focusNode,
+    this.child,
+  });
 
   /// Called on a tap (a click, or Enter and Space on the web); null
   /// disables it.
   final VoidCallback? onTap;
+
+  /// The node of its focus, to give it the focus from code
+  /// ([FocusNode.requestFocus]) and to know when it has it.
+  final FocusNode? focusNode;
 
   /// The corners of the ink reaction.
   final BorderRadius? borderRadius;
@@ -1645,7 +1656,8 @@ class ExcludeSemantics extends PrimitiveWidget {
 ///
 /// The focus must be below, on a button or a field of [child]: nothing is
 /// focused for you. Tab reaches a button; a click gives it the focus in
-/// most browsers, never with Flutter. A binding takes its key from what
+/// most browsers, never with Flutter (a [FocusNode] gives it from the
+/// press, on both). A binding takes its key from what
 /// is below: the focused button is not pressed by a space bound here, a
 /// text field does not get an arrow bound here. Bind only keys the
 /// controls below can do without (the space bar and Enter are how a
