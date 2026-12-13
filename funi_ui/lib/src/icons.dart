@@ -364,4 +364,60 @@ abstract final class Icons {
     fontFamily: 'MaterialIcons',
     name: 'image',
   );
+
+  /// The `share` icon.
+  static const share = IconData(
+    0xe593,
+    fontFamily: 'MaterialIcons',
+    name: 'share',
+  );
+
+  /// The `chat_bubble_outline` icon.
+  static const chat_bubble_outline = IconData(
+    0xe155,
+    fontFamily: 'MaterialIcons',
+    name: 'chat_bubble_outline',
+  );
+
+  /// The `star` icon.
+  static const star = IconData(
+    0xe5f9,
+    fontFamily: 'MaterialIcons',
+    name: 'star',
+  );
+
+  /// The `event` icon.
+  static const event = IconData(
+    0xe23e,
+    fontFamily: 'MaterialIcons',
+    name: 'event',
+  );
+
+  /// The `question_mark` icon.
+  static const question_mark = IconData(
+    0xf0555,
+    fontFamily: 'MaterialIcons',
+    name: 'question_mark',
+  );
+
+  /// The `edit` icon.
+  static const edit = IconData(
+    0xe21a,
+    fontFamily: 'MaterialIcons',
+    name: 'edit',
+  );
+
+  /// The `verified` icon.
+  static const verified = IconData(
+    0xe699,
+    fontFamily: 'MaterialIcons',
+    name: 'verified',
+  );
+
+  /// The `how_to_vote` icon.
+  static const how_to_vote = IconData(
+    0xe32c,
+    fontFamily: 'MaterialIcons',
+    name: 'how_to_vote',
+  );
 }

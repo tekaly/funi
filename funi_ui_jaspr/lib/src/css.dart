@@ -75,9 +75,11 @@ a.funi-anchor:focus-visible { outline: 2px solid currentColor;
 .funi-sized { flex: none; }
 .funi-column > .funi-fill-w, .funi-row > .funi-fill-h,
   .funi-center > .funi-fill-h { align-self: stretch; }
-.funi-center > .funi-fill-w { flex: 1 1 auto; }
+/* Never wider than the Center, as in Flutter: a wide content (a horizontal
+   scroll) does not push it. */
+.funi-center > .funi-fill-w { flex: 1 1 auto; min-width: 0; }
 .funi-column > .funi-pass-w:is($_hasFillCss) { align-self: stretch; }
-.funi-center > .funi-pass-w:is($_hasFillCss) { flex: 1 1 auto; }
+.funi-center > .funi-pass-w:is($_hasFillCss) { flex: 1 1 auto; min-width: 0; }
 .funi-clip { overflow: hidden; max-width: 100%; min-width: 0; }
 .funi-align { display: flex; flex-direction: column; flex: 1 1 auto;
   align-self: stretch; min-width: 0; min-height: 0; }
@@ -130,6 +132,8 @@ a.funi-anchor:focus-visible { outline: 2px solid currentColor;
 .funi-scroll, .funi-list { display: flex; flex-direction: column; min-height: 0;
   overflow-x: hidden; overflow-y: auto; }
 .funi-scroll > *, .funi-list > * { flex: none; }
+.funi-scroll-x { flex-direction: row; align-items: flex-start; overflow-x: auto;
+  overflow-y: hidden; }
 .funi-list-tile { flex: none; align-self: stretch; display: flex;
   flex-direction: row; align-items: center; }
 .funi-list-tile-three { align-items: flex-start; }
@@ -986,6 +990,22 @@ const iconSvgPaths = <String, String>{
   'download': 'M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z',
   'image':
       'M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z',
+  'share':
+      'M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z',
+  'chat_bubble_outline':
+      'M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z',
+  'star':
+      'M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z',
+  'event':
+      'M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z',
+  'question_mark':
+      'M11.07 12.85c.77-1.39 2.25-2.21 3.11-3.44.91-1.29.4-3.7-2.18-3.7-1.69 0-2.52 1.28-2.87 2.34L6.54 6.96C7.25 4.83 9.18 3 11.99 3c2.35 0 3.96 1.07 4.78 2.41.7 1.15 1.11 3.3.03 4.9-1.2 1.77-2.35 2.31-2.97 3.45-.25.46-.35.76-.35 2.24h-2.89c-.01-.78-.13-2.05.48-3.15zM14 20c0 1.1-.9 2-2 2s-2-.9-2-2 .9-2 2-2 2 .9 2 2z',
+  'edit':
+      'M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 0 0 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z',
+  'verified':
+      'M23 12l-2.44-2.79.34-3.69-3.61-.82-1.89-3.2L12 2.96 8.6 1.5 6.71 4.69 3.1 5.5l.34 3.7L1 12l2.44 2.79-.34 3.7 3.61.82L8.6 22.5l3.4-1.47 3.4 1.46 1.89-3.19 3.61-.82-.34-3.69L23 12zm-12.91 4.72-3.8-3.81 1.48-1.48 2.32 2.33 5.85-5.87 1.48 1.48-7.33 7.35z',
+  'how_to_vote':
+      'M18 13h-.68l-2 2h1.91L19 17H5l1.78-2h2.05l-2-2H6l-3 3v4c0 1.1.89 2 1.99 2H19c1.1 0 2-.89 2-2v-4l-3-3zm-1-5.05-4.95 4.95-3.54-3.54 4.95-4.95L17 7.95zm-4.24-5.66L6.39 8.66a.996.996 0 0 0 0 1.41l4.95 4.95c.39.39 1.02.39 1.41 0l6.36-6.36a.996.996 0 0 0 0-1.41L14.16 2.3a.975.975 0 0 0-1.4-.01z',
 };
 
 /// The json of structured data in a `<script>`: `</` escaped, so a text of

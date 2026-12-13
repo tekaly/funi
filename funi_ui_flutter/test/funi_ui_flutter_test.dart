@@ -1697,6 +1697,35 @@ void main() {
       isFalse,
     );
   });
+  testWidgets('SingleChildScrollView: its direction given to Flutter', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      funiUiFlutter.widget(
+        const funi.MaterialApp(
+          home: funi.Column(
+            children: [
+              funi.SingleChildScrollView(child: funi.Text('down')),
+              funi.SingleChildScrollView(
+                scrollDirection: funi.Axis.horizontal,
+                child: funi.Text('across'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    m.Axis directionAbove(String text) => tester
+        .widget<m.SingleChildScrollView>(
+          find.ancestor(
+            of: find.text(text),
+            matching: find.byType(m.SingleChildScrollView),
+          ),
+        )
+        .scrollDirection;
+    expect(directionAbove('down'), m.Axis.vertical);
+    expect(directionAbove('across'), m.Axis.horizontal);
+  });
 }
 
 extension on funi.ColorScheme {

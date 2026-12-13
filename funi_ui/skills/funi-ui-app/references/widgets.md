@@ -52,7 +52,9 @@ span inside a decorated span is ignored.
 `place_outlined`, `search`, `person_outline`, `visibility_outlined`,
 `visibility_off_outlined`, `check`, `close`, `send`, `shopping_cart`,
 `add_shopping_cart`, `delete_outline`, `park`, `eco`, `content_copy`,
-`lock_outline`. Another `IconData` is a question mark in Flutter and its
+`lock_outline`, `upload_file`, `crop`, `crop_free`, `download`, `image`, `share`,
+`chat_bubble_outline`, `star`, `event`, `question_mark`, `edit`, `verified`,
+`how_to_vote`. Another `IconData` is a question mark in Flutter and its
 name as text in html.
 
 ## Layout
@@ -73,7 +75,7 @@ name as text in html.
 | `Wrap` | `alignment`, `spacing`, `runSpacing`, `crossAxisAlignment`, `children` | horizontal only |
 | `Stack` | `alignment` (`Alignment.topLeft`), `fit`, `clipBehavior` (`Clip.hardEdge`), `children` | as big as its largest child that is not positioned |
 | `Positioned` | `left`, `top`, `right`, `bottom`, `width`, `height`, `child` | a direct child of its `Stack`; `Positioned.fill` |
-| `SingleChildScrollView` | `padding`, `child` | vertical |
+| `SingleChildScrollView` | `scrollDirection`, `padding`, `child` | vertical, or horizontal |
 | `ListView` | `padding`, `children` | vertical, each child as wide as the list |
 | `ListView.builder` | `padding`, `itemBuilder`, `itemCount` | lazy; ends where the builder returns null |
 | `ListView.separated` | `padding`, `itemBuilder`, `separatorBuilder`, `itemCount` | lazy, not const |

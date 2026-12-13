@@ -1004,16 +1004,26 @@ class DropTarget extends PrimitiveWidget {
 // ---------------------------------------------------------------------------
 // Scrolling.
 
-/// A box in which a single widget can be scrolled vertically, as a Flutter
-/// `SingleChildScrollView`.
+/// A box in which a single widget can be scrolled, vertically by default,
+/// as a Flutter `SingleChildScrollView`.
 class SingleChildScrollView extends PrimitiveWidget {
   /// Creates a scrolling box.
-  const SingleChildScrollView({super.key, this.padding, this.child});
+  const SingleChildScrollView({
+    super.key,
+    this.scrollDirection = Axis.vertical,
+    this.padding,
+    this.child,
+  });
+
+  /// The direction it scrolls: [Axis.horizontal] for a child wider than the
+  /// box (a table), as wide as it needs.
+  final Axis scrollDirection;
 
   /// The space around the child, scrolled with it.
   final EdgeInsets? padding;
 
-  /// The widget below this widget in the tree, as tall as it needs.
+  /// The widget below this widget in the tree, as tall as it needs (as wide
+  /// when [scrollDirection] is horizontal).
   final Widget? child;
 }
 

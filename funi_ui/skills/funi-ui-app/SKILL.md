@@ -174,8 +174,9 @@ class _CounterPageState extends State<CounterPage> {
   MainAxisSize.min` (a max one takes the whole height in Flutter, only its
   children's in html).
 * `Scaffold.body` does not scroll: put a `ListView` or a
-  `SingleChildScrollView` in it. Both scroll vertically only; `Wrap` is
-  horizontal only.
+  `SingleChildScrollView` in it. Both scroll vertically; a
+  `SingleChildScrollView(scrollDirection: Axis.horizontal)` scrolls a child
+  wider than the box (a table); `Wrap` is horizontal only.
 * Do not rely on an overflow: a `Row` too wide is an error in Flutter, html
   shrinks and wraps it. Wrap long texts in `Expanded` or `Flexible`.
 * `ListView.builder` and `ListView.separated` are lazy: Flutter builds what

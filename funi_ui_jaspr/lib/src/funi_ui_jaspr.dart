@@ -748,7 +748,9 @@ j.Component _primitive(funi.PrimitiveWidget widget, funi.BuildContext context) {
         widget.child,
         context,
         key: key,
-        classes: 'funi-scroll',
+        classes: widget.scrollDirection == funi.Axis.horizontal
+            ? 'funi-scroll funi-scroll-x'
+            : 'funi-scroll',
         styles: {if (padding != null) 'padding': edgeInsetsCss(padding)},
       );
     case funi.ListView(itemBuilder: _?):

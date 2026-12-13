@@ -1684,6 +1684,62 @@ funi:
       findsNComponents(2),
     );
   });
+  testComponents('SingleChildScrollView: horizontal; the icons as svg', (
+    tester,
+  ) async {
+    tester.pumpComponent(
+      funiUiJaspr.component(
+        const funi.MaterialApp(
+          home: funi.Column(
+            children: [
+              funi.SingleChildScrollView(child: funi.Text('down')),
+              funi.SingleChildScrollView(
+                scrollDirection: funi.Axis.horizontal,
+                child: funi.Text('across'),
+              ),
+              funi.Icon(funi.Icons.share),
+            ],
+          ),
+        ),
+      ),
+    );
+    String classesAbove(String text) => _dom(
+      find
+          .ancestor(
+            of: find.text(text),
+            matching: find.byComponentPredicate(
+              (component) =>
+                  component is DomComponent &&
+                  (component.classes ?? '').contains('funi-scroll'),
+            ),
+          )
+          .first,
+    ).classes!;
+    expect(classesAbove('down'), 'funi-scroll');
+    expect(classesAbove('across'), 'funi-scroll funi-scroll-x');
+    // An icon of the list is drawn with its path, not its name as text.
+    expect(
+      find.byComponentPredicate(
+        (component) =>
+            component is DomComponent &&
+            component.tag == 'path' &&
+            component.attributes?['d'] == iconSvgPaths['share'],
+      ),
+      findsOneComponent,
+    );
+    for (final icon in const [
+      funi.Icons.share,
+      funi.Icons.chat_bubble_outline,
+      funi.Icons.star,
+      funi.Icons.event,
+      funi.Icons.question_mark,
+      funi.Icons.edit,
+      funi.Icons.verified,
+      funi.Icons.how_to_vote,
+    ]) {
+      expect(iconSvgPaths[icon.name], isNotNull, reason: icon.name);
+    }
+  });
 }
 
 DomComponent _dom(Finder finder) =>

@@ -709,6 +709,9 @@ m.Widget _primitive(funi.PrimitiveWidget widget) {
     ),
     funi.SingleChildScrollView() => m.SingleChildScrollView(
       key: key,
+      scrollDirection: widget.scrollDirection == funi.Axis.horizontal
+          ? m.Axis.horizontal
+          : m.Axis.vertical,
       padding: flutterEdgeInsetsOrNull(widget.padding),
       child: _toFlutterOrNull(widget.child),
     ),

@@ -301,4 +301,57 @@ void main() {
 
     expect({for (final id in _builtRects.keys) id: rect(id)}, _builtRects);
   });
+  testClient('a wide child scrolls in its box, the box in a center does not '
+      'grow', (tester) async {
+    const page = funi.Color(0xFF00C101);
+    const wide = funi.Color(0xFF00C102);
+    tester.pumpComponent(
+      funiUiJaspr.component(
+        const funi.MaterialApp(
+          home: funi.Column(
+            crossAxisAlignment: funi.CrossAxisAlignment.start,
+            children: [
+              funi.SizedBox(
+                width: 300,
+                height: 40,
+                child: funi.Center(
+                  child: funi.Container(
+                    width: double.infinity,
+                    color: page,
+                    constraints: funi.BoxConstraints(maxWidth: 1000),
+                    child: funi.Row(
+                      children: [
+                        funi.SizedBox(width: 100, height: 20),
+                        funi.Expanded(
+                          child: funi.SingleChildScrollView(
+                            scrollDirection: funi.Axis.horizontal,
+                            child: funi.Container(
+                              width: 800,
+                              height: 20,
+                              color: wide,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    web.Element byColor(funi.Color color) {
+      final hex = (color.toARGB32() & 0xffffff).toRadixString(16);
+      return web.document.querySelector('[style*="#${hex.padLeft(6, '0')}"]')!;
+    }
+
+    // As wide as the center (300), not as its content (100 + 800).
+    expect(byColor(page).getBoundingClientRect().width, 300);
+    final scroll = web.document.querySelector('.funi-scroll-x')!;
+    expect(scroll.clientWidth, 200);
+    expect(scroll.scrollWidth, 800);
+  });
 }
