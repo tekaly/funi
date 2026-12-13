@@ -628,8 +628,9 @@ void main() {
         ),
       ),
     );
-    // 600px of items and Flutter's 250px of cache: 17 of 1000.
-    expect(built.length, lessThan(20));
+    // 600px of items and Flutter's cache (250px on stable: 17 of 1000;
+    // more on beta, 22 on 2026-12-13): a few, not the 1000.
+    expect(built.length, lessThan(50));
     expect(find.text('item 0'), findsOneWidget);
     expect(find.text('item 500'), findsNothing);
     await tester.scrollUntilVisible(find.text('item 500'), 500);
