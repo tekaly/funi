@@ -85,7 +85,7 @@ the server**: the server has no box to measure, so the html (the
 one search engines read) is built for an assumed window of 800px and
 jumps to another layout when the script starts on a phone. Use it
 in an app; lay an indexed page out with css (`ResponsiveGrid`,
-`Wrap`, `Expanded`, max widths). The details are in its doc comment.
+`ResponsiveRow`, `Wrap`, `Expanded`, max widths). The details are in its doc comment.
 
 ### Using it from git
 
@@ -280,7 +280,7 @@ on Flutter):
 
 ```dart
 import 'package:funi_ui/link.dart';        // Link: <a href> / url_launcher's Link
-import 'package:funi_ui/responsive.dart';  // ResponsiveGrid: css grid / LayoutBuilder
+import 'package:funi_ui/responsive.dart';  // ResponsiveGrid, ResponsiveRow: css grid, flex-wrap / LayoutBuilder
 import 'package:funi_ui/funi_ui_web.dart'; // DocumentHead: <head> / the window title only
 
 Semantics(headingLevel: 1, child: Text(title)) // <h1> / a heading node

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:funi_ui/funi_ui_material.dart' as funi;
+import 'package:funi_ui/responsive.dart' as funi;
 
 /// The style sheet of the funi primitives, added once by `MaterialApp`.
 ///
@@ -126,6 +127,8 @@ a.funi-anchor:focus-visible { outline: 2px solid currentColor;
 .funi-wrap { display: flex; flex-wrap: wrap; }
 .funi-grid { display: grid; align-items: stretch; }
 .funi-grid-cell { min-width: 0; }
+.funi-responsive-row { display: flex; flex-wrap: wrap; align-items: flex-start; }
+.funi-responsive-row-cell { min-width: 0; }
 .funi-layout { align-items: inherit; min-width: 0; }
 .funi-layout > .funi-fill-w, .funi-layout > .funi-pass-w:is($_hasFillCss) {
   align-self: stretch; }
@@ -1017,3 +1020,8 @@ String jsonLdText(Map<String, Object?> data) =>
 /// [minItemWidth] (narrower alone), sharing the row.
 String responsiveGridColumnsCss(double minItemWidth) =>
     'repeat(auto-fill, minmax(min(100%, ${pxCss(minItemWidth)}), 1fr))';
+
+/// The `flex` of a child of a `ResponsiveRow`: its share of the width left
+/// its flex, shrunk alone on a narrower run, its basis its minimum width.
+String responsiveRowChildFlexCss(funi.ResponsiveRowChild child) =>
+    '${child.flex} 1 ${pxCss(child.minWidth)}';

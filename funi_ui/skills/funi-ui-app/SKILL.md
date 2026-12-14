@@ -109,7 +109,7 @@ class _CounterPageState extends State<CounterPage> {
   widgets layer (framework, layout, text, painting, `MediaQuery`,
   `Localizations`, the router), as Flutter's `widgets.dart`.
 * Separate imports: `link.dart` (`Link`), `responsive.dart`
-  (`ResponsiveGrid`), `vector_shape.dart` (`VectorShape`: a drawing from
+  (`ResponsiveGrid`, `ResponsiveRow`), `vector_shape.dart` (`VectorShape`: a drawing from
   the data of an svg path, see below), `funi_ui_web.dart` (`DocumentHead`), `services.dart`
   (`Clipboard`, `LogicalKeyboardKey`), `url_launcher.dart` (`launchUrl`), `file_selector.dart`
   (`openFile`, `saveFile`, `XFile`, `XTypeGroup`), `desktop_drop.dart`
@@ -195,7 +195,7 @@ class _CounterPageState extends State<CounterPage> {
   - never in a page rendered on the server (`renderFuniPage`, an
     indexed page): the server builds it for an assumed 800px window
     and the page jumps when its script starts; use `ResponsiveGrid`,
-    `Wrap`, `Expanded` there;
+    `ResponsiveRow`, `Wrap`, `Expanded` there;
   - its parent gives it a width that does not depend on its content
     (a stretched column, a `Center`, an `Expanded`, a box without a
     width, a body); in a `Row`, wrap it in an `Expanded` (otherwise

@@ -143,7 +143,7 @@ Future<void> main() async {
 ### What the server does not know
 
 * The window: `MediaQuery.sizeOf` is 800 x 600. A layout switched on the
-  width moves at hydration: use `ResponsiveGrid`
+  width moves at hydration: use `ResponsiveGrid`, `ResponsiveRow`
   (`package:funi_ui/responsive.dart`), `Wrap`, `Expanded`, max widths.
 * The size of a box: a `LayoutBuilder` gets the window's width (800),
   never the width of its box, and changes at hydration. Not in a

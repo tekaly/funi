@@ -1323,6 +1323,83 @@ void main() {
       [0, 150, 30],
     ]);
   });
+  testWidgets('ResponsiveRow: the runs and widths of css flex-wrap', (
+    tester,
+  ) async {
+    // The scenario of funi_ui_jaspr's responsive_row_browser_test.dart.
+    Future<List<List<double>>> items(double width) async {
+      await tester.pumpWidget(
+        funiUiFlutter.widget(
+          funi.MaterialApp(
+            home: funi.Column(
+              crossAxisAlignment: funi.CrossAxisAlignment.start,
+              children: [
+                funi.SizedBox(
+                  width: width,
+                  child: funi.ResponsiveRow(
+                    key: const funi.ValueKey('row'),
+                    spacing: 10,
+                    runSpacing: 20,
+                    children: [
+                      for (final (index, (minWidth, flex, height)) in [
+                        (200.0, 1, 40.0),
+                        (300.0, 2, 80.0),
+                        (150.0, 1, 60.0),
+                      ].indexed)
+                        funi.ResponsiveRowChild(
+                          minWidth: minWidth,
+                          flex: flex,
+                          child: funi.Container(
+                            key: funi.ValueKey(index),
+                            color: const funi.Color(0xFF3157D5),
+                            child: funi.SizedBox(height: height),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      final row = tester.getTopLeft(
+        find.byKey(const m.ValueKey<funi.Key>(funi.ValueKey('row'))),
+      );
+      // A css layout unit is 1/64px: compared at 0.1px.
+      double round(double value) => (value * 10).round() / 10;
+      return [
+        for (var index = 0; index < 3; index++)
+          () {
+            final rect = tester.getRect(
+              find.byKey(m.ValueKey<funi.Key>(funi.ValueKey(index))),
+            );
+            return [
+              round(rect.left - row.dx),
+              round(rect.top - row.dy),
+              round(rect.width),
+              round(rect.height),
+            ];
+          }(),
+      ];
+    }
+
+    expect(await items(700), [
+      [0, 0, 207.5, 40],
+      [217.5, 0, 315, 80],
+      [542.5, 0, 157.5, 60],
+    ]);
+    expect(await items(600), [
+      [0, 0, 230, 40],
+      [240, 0, 360, 80],
+      [0, 100, 600, 60],
+    ]);
+    expect(await items(250), [
+      [0, 0, 250, 40],
+      [0, 60, 250, 80],
+      [0, 160, 250, 60],
+    ]);
+  });
   testWidgets('Stack, Positioned, Align: the places of css', (tester) async {
     // The scenario of funi_ui_jaspr's stack_browser_test.dart.
     funi.Widget box(String id, {double? width, double? height}) =>

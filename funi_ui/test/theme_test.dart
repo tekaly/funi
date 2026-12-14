@@ -242,4 +242,35 @@ void main() {
     expect(columns(100), 1);
     expect(columns(double.infinity), greaterThan(1000));
   });
+  test('responsiveRowRuns: css flex-wrap', () {
+    List<List<double>> runs(double width) => responsiveRowRuns(
+      width,
+      minWidths: [200, 300, 150],
+      flexes: [1, 2, 1],
+      spacing: 10,
+    );
+    // All three: 30px left, shared 1:2:1.
+    expect(runs(700), [
+      [207.5, 315, 157.5],
+    ]);
+    // Their minimums and two gaps, just.
+    expect(runs(670), [
+      [200, 300, 150],
+    ]);
+    // The third on a run of its own, as wide as the row.
+    expect(runs(600), [
+      [230, 360],
+      [600],
+    ]);
+    // One a run, the second shrunk to the row.
+    expect(runs(250), [
+      [250],
+      [250],
+      [250],
+    ]);
+    expect(runs(double.infinity), [
+      [200, 300, 150],
+    ]);
+    expect(runs(100).length, 3);
+  });
 }

@@ -6,8 +6,9 @@ description: >-
   server without moving at load: DocumentHead (funi_ui_web.dart: title,
   description, canonical, hreflang alternates, robots, Open Graph
   properties, JSON-LD), Semantics headings (h1 to h6) and labels, Link
-  anchors (link.dart), image alt texts, ResponsiveGrid and
-  responsiveGridColumns (responsive.dart) in place of a layout computed
+  anchors (link.dart), image alt texts, ResponsiveGrid,
+  responsiveGridColumns, ResponsiveRow and responsiveRowRuns
+  (responsive.dart) in place of a layout computed
   from MediaQuery.sizeOf. Covers what each renderer does with them (the
   html document in jaspr, a Title only in Flutter). Not the server
   rendering itself: see the server skill of funi_ui_jaspr.
@@ -23,8 +24,9 @@ or near in Flutter, so the same code still runs as an app:
 * `DocumentHead` (`package:funi_ui/funi_ui_web.dart`): the head of the page.
 * `Semantics` (in `funi_ui.dart`): headings and labels.
 * `Link` (`package:funi_ui/link.dart`): anchors.
-* `ResponsiveGrid` (`package:funi_ui/responsive.dart`): a responsive
-  layout the browser computes, right before any script runs.
+* `ResponsiveGrid` and `ResponsiveRow`
+  (`package:funi_ui/responsive.dart`): responsive layouts the browser
+  computes, right before any script runs.
 
 ```dart
 import 'package:funi_ui/funi_ui_material.dart';
@@ -162,8 +164,18 @@ class ProductPage extends StatelessWidget {
   has no box to measure and builds it for 800px (the html search
   engines read), and the page jumps when its script starts. It is
   for a client app only, and gives the width only.
+* Columns of different widths (a narrow side column beside a wide
+  main one on a desktop, one above the other on a phone):
+  `ResponsiveRow(spacing:, runSpacing:, children: [ResponsiveRowChild(
+  minWidth: 260, child: side), ResponsiveRowChild(minWidth: 360, flex: 2,
+  child: main)])`. Css flex-wrap: side by side while their `minWidth`s
+  and the spacing fit, the width left shared by `flex`; a child that no
+  longer fits goes below, the full width. The order of the html is the
+  order of the children (a screen reader, a phone: the first above).
 * `responsiveGridColumns(width, minItemWidth:, spacing:)` tells the number
-  of columns of a grid of that width, for a test or a page size.
+  of columns of a grid of that width, `responsiveRowRuns(width,
+  minWidths:, flexes:, spacing:)` the runs and widths of a row, for a test
+  or a page size.
 * In Flutter an item of a `ResponsiveGrid` that moves to another row
   (a resize) loses its state: keep the state above the grid.
 * Dark mode: the server renders the light theme; a page with a
@@ -288,13 +300,14 @@ Widget rating() => Semantics(
 * Cards that are not links for a crawler: an `InkWell(onTap: () =>
   router.open(...))`. Wrap the card content in a `Link`.
 * The page jumps when it loads on a phone: a layout computed from
-  `MediaQuery.sizeOf(context)`; use `ResponsiveGrid`, `Wrap` or flex
-  children.
+  `MediaQuery.sizeOf(context)`; use `ResponsiveGrid`, `ResponsiveRow`,
+  `Wrap` or flex children.
 * A link preview shows no title or image: the page is a client app (the
   tags are written by the script), or `og:image` is a relative url.
 * `canonical: Uri(path: '/about')`: search engines want an absolute url.
 * The page jumps at load around a `LayoutBuilder`: the server built it
-  for 800px. Pick the columns with `ResponsiveGrid` (css).
+  for 800px. Pick the columns with `ResponsiveGrid` or `ResponsiveRow`
+  (css).
 
 ## More
 

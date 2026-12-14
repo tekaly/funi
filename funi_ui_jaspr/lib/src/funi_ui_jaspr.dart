@@ -744,6 +744,27 @@ j.Component _primitive(funi.PrimitiveWidget widget, funi.BuildContext context) {
             _box(child, context, classes: 'funi-box funi-grid-cell'),
         ],
       );
+    case funi.ResponsiveRow():
+      return _element(
+        'div',
+        key: key,
+        classes: 'funi-responsive-row',
+        styles: {
+          if (widget.spacing > 0) 'column-gap': pxCss(widget.spacing),
+          if (widget.runSpacing > 0) 'row-gap': pxCss(widget.runSpacing),
+        },
+        children: [
+          // A box: its child fills its width; its basis its minimum, its
+          // share of the width left its flex.
+          for (final child in widget.children)
+            _box(
+              child.child,
+              context,
+              classes: 'funi-box funi-responsive-row-cell',
+              styles: {'flex': responsiveRowChildFlexCss(child)},
+            ),
+        ],
+      );
     case funi.SingleChildScrollView():
       final padding = widget.padding;
       return _box(

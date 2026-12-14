@@ -1660,6 +1660,53 @@ funi:
     expect(layout('funi-box funi-layout'), findsOneComponent);
   });
 
+  testComponents('ResponsiveRow: css flex-wrap, a flex per child', (
+    tester,
+  ) async {
+    tester.pumpComponent(
+      funiUiJaspr.component(
+        const funi.MaterialApp(
+          home: funi.ResponsiveRow(
+            spacing: 16,
+            runSpacing: 8,
+            children: [
+              funi.ResponsiveRowChild(minWidth: 280, child: funi.Text('a')),
+              funi.ResponsiveRowChild(
+                minWidth: 400,
+                flex: 2,
+                child: funi.Text('b'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    final row = _dom(
+      find.byComponentPredicate(
+        (component) =>
+            component is DomComponent &&
+            component.classes == 'funi-responsive-row',
+      ),
+    );
+    expect(row.styles!.properties, {'column-gap': '16px', 'row-gap': '8px'});
+    final cells = find
+        .byComponentPredicate(
+          (component) =>
+              component is DomComponent &&
+              component.classes == 'funi-box funi-responsive-row-cell',
+        )
+        .evaluate()
+        .map(
+          (element) => (element.component as DomComponent).styles!.properties,
+        )
+        .toList();
+    expect(cells, [
+      {'flex': '1 1 280px'},
+      {'flex': '2 1 400px'},
+    ]);
+  });
+
   testComponents('ResponsiveGrid: a css grid of auto-fill columns', (
     tester,
   ) async {

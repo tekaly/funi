@@ -415,6 +415,7 @@ Web pages (§13):
 | `CallbackShortcuts` (`SingleActivator`; `LogicalKeyboardKey` of `services.dart`; §14.4) | `CallbackShortcuts` | a box with a `keydown` listener (and a `keyup` one, for the space bar of a button) |
 | `DocumentHead` (`funi_ui_web.dart`) | its child, the window title (`Title`) | `Document.head`: title, description, canonical, `hreflang` alternates, robots, `meta`, Open Graph `property`, JSON-LD |
 | `ResponsiveGrid` (`responsive.dart`) | `LayoutBuilder`: the same columns, each row the `Expanded` items of a stretched `Row` in an `IntrinsicHeight` | `display: grid`, `repeat(auto-fill, minmax(min(100%, M), 1fr))`, the gaps |
+| `ResponsiveRow` (`responsive.dart`; `ResponsiveRowChild(minWidth:, flex:)`) | `LayoutBuilder`: the runs of `responsiveRowRuns`, each a `Row` of `SizedBox(width:)` children at their top, the runs in a `Column` | `display: flex; flex-wrap: wrap`, each child `flex: F 1 Mpx` (`min-width: 0`), `column-gap`, `row-gap` |
 | `VectorShape` (`vector_shape.dart`) | a `CustomPaint` of the parsed path, scaled to the box and centered, filled then stroked | a box holding an inline `<svg viewBox>` with one `<path>` (`fill`, `stroke`, `stroke-width`), nothing clipped (§14.3) |
 
 `ListenableBuilder`, `ValueNotifier`, `ThemeExtension` and `ThemeMode`
@@ -1215,7 +1216,12 @@ paints it with Flutter.
   (auto-fill columns, rows as tall as their tallest); Flutter computes the
   same count (`responsiveGridColumns`: `floor((W + gap) / (M + gap))`, at
   least one). The same five items checked on both sides (Chrome agrees
-  within a css layout unit, 1/64 px).
+  within a css layout unit, 1/64 px). `ResponsiveRow` puts children of
+  different widths side by side (a narrow column beside a wide one) by
+  css flex-wrap: each child at least its `minWidth`, the width left in a
+  run shared by `flex`, a child that no longer fits on the next run;
+  Flutter computes the same runs and widths (`responsiveRowRuns`), checked
+  against Chrome at three widths (one run, two, one child a run).
 - **Text height**: a `TextStyle.height` is css `line-height`, its extra
   space split above and below the line; Flutter puts it by the font's
   ascent and descent unless `TextLeadingDistribution.even`, which

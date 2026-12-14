@@ -87,6 +87,8 @@ export 'src/primitives.dart'
         RadioListTile,
         RawDropdownField,
         ResponsiveGrid,
+        ResponsiveRow,
+        ResponsiveRowChild,
         Scaffold,
         SelectableChip,
         Switch,
@@ -99,7 +101,8 @@ export 'src/primitives.dart'
         resolveChipStyle,
         resolveRadioColors,
         resolveSwitchColors,
-        responsiveGridColumns;
+        responsiveGridColumns,
+        responsiveRowRuns;
 export 'src/rendering.dart'
     show
         FrameCallback,

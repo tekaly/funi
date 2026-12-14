@@ -56,7 +56,9 @@ Two runner apps next to it, one line each, run it:
   (framework, layout, text, painting, `MediaQuery`, `Localizations`, the
   router).
 - `link.dart`: `Link`, as url_launcher's.
-- `responsive.dart`: `ResponsiveGrid`, a layout both renderers give
+- `responsive.dart`: `ResponsiveGrid` (columns of the same width) and
+  `ResponsiveRow` (children side by side while they fit, each at least
+  its width, then below one another), layouts both renderers give
   without script.
 - `vector_shape.dart`: `VectorShape`, a drawing from the data of an svg
   path (a fill, an outline): a `CustomPaint` in Flutter, an inline `<svg>`
@@ -67,7 +69,7 @@ approximation in html**: the page measures the box and builds again,
 it gives **the width only** (`maxHeight` infinite), and **a page
 rendered on the server gets an assumed 800px width**, then jumps when
 its script starts. Read its doc comment before using it; an indexed
-page uses `ResponsiveGrid` instead.
+page uses `ResponsiveGrid` or `ResponsiveRow` instead.
 - `funi_ui_web.dart`: `DocumentHead`, the head of a web page (Flutter
   passes its child through).
 - `services.dart`: `Clipboard`, and `LogicalKeyboardKey` (the keys of a

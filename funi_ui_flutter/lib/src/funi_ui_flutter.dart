@@ -410,6 +410,40 @@ m.Widget _responsiveGrid(funi.ResponsiveGrid grid, double width) {
   );
 }
 
+/// The runs of a [funi.ResponsiveRow] [width] wide: css flex-wrap's, each
+/// child at the top of its run, at the width of [funi.responsiveRowRuns].
+m.Widget _responsiveRow(funi.ResponsiveRow row, double width) {
+  final children = _toFlutterList([
+    for (final child in row.children) child.child,
+  ]);
+  final runs = funi.responsiveRowRuns(
+    width,
+    minWidths: [for (final child in row.children) child.minWidth],
+    flexes: [for (final child in row.children) child.flex],
+    spacing: row.spacing,
+  );
+  var next = 0;
+  return m.Column(
+    mainAxisSize: m.MainAxisSize.min,
+    crossAxisAlignment: m.CrossAxisAlignment.start,
+    children: [
+      for (final (index, widths) in runs.indexed) ...[
+        if (index > 0) m.SizedBox(height: row.runSpacing),
+        m.Row(
+          mainAxisSize: m.MainAxisSize.min,
+          crossAxisAlignment: m.CrossAxisAlignment.start,
+          children: [
+            for (final (column, childWidth) in widths.indexed) ...[
+              if (column > 0) m.SizedBox(width: row.spacing),
+              m.SizedBox(width: childWidth, child: children[next++]),
+            ],
+          ],
+        ),
+      ],
+    ],
+  );
+}
+
 /// The text height of css: the leading split evenly above and below the
 /// line (Flutter's default puts it in proportion to the ascent and the
 /// descent), so a `height` places the text as a browser does.
@@ -706,6 +740,11 @@ m.Widget _primitive(funi.PrimitiveWidget widget) {
       key: key,
       builder: (context, constraints) =>
           _responsiveGrid(widget, constraints.maxWidth),
+    ),
+    funi.ResponsiveRow() => m.LayoutBuilder(
+      key: key,
+      builder: (context, constraints) =>
+          _responsiveRow(widget, constraints.maxWidth),
     ),
     funi.SingleChildScrollView() => m.SingleChildScrollView(
       key: key,

@@ -1842,3 +1842,109 @@ int responsiveGridColumns(
   final columns = ((width + spacing) / (minItemWidth + spacing) + 1e-6).floor();
   return math.max(1, columns);
 }
+
+/// A child of a [ResponsiveRow]: [child], at least [minWidth] wide (but
+/// alone on a narrower run), its share of the width left in its run
+/// [flex].
+class ResponsiveRowChild {
+  /// Creates a child of a [ResponsiveRow].
+  const ResponsiveRowChild({
+    required this.minWidth,
+    this.flex = 1,
+    required this.child,
+  }) : assert(minWidth > 0, 'minWidth > 0'),
+       assert(flex > 0, 'flex > 0');
+
+  /// The narrowest it gets beside another child; a run as wide as it can
+  /// hold, narrower when alone on a narrower run.
+  final double minWidth;
+
+  /// Its share of the width left in its run, beside the others'.
+  final int flex;
+
+  /// The widget it lays out.
+  final Widget child;
+}
+
+/// Its children side by side while they fit at their
+/// [ResponsiveRowChild.minWidth], the width left shared by their
+/// [ResponsiveRowChild.flex]; a child that does not fit starts a new run
+/// (on a phone, one under the other). Each child at the top of its run, as
+/// tall as its content.
+///
+/// The columns of a page rendered on the server, of different widths (a
+/// narrow list of links beside an article): css flex-wrap lays it out before
+/// any script, so nothing moves once the page is hydrated.
+///
+/// jaspr: `display: flex; flex-wrap: wrap`, each child
+/// `flex: <flex> 1 <minWidth>px`. Flutter: a `LayoutBuilder`, the same runs and widths
+/// ([responsiveRowRuns]), each run a `Row` of `SizedBox`es (a child moving
+/// to another run loses its state, as a Flutter widget moving to another
+/// parent).
+class ResponsiveRow extends PrimitiveWidget {
+  /// Creates a row of [children] that wraps.
+  const ResponsiveRow({
+    super.key,
+    this.spacing = 0,
+    this.runSpacing = 0,
+    this.children = const [],
+  });
+
+  /// The space between two children of a run.
+  final double spacing;
+
+  /// The space between the runs.
+  final double runSpacing;
+
+  /// The children, in order.
+  final List<ResponsiveRowChild> children;
+}
+
+/// The runs of the children of a [ResponsiveRow] [width] wide, as css
+/// flex-wrap: the width of each child, run by run. A run takes the children
+/// while their [minWidths] and the [spacing] between them fit, then shares
+/// the width left by their [flexes]; a child wider than [width] is alone,
+/// [width] wide. An infinite [width]: one run, each child at its minimum.
+List<List<double>> responsiveRowRuns(
+  double width, {
+  required List<double> minWidths,
+  required List<int> flexes,
+  double spacing = 0,
+}) {
+  assert(minWidths.length == flexes.length, 'a flex per child');
+  final runs = <List<int>>[];
+  var used = 0.0;
+  for (var index = 0; index < minWidths.length; index++) {
+    final needed = minWidths[index];
+    // A css layout unit is 1/64 px: a width just at a boundary fits.
+    if (runs.isEmpty ||
+        (runs.last.isNotEmpty && used + spacing + needed > width + 1e-6)) {
+      runs.add([index]);
+      used = needed;
+    } else {
+      runs.last.add(index);
+      used += spacing + needed;
+    }
+  }
+  return [
+    for (final run in runs)
+      () {
+        if (!width.isFinite) {
+          return [for (final index in run) minWidths[index]];
+        }
+        var left = width - spacing * (run.length - 1);
+        for (final index in run) {
+          left -= minWidths[index];
+        }
+        if (left < 0) {
+          // Alone and wider than the run: shrunk to it.
+          return [for (final _ in run) width];
+        }
+        final flexTotal = run.fold(0, (total, index) => total + flexes[index]);
+        return [
+          for (final index in run)
+            minWidths[index] + left * flexes[index] / flexTotal,
+        ];
+      }(),
+  ];
+}
