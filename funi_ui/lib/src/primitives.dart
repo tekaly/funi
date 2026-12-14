@@ -1581,7 +1581,7 @@ class Link extends PrimitiveWidget {
 /// Flutter: a `Semantics` (an `<h1>`... in Flutter web's semantics tree).
 /// jaspr: a heading element (`<h1>` to `<h6>`, looking as its child: no
 /// margin, the font of its child), an `aria-label`, `role="img"`, an
-/// `aria-live` region.
+/// `aria-live` region, an `id` ([identifier]).
 ///
 /// A [label] alone is read by Flutter and often not by a browser, which
 /// wants a role with it: give [image] (with an [ExcludeSemantics] around
@@ -1601,6 +1601,7 @@ class Semantics extends PrimitiveWidget {
     this.label,
     this.image,
     this.liveRegion,
+    this.identifier,
     this.child,
   }) : assert(
          headingLevel == null || (headingLevel >= 1 && headingLevel <= 6),
@@ -1632,6 +1633,13 @@ class Semantics extends PrimitiveWidget {
   /// changes: a region added with its text is not said. Flutter announces
   /// it on Android and on the web, not on iOS.
   final bool? liveRegion;
+
+  /// A name of the node unique in the page, for the code and the links
+  /// rather than the reader: the `id` of the html element (a link to
+  /// `#<identifier>` scrolls to it, without a script), the `identifier` of
+  /// Flutter's node (what a test or a driver finds it by). Letters,
+  /// digits, `-` and `_`.
+  final String? identifier;
 
   /// The widget below this widget in the tree.
   final Widget? child;

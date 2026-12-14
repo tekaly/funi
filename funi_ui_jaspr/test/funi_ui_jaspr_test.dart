@@ -967,6 +967,11 @@ funi:
             funi.Semantics(image: false, liveRegion: false, label: 'plain'),
             // A node of its own for Flutter: an element is one already.
             funi.Semantics(container: true, label: 'apart'),
+            funi.Semantics(
+              identifier: 'part-ragu',
+              headingLevel: 2,
+              child: funi.Text('Ragù'),
+            ),
           ],
         ),
       ),
@@ -995,6 +1000,14 @@ funi:
     );
     expect(html, contains('<div class="funi-box" aria-label="plain"></div>'));
     expect(html, contains('<div class="funi-box" aria-label="apart"></div>'));
+    // An id: a link to #part-ragu scrolls to it, without a script.
+    expect(
+      html,
+      contains(
+        '<h2 class="funi-box funi-heading" id="part-ragu">'
+        '<span class="funi-text">Ragù</span></h2>',
+      ),
+    );
     expect('aria-hidden='.allMatches(html), hasLength(1));
     expect('role="img"'.allMatches(html), hasLength(1));
     expect('aria-live='.allMatches(html), hasLength(1));

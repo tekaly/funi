@@ -1,5 +1,6 @@
 import 'package:meta/meta.dart';
 
+import 'animation.dart' show Curve;
 import 'date.dart';
 import 'foundation.dart';
 import 'framework.dart';
@@ -162,6 +163,14 @@ abstract interface class PlatformBuildContext implements BuildContext {
   /// none (not in the tree, nothing laid out): what
   /// `context.findRenderObject()` returns.
   RenderObject? get renderObject;
+
+  /// Scrolls the scroll views around the widget of this context until it
+  /// shows: what `Scrollable.ensureVisible` does.
+  Future<void> ensureVisible({
+    required double alignment,
+    required Duration duration,
+    required Curve curve,
+  });
 }
 
 PlatformBuildContext _platform(BuildContext context, String call) {

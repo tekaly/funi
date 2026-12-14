@@ -1754,3 +1754,28 @@ same with and without a node. Tried with real keys in headless Chrome
 driven from outside: a button turned off while it had the focus, the
 focus handed to the next one by code first, the keys bound around still
 work (before, the focus went to the body and they stopped).
+
+### 14.7 Built: scrolling to a widget, an id (2026-12-14)
+
+For a recipe view, where a step links the parts of the recipe it uses
+(*fold in the beaten whites*: the part of the whites, further down), a
+tap scrolls there.
+
+- `Scrollable.ensureVisible(context, alignment:, duration:, curve:)`,
+  Flutter's call (a static only: the scroll views are the widgets), on
+  the context of a `GlobalKey`. Flutter: its `Scrollable.ensureVisible`,
+  a jump when the system asks for less motion. html: the element's
+  `scrollIntoView` (`block` start, center or end from the alignment),
+  smooth with a duration: the browser's motion and duration, not the
+  curve; a jump with `prefers-reduced-motion`. Nothing on a server.
+- `Semantics(identifier:)`: Flutter's `identifier` of the node (a test
+  finds it, `find.bySemanticsIdentifier`), the `id` of the element in
+  html, so a page without a script links to it (`#<id>`). A page with a
+  `<base href>` resolves `#<id>` against the base: link to the page's
+  own path relative to the base (`r/<slug>#<id>` under `/`), which the
+  router leaves to the browser (a path without its `/`).
+- `Semantics` now passes the width of its child in html, as
+  `ExcludeSemantics` (it lays nothing out in Flutter).
+
+Tested on both sides with the same scene (a list of 200, the target 300
+down): its top at the top, centered (75 from the top).

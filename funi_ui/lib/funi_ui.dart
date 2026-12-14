@@ -108,6 +108,7 @@ export 'src/rendering.dart'
         RenderObject,
         WidgetsBinding;
 export 'src/router.dart';
+export 'src/scrollable.dart';
 export 'src/text_input.dart';
 export 'src/text_span.dart';
 export 'src/widget_state.dart';

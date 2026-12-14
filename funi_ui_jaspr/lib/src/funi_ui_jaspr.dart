@@ -337,6 +337,7 @@ bool _fillsWidth(funi.Widget? widget) => switch (widget) {
   funi.AnimatedScale(:final child) => _fillsWidth(child),
   funi.AnimatedSlide(:final child) => _fillsWidth(child),
   funi.DefaultTextStyle(:final child) => _fillsWidth(child),
+  funi.Semantics(:final child) => _fillsWidth(child),
   funi.ExcludeSemantics(:final child) => _fillsWidth(child),
   funi.CallbackShortcuts(:final child) => _fillsWidth(child),
   funi.ExcludeFocus(:final child) => _fillsWidth(child),
@@ -359,6 +360,7 @@ bool _passesWidth(funi.Widget? widget) => switch (widget) {
   funi.AnimatedScale(:final child) => _passesWidth(child),
   funi.AnimatedSlide(:final child) => _passesWidth(child),
   funi.DefaultTextStyle(:final child) => _passesWidth(child),
+  funi.Semantics(:final child) => _passesWidth(child),
   funi.ExcludeSemantics(:final child) => _passesWidth(child),
   funi.CallbackShortcuts(:final child) => _passesWidth(child),
   funi.ExcludeFocus(:final child) => _passesWidth(child),
@@ -874,6 +876,8 @@ j.Component _primitive(funi.PrimitiveWidget widget, funi.BuildContext context) {
         tag: level == null ? 'div' : 'h$level',
         classes: level == null ? 'funi-box' : 'funi-box funi-heading',
         attributes: {
+          // A link to #<id> scrolls to it, without a script.
+          'id': ?widget.identifier,
           'aria-label': ?label,
           // One thing for a screen reader, named by its label: what is
           // inside a role img is not read.
@@ -5663,6 +5667,37 @@ class _FuniBuildContext implements PlatformBuildContext {
     }
     final found = _firstDomElement(element as j.Element);
     return found == null ? null : _DomRenderBox(found);
+  }
+
+  @override
+  Future<void> ensureVisible({
+    required double alignment,
+    required Duration duration,
+    required funi.Curve curve,
+  }) async {
+    // No page on a server: nothing to scroll.
+    if (!j.kIsWeb || !_mounted()) {
+      return;
+    }
+    final found = _firstDomElement(element as j.Element);
+    if (found == null) {
+      return;
+    }
+    final lessMotion = web.window
+        .matchMedia('(prefers-reduced-motion: reduce)')
+        .matches;
+    found.scrollIntoView(
+      web.ScrollIntoViewOptions(
+        behavior: duration == Duration.zero || lessMotion
+            ? 'instant'
+            : 'smooth',
+        block: alignment <= 0.25
+            ? 'start'
+            : alignment >= 0.75
+            ? 'end'
+            : 'center',
+      ),
+    );
   }
 
   @override

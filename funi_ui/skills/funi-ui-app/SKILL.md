@@ -9,6 +9,7 @@ description: >-
   AppBar, Text, Text.rich, Row, Column, Container, Stack, ListView, Image,
   Opacity, Transform, DefaultTextStyle.merge, AnimatedOpacity,
   AnimatedPositioned, AnimatedScale, AnimatedSlide, findRenderObject,
+  Scrollable.ensureVisible (scroll to a widget),
   VectorShape (a drawing from svg path data), Card, ListTile, InkWell, the
   buttons, CallbackShortcuts (keys), FocusNode, ExcludeFocus, Semantics and
   ExcludeSemantics,
@@ -261,6 +262,13 @@ class _CounterPageState extends State<CounterPage> {
   page rendered on a server. Keep the context (or a `GlobalKey`:
   `key.currentContext`), not the box.
 * In html the box is the first element the widget built.
+* `Scrollable.ensureVisible(key.currentContext!, duration: ...,
+  alignment: 0.5)` scrolls the lists around a widget until it shows
+  (Flutter's call; html: the element's `scrollIntoView`, smooth with a
+  duration, the browser's motion; a jump when the system asks for less
+  motion). From a tap, not a build. For a page without a script, give
+  the target `Semantics(identifier: 'part-x')` (its html `id`) and link
+  to it with `Link(uri: Uri(fragment: 'part-x'))`.
 
 ### Taps
 

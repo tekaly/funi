@@ -742,6 +742,7 @@ m.Widget _primitive(funi.PrimitiveWidget widget) {
       label: widget.label,
       image: widget.image,
       liveRegion: widget.liveRegion,
+      identifier: widget.identifier,
       child: _toFlutterOrNull(widget.child),
     ),
     funi.ExcludeSemantics() => m.ExcludeSemantics(
@@ -2090,6 +2091,25 @@ class _FuniBuildContext implements PlatformBuildContext {
     return object is m.RenderBox && object.attached && object.hasSize
         ? _FlutterRenderBox(object)
         : null;
+  }
+
+  @override
+  Future<void> ensureVisible({
+    required double alignment,
+    required Duration duration,
+    required funi.Curve curve,
+  }) async {
+    if (!element.mounted) {
+      return;
+    }
+    // A jump when the system asks for less motion, as in html.
+    final lessMotion = m.MediaQuery.maybeDisableAnimationsOf(element) ?? false;
+    await m.Scrollable.ensureVisible(
+      element,
+      alignment: alignment,
+      duration: lessMotion ? Duration.zero : duration,
+      curve: flutterCurve(curve),
+    );
   }
 
   @override

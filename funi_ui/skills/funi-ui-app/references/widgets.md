@@ -80,7 +80,7 @@ name as text in html.
 | `ListView.builder` | `padding`, `itemBuilder`, `itemCount` | lazy; ends where the builder returns null |
 | `ListView.separated` | `padding`, `itemBuilder`, `separatorBuilder`, `itemCount` | lazy, not const |
 | `GestureDetector` | `onTap`, `onDoubleTap`, `onLongPress`, `child` | with `onDoubleTap`, a tap is told after 300 ms; opaque in html |
-| `Semantics` | `container` (false), `header`, `headingLevel` (1 to 6), `label`, `image`, `liveRegion`, `child` | an `<h1>`...`<h6>`, an `aria-label`, `role="img"`, `aria-live="polite"` in html; `container`: a node of its own in Flutter |
+| `Semantics` | `container` (false), `header`, `headingLevel` (1 to 6), `label`, `image`, `liveRegion`, `identifier`, `child` | an `<h1>`...`<h6>`, an `aria-label`, `role="img"`, `aria-live="polite"`, an `id` (`identifier`) in html; `container`: a node of its own in Flutter |
 | `ExcludeSemantics` | `excluding` (true), `child` | hidden from screen readers: `aria-hidden="true"` in html |
 | `ExcludeFocus` | `excluding` (true), `child` | out of the focus of a keyboard; `inert` in html, where the pointer and the screen readers go too |
 | `FocusNode` | `requestFocus()`, `unfocus()`, `hasFocus`, `hasPrimaryFocus`, listeners, `dispose()` | the focus of one control, given from code: the `focusNode` of a button, an `IconButton`, an `InkWell` |
