@@ -10,9 +10,13 @@
 /// side with the boxes that differ outlined, and their difference.
 ///
 /// `dart run tool/parity.dart [--no-build] [--only text,icon]
-/// [--width 1000,390] [--tolerance 1] [--lang fr] [--dark] [--no-fail]`
+/// [--width 1000,390] [--tolerance 1] [--lang fr] [--dark] [--no-fail]
+/// [--flutter-url <url>] [--jaspr-url <url>]`
 ///
-/// Builds both apps first (`tool/build.dart` of each), unless `--no-build`.
+/// Builds both apps first (`tool/build.dart` of each), unless `--no-build`,
+/// and serves them. `--flutter-url`, `--jaspr-url`: the root of a deployed
+/// app of that renderer instead (built with the parity mode, any build of
+/// this playground), neither built nor served here.
 /// Exits with 1 when a page differs, unless `--no-fail`.
 library;
 
@@ -74,6 +78,14 @@ Future<void> main(List<String> arguments) async {
       defaultsTo: '1',
       help: 'The largest difference allowed, in pixels.',
     )
+    ..addOption(
+      'flutter-url',
+      help: 'The root of a deployed Flutter playground, instead of its build.',
+    )
+    ..addOption(
+      'jaspr-url',
+      help: 'The root of a deployed jaspr playground, instead of its build.',
+    )
     ..addOption('lang', defaultsTo: 'en', help: 'The language: en, fr.')
     ..addFlag('dark', help: 'The dark theme.')
     ..addOption('out', defaultsTo: p.join('build', 'parity'))
@@ -120,8 +132,17 @@ Future<void> main(List<String> arguments) async {
   }
   out.createSync(recursive: true);
 
+  // A deployed app: its root, a folder (a trailing /).
+  final deployed = <ParityRenderer, Uri>{
+    for (final renderer in ParityRenderer.values)
+      if (options.option('${renderer.name}-url') case final url?)
+        renderer: Uri.parse(url.endsWith('/') ? url : '$url/'),
+  };
   final roots = <ParityRenderer, String>{};
   for (final renderer in ParityRenderer.values) {
+    if (deployed.containsKey(renderer)) {
+      continue;
+    }
     final app = p.normalize(p.join(package, '..', renderer.app));
     if (options.flag('build')) {
       stdout.writeln('Building ${renderer.label}...');
@@ -136,12 +157,18 @@ Future<void> main(List<String> arguments) async {
 
   final servers = <ParityRenderer, StaticSiteServer>{};
   final tabs = <ParityRenderer, _ParityTab>{};
+  // The root of each app: deployed, or served here.
+  final bases = {...deployed};
   try {
     for (final renderer in ParityRenderer.values) {
-      servers[renderer] = await StaticSiteServer.start(
-        roots[renderer]!,
-        spa: true,
-      );
+      if (!bases.containsKey(renderer)) {
+        final server = servers[renderer] = await StaticSiteServer.start(
+          roots[renderer]!,
+          spa: true,
+        );
+        bases[renderer] = server.uri;
+      }
+      stdout.writeln('${renderer.label}: ${bases[renderer]}');
       // One Chrome each: a tab in the background does not draw.
       tabs[renderer] = await _ParityTab.start(renderer);
     }
@@ -154,10 +181,9 @@ Future<void> main(List<String> arguments) async {
         final first = await Future.wait([
           for (final renderer in ParityRenderer.values)
             tabs[renderer]!.load(
-              servers[renderer]!.uri.replace(
-                path: '/widgets/${demo.id}',
-                queryParameters: query,
-              ),
+              bases[renderer]!
+                  .resolve('widgets/${demo.id}')
+                  .replace(queryParameters: query),
               width,
             ),
         ]);
@@ -211,9 +237,9 @@ Future<void> main(List<String> arguments) async {
         );
       }
     }
-    File(
-      p.join(out.path, 'index.html'),
-    ).writeAsStringSync(_html(results, tolerance: tolerance, query: query));
+    File(p.join(out.path, 'index.html')).writeAsStringSync(
+      _html(results, tolerance: tolerance, query: query, deployed: deployed),
+    );
     File(p.join(out.path, 'parity.json')).writeAsStringSync(
       const JsonEncoder.withIndent(
         '  ',
@@ -426,6 +452,7 @@ String _html(
   List<_PageResult> results, {
   required double tolerance,
   required Map<String, String> query,
+  Map<ParityRenderer, Uri> deployed = const {},
 }) {
   final escape = const HtmlEscape().convert;
   final buffer = StringBuffer()
@@ -441,6 +468,9 @@ String _html(
       'than ${_n(tolerance)}px apart; a knock-on (grey) is accounted for by '
       'the boxes in it, or above it. The pixels: the share of the '
       'screenshots that differ (the text drawn, the colors), for the eye. ${escape(query.entries.where((e) => e.key != 'parity').map((e) => '${e.key}=${e.value}').join(', '))}</p>',
+    )
+    ..writeln(
+      '<p>${[for (final renderer in ParityRenderer.values) '${renderer.label}: ${deployed[renderer] == null ? 'local build' : 'deployed, <a href="${escape('${deployed[renderer]}')}">${escape('${deployed[renderer]}')}</a>'}'].join(', ')}</p>',
     )
     ..writeln(
       '<table class="summary"><tr><th>page</th><th>width</th>'

@@ -281,6 +281,9 @@ given for the eye, next to the two screenshots and their difference.
 cd example/funi_playground
 dart run tool/parity.dart                    # every page, both widths
 dart run tool/parity.dart --no-build --only buttons,text --width 390
+# the deployed apps, nothing built
+dart run tool/parity.dart --flutter-url https://funi-playground-flutter.wannahub.net/ \
+  --jaspr-url https://funi-playground.wannahub.net/ --out build/parity_prod
 ```
 
 The report is `build/parity/index.html` (and `parity.json`); the run
