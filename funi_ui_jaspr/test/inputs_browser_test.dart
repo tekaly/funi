@@ -114,6 +114,44 @@ void main() {
     });
   }
 
+  // funi_ui_flutter's inputs_test measures the same field in Flutter.
+  for (final lines in [1, 3]) {
+    testClient('text field: each line in whole pixels, $lines lines', (
+      tester,
+    ) async {
+      // 14 at 1.43 is 20.02: Flutter lays each line out 20 high.
+      const decoration = funi.InputDecoration(
+        labelText: label,
+        border: funi.OutlineInputBorder(),
+      );
+      tester.pumpComponent(
+        funiUiJaspr.component(
+          _app(
+            funi.TextField(
+              style: const funi.TextStyle(fontSize: 14, height: 1.43),
+              decoration: decoration,
+              minLines: lines,
+              maxLines: lines,
+            ),
+          ),
+        ),
+      );
+      await _settle();
+      final layout = InputDecoratorLayout.of(
+        decoration,
+        inputHeight: 20.0 * lines,
+        labelFontSize: 16,
+        labelHeight: 16,
+      );
+      final box = _rect('.funi-field-box');
+      final input = _rect('.funi-field-input');
+      // Exact: the browser keeps 1/64 px, 20.02 would be 20.015625.
+      expect(input.height, 20 * lines);
+      expect(box.height, layout.containerHeight);
+      expect(input.top - box.top, layout.inputTop);
+    });
+  }
+
   testClient('text field: the helper line, the counter', (tester) async {
     tester.pumpComponent(
       funiUiJaspr.component(

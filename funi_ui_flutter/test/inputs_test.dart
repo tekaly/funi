@@ -120,6 +120,50 @@ void main() {
     });
   }
 
+  testWidgets('text field: each line in whole pixels, as a text', (
+    tester,
+  ) async {
+    // 14 at 1.43 is 20.02: Flutter lays each line out 20 high.
+    const decoration = funi.InputDecoration(
+      labelText: label,
+      border: funi.OutlineInputBorder(),
+    );
+    for (final lines in [1, 3]) {
+      await tester.pumpWidget(
+        funiUiFlutter.widget(
+          funi.MaterialApp(
+            home: funi.Material(
+              child: funi.Align(
+                alignment: funi.Alignment.topLeft,
+                child: funi.SizedBox(
+                  width: 300,
+                  child: funi.TextField(
+                    style: const funi.TextStyle(fontSize: 14, height: 1.43),
+                    decoration: decoration,
+                    minLines: lines,
+                    maxLines: lines,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final layout = funi.InputDecoratorLayout.of(
+        decoration,
+        inputHeight: 20.0 * lines,
+        labelFontSize: 16,
+        labelHeight: 16,
+      );
+      final input = tester.getRect(find.byType(m.EditableText));
+      final box = tester.getRect(find.byType(m.InputDecorator));
+      expect(input.height, 20.0 * lines, reason: '$lines lines');
+      expect(box.height, layout.containerHeight, reason: '$lines lines');
+      expect(input.top, layout.inputTop, reason: '$lines lines');
+    }
+  });
+
   testWidgets('text field: the helper line under the field', (tester) async {
     for (final decoration in [
       const funi.InputDecoration(labelText: label, helperText: 'Helper'),

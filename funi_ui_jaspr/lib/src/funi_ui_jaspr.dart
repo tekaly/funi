@@ -2363,7 +2363,9 @@ class _FuniTextFieldState extends j.State<_FuniTextField> {
     // The text.
     final inputStyle = rest.inputStyle;
     final fontSize = inputStyle.fontSize ?? 16;
-    final lineHeight = fontSize * (inputStyle.height ?? 1.2);
+    // Each line in whole pixels, as Flutter lays a text out (14 at
+    // 1.43: 20, not 20.02).
+    final lineHeight = (fontSize * (inputStyle.height ?? 1.2)).roundToDouble();
     final maxLines = field.maxLines;
     final minLines = field.minLines;
     final multiline = maxLines != 1;
@@ -4445,7 +4447,9 @@ class _FuniDropdownMenuState extends j.State<_FuniDropdownMenu>
     final textStyle = baseStyle.copyWith(
       color: enabled ? baseStyle.color ?? scheme.onSurface : disabledColor,
     );
-    final inputHeight = (textStyle.fontSize ?? 16) * (textStyle.height ?? 1.2);
+    // Its line in whole pixels, as the text field of Flutter's menu.
+    final inputHeight = ((textStyle.fontSize ?? 16) * (textStyle.height ?? 1.2))
+        .roundToDouble();
     final text = _fieldText;
     final hint = menu.hintText;
     final selectValue = _selectValue;

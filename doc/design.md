@@ -1242,7 +1242,10 @@ paints it with Flutter.
   `--funi-line-height` variable, the `.funi-text` rule computes
   `round(height × font size, 1px)` from their own font size (css
   `round()`; the factor unrounded where a browser lacks it). Found by the
-  parity harness (2026-12-15): 18 rows of icon labels 1.1px apart.
+  parity harness (2026-12-15): 18 rows of icon labels 1.1px apart. A
+  text field's line (its input, the DropdownMenu's) is rounded in Dart,
+  its px line height: 14px at 1.43 is 20 high, three lines 60, as
+  Flutter's `EditableText`.
 - **Web only widgets**: `Link`, `DocumentHead` and the headings have a
   Flutter mock that does what makes sense there (url_launcher's link, the
   window title, a semantics heading); `DocumentHead` lives in
