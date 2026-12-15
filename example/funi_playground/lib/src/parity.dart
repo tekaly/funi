@@ -6,7 +6,9 @@
 /// boxes of its probes ([ParityProbe]: the page, each section of a demo, its
 /// title, its box) with `findRenderObject`, the same funi code on both
 /// renderers, and prints them as one json line ([parityReportPrefix]) once
-/// they stop changing (the fonts and the images are in).
+/// they stop changing (the fonts and the images are in). Given a
+/// [ParityTextReader] by its runner app (each renderer reads its own: a
+/// text is no widget an app can measure), the texts of the page too.
 library;
 
 import 'dart:async';
@@ -26,6 +28,15 @@ const parityReportPrefix = 'funi-parity ';
 /// The id of the root probe, the page: the boxes are measured in it.
 const parityPageId = 'page';
 
+/// The texts of the window as a renderer draws them, in its order: the
+/// [ParityBox.id] of each is its characters, its box in the window
+/// (Flutter: its paragraphs; html: its `.funi-text` elements). Hidden
+/// ones are left out.
+typedef ParityTextReader = List<ParityBox> Function();
+
+/// The start of the id of a text in a report, its characters after it.
+const parityTextPrefix = 'text: ';
+
 /// What the parity mode is asked for, from the query of the url:
 /// `?parity`, `&lang=fr`, `&theme=dark`, `&preset=ocean`.
 class PlaygroundParity {
@@ -37,11 +48,12 @@ class PlaygroundParity {
     this.output = print,
     this.interval = const Duration(milliseconds: 250),
     this.stableChecks = 4,
+    this.texts,
   });
 
   /// The options of [uri] (`Uri.base`), null when its query has no
-  /// `parity`.
-  static PlaygroundParity? fromUri(Uri uri) {
+  /// `parity`; [texts] reads the texts of the renderer.
+  static PlaygroundParity? fromUri(Uri uri, {ParityTextReader? texts}) {
     final query = uri.queryParameters;
     if (!query.containsKey('parity')) {
       return null;
@@ -51,6 +63,7 @@ class PlaygroundParity {
       language: playgroundLanguages.containsKey(language) ? language! : 'en',
       themeMode: query['theme'] == 'dark' ? ThemeMode.dark : ThemeMode.light,
       preset: playgroundPreset(query['preset']).id,
+      texts: texts,
     );
   }
 
@@ -72,6 +85,9 @@ class PlaygroundParity {
   /// How many measures in a row must be the same before the report is
   /// printed.
   final int stableChecks;
+
+  /// Reads the texts of the window, null: the probes only.
+  final ParityTextReader? texts;
 
   /// The settings of the app in this mode.
   PlaygroundSettings get settings => PlaygroundSettings(
@@ -134,6 +150,82 @@ class ParityBox {
       '$id ${_tenth(x)},${_tenth(y)} ${_tenth(width)}x${_tenth(height)}';
 }
 
+/// The characters of a text as its id says them: the spaces of a run
+/// as one, trimmed, without the glyphs of an icon font (the private
+/// use areas) nor the placeholder of a widget, cut after 48.
+String parityTextCharacters(String text) {
+  final kept = String.fromCharCodes([
+    for (final rune in text.runes)
+      if (!(rune >= 0xE000 && rune <= 0xF8FF) &&
+          rune < 0xF0000 &&
+          rune != 0xFFFC)
+        rune,
+  ]);
+  final characters = kept.replaceAll(RegExp(r'\s+'), ' ').trim();
+  return characters.length <= 48
+      ? characters
+      : '${characters.substring(0, 47)}…';
+}
+
+/// The texts of the window [texts] (a [ParityTextReader]) as a report
+/// holds them: in the page ([origin], [size] in the window), the
+/// others left out (the app bar), as the empty and the 0 sized ones;
+/// their id [parityTextPrefix] and their [parityTextCharacters], `#2`...
+/// after a text met again.
+List<ParityBox> parityPageTexts(
+  List<ParityBox> texts,
+  Offset origin,
+  Size size,
+) {
+  final seen = <String, int>{};
+  final pageTexts = <ParityBox>[];
+  for (final text in texts) {
+    final characters = parityTextCharacters(text.id);
+    final x = text.x - origin.dx;
+    final y = text.y - origin.dy;
+    final middleX = x + text.width / 2;
+    final middleY = y + text.height / 2;
+    if (characters.isEmpty ||
+        text.width <= 0 ||
+        text.height <= 0 ||
+        middleX < 0 ||
+        middleY < 0 ||
+        middleX > size.width ||
+        middleY > size.height) {
+      continue;
+    }
+    final count = seen[characters] = (seen[characters] ?? 0) + 1;
+    pageTexts.add(
+      ParityBox(
+        '$parityTextPrefix$characters${count == 1 ? '' : '#$count'}',
+        x,
+        y,
+        text.width,
+        text.height,
+      ),
+    );
+  }
+  return pageTexts;
+}
+
+/// How many lines the glyph boxes given by their [tops] and [bottoms] (in
+/// the same order) make: a box whose middle is above the bottom of the
+/// first box of a line is on that line (a span of a larger font, a code
+/// span with a padding).
+int parityLineCount(List<double> tops, List<double> bottoms) {
+  final order = [for (var index = 0; index < tops.length; index++) index]
+    ..sort((a, b) => tops[a].compareTo(tops[b]));
+  var lines = 0;
+  var bottom = double.negativeInfinity;
+  for (final index in order) {
+    if ((tops[index] + bottoms[index]) / 2 >= bottom) {
+      lines++;
+      bottom = bottoms[index];
+    }
+  }
+  return lines;
+}
+
 num _tenth(double value) {
   final rounded = (value * 10).round() / 10;
   return rounded == rounded.roundToDouble() ? rounded.round() : rounded;
@@ -148,6 +240,7 @@ class ParityReport {
     required this.origin,
     required this.boxes,
     this.duplicates = const [],
+    this.texts = const [],
   });
 
   /// The report of [json].
@@ -164,6 +257,10 @@ class ParityReport {
       ],
       duplicates: [
         for (final id in (json['duplicates'] as List?) ?? const []) '$id',
+      ],
+      texts: [
+        for (final text in (json['texts'] as List?) ?? const [])
+          ParityBox.fromJson((text as Map).cast<String, Object?>()),
       ],
     );
   }
@@ -194,6 +291,10 @@ class ParityReport {
   /// The ids given by more than one probe (the next ones got `#2`...).
   final List<String> duplicates;
 
+  /// The texts of the page, in the page: [parityTextPrefix] and their
+  /// characters as id (`#2`... after a text met again).
+  final List<ParityBox> texts;
+
   /// The height of the page (its root box).
   double get pageHeight {
     for (final box in boxes) {
@@ -211,6 +312,7 @@ class ParityReport {
     'origin': [_tenth(origin.dx), _tenth(origin.dy)],
     'boxes': [for (final box in boxes) box.toJson()],
     if (duplicates.isNotEmpty) 'duplicates': duplicates,
+    if (texts.isNotEmpty) 'texts': [for (final text in texts) text.toJson()],
   };
 
   /// The line printed by the app.
@@ -288,11 +390,19 @@ class ParityDifference {
 
 /// The boxes of [other] that differ from those of [reference] by more than
 /// [tolerance] pixels, the largest first: a size, or a place in the box of
-/// the probe around it (the page for a section).
+/// the probe around it (the page for a section, the smallest probe holding
+/// it for a text).
+///
+/// A probe on one side only is a difference; a text on one side only is
+/// not (Flutter's own widgets draw texts html has not, an icon is a text
+/// for one and a picture for the other): [parityTextsApart] lists them.
 ///
 /// A difference the boxes inside account for (a section taller by the
-/// height its box grew), or the boxes above it or before it in the same
-/// box (a note pushed down), is a knock-on: left out unless [knockOn].
+/// height its box grew; in rows: the largest change of each row, one row
+/// under the other), or the boxes above it or before it in the same box (a
+/// note pushed down), is a knock-on: left out unless [knockOn]. Only when
+/// one of them differs by more than [tolerance] itself: many small changes
+/// adding up (rows of labels 0.05 shorter each) are the difference.
 List<ParityDifference> compareParityReports(
   ParityReport reference,
   ParityReport other, {
@@ -301,22 +411,55 @@ List<ParityDifference> compareParityReports(
 }) {
   Map<String, ParityBox> byId(ParityReport report) => {
     for (final box in report.boxes) box.id: box,
+    for (final text in report.texts) text.id: text,
   };
   final references = byId(reference);
   final others = byId(other);
+  final textIds = {for (final text in reference.texts) text.id};
+  // The probes both renderers have.
+  final probes = [
+    for (final box in reference.boxes)
+      if (others.containsKey(box.id)) box,
+  ];
+  // The box around a text: the smallest probe holding its middle.
+  String? textParent(ParityBox text) {
+    final x = text.x + text.width / 2;
+    final y = text.y + text.height / 2;
+    ParityBox? smallest;
+    for (final probe in probes) {
+      if (x >= probe.x &&
+          x <= probe.x + probe.width &&
+          y >= probe.y &&
+          y <= probe.y + probe.height &&
+          (smallest == null ||
+              probe.width * probe.height < smallest.width * smallest.height)) {
+        smallest = probe;
+      }
+    }
+    return smallest?.id;
+  }
+
   // The box around: the probe around, the page for a section (the
   // description is outside the page).
-  String? parentOf(ParityBox box) =>
-      box.parentId ??
-      (box.id == parityPageId || !references.containsKey(parityPageId)
-          ? null
-          : box.id == 'description'
-          ? null
-          : parityPageId);
+  String? parentOf(ParityBox box) {
+    if (textIds.contains(box.id)) {
+      return textParent(box);
+    }
+    return box.parentId ??
+        (box.id == parityPageId ||
+                box.id == 'description' ||
+                !references.containsKey(parityPageId)
+            ? null
+            : parityPageId);
+  }
+
   final children = <String, List<String>>{};
   for (final box in references.values) {
+    if (!others.containsKey(box.id)) {
+      continue;
+    }
     final parent = parentOf(box);
-    if (parent != null && others.containsKey(box.id)) {
+    if (parent != null) {
       (children[parent] ??= []).add(box.id);
     }
   }
@@ -325,40 +468,67 @@ List<ParityDifference> compareParityReports(
   bool near(double a, double b) => (a - b).abs() <= tolerance;
   bool sizeDiffers(String id) =>
       width(id).abs() > tolerance || height(id).abs() > tolerance;
+  double largest(Iterable<double> values) =>
+      values.fold(0, (best, value) => value.abs() > best.abs() ? value : best);
+  double sum(Iterable<double> values) =>
+      values.fold(0, (total, value) => total + value);
+  // [ids] in rows: the boxes whose heights overlap, side by side.
+  List<List<String>> rows(Iterable<String> ids) {
+    final sorted = [...ids]
+      ..sort((a, b) => references[a]!.y.compareTo(references[b]!.y));
+    final lines = <List<String>>[];
+    var bottom = double.negativeInfinity;
+    for (final id in sorted) {
+      final box = references[id]!;
+      if (lines.isEmpty || box.y >= bottom - tolerance) {
+        lines.add([id]);
+        bottom = box.y + box.height;
+      } else {
+        lines.last.add(id);
+        bottom = math.max(bottom, box.y + box.height);
+      }
+    }
+    return lines;
+  }
 
   final differences = <ParityDifference>[];
   for (final box in references.values) {
     final twin = others[box.id];
     if (twin == null) {
-      differences.add(
-        ParityDifference(
-          box.id,
-          ParityDifferenceKind.missing,
-          box,
-          null,
-          dx: 0,
-          dy: 0,
-        ),
-      );
+      if (!textIds.contains(box.id)) {
+        differences.add(
+          ParityDifference(
+            box.id,
+            ParityDifferenceKind.missing,
+            box,
+            null,
+            dx: 0,
+            dy: 0,
+          ),
+        );
+      }
       continue;
     }
     final kids = children[box.id] ?? const <String>[];
     if (sizeDiffers(box.id)) {
-      // The boxes inside: one under the other (a sum) or side by side
-      // (the largest).
       final changed = kids.where(sizeDiffers).toList();
-      double sum(double Function(String id) of) =>
-          changed.fold(0, (total, id) => total + of(id));
-      double largest(double Function(String id) of) => changed.fold(
-        0,
-        (best, id) => of(id).abs() > best.abs() ? of(id) : best,
-      );
+      final lines = rows(kids);
       final explained =
           changed.isNotEmpty &&
-          (near(width(box.id), sum(width)) ||
-              near(width(box.id), largest(width))) &&
-          (near(height(box.id), sum(height)) ||
-              near(height(box.id), largest(height)));
+          // In rows: the rows one under the other, the widest row.
+          ((near(
+                    height(box.id),
+                    sum(lines.map((l) => largest(l.map(height)))),
+                  ) &&
+                  near(
+                    width(box.id),
+                    largest(lines.map((l) => sum(l.map(width)))),
+                  )) ||
+              // One under the other (a sum) or side by side (the largest).
+              ((near(width(box.id), sum(changed.map(width))) ||
+                      near(width(box.id), largest(changed.map(width)))) &&
+                  (near(height(box.id), sum(changed.map(height))) ||
+                      near(height(box.id), largest(changed.map(height))))));
       differences.add(
         ParityDifference(
           box.id,
@@ -390,25 +560,27 @@ List<ParityDifference> compareParityReports(
     if (dx.abs() <= tolerance && dy.abs() <= tolerance) {
       continue;
     }
-    // The boxes of the same box above it, and before it on its line.
+    // The boxes of the same box above it (in rows), and before it on its
+    // line.
     final siblings = parentId == null
         ? const <String>[]
         : [
             for (final id in children[parentId] ?? const <String>[])
               if (id != box.id) id,
           ];
-    var above = 0.0;
-    var before = 0.0;
+    final above = <String>[];
+    final before = <String>[];
     for (final id in siblings) {
       final sibling = references[id]!;
       if (sibling.y + sibling.height <= box.y + tolerance) {
-        above += height(id);
+        above.add(id);
       } else if (sibling.x + sibling.width <= box.x + tolerance &&
           sibling.y < box.y + box.height &&
           box.y < sibling.y + sibling.height) {
-        before += width(id);
+        before.add(id);
       }
     }
+    final moved = [...above, ...before].any(sizeDiffers);
     differences.add(
       ParityDifference(
         box.id,
@@ -417,12 +589,16 @@ List<ParityDifference> compareParityReports(
         twin,
         dx: dx,
         dy: dy,
-        knockOn: near(dx, before) && near(dy, above),
+        knockOn:
+            moved &&
+            near(dx, sum(before.map(width))) &&
+            near(dy, sum(rows(above).map((l) => largest(l.map(height))))),
       ),
     );
   }
   for (final box in others.values) {
-    if (!references.containsKey(box.id)) {
+    if (!references.containsKey(box.id) &&
+        !box.id.startsWith(parityTextPrefix)) {
       differences.add(
         ParityDifference(
           box.id,
@@ -440,6 +616,26 @@ List<ParityDifference> compareParityReports(
     for (final difference in differences)
       if (knockOn || !difference.knockOn) difference,
   ];
+}
+
+/// The texts of [reference] and [other] not met on the other side: by
+/// their id, the characters and the rank of a text met again.
+({List<String> referenceOnly, List<String> otherOnly}) parityTextsApart(
+  ParityReport reference,
+  ParityReport other,
+) {
+  final referenceIds = {for (final text in reference.texts) text.id};
+  final otherIds = {for (final text in other.texts) text.id};
+  return (
+    referenceOnly: [
+      for (final id in referenceIds)
+        if (!otherIds.contains(id)) id,
+    ],
+    otherOnly: [
+      for (final id in otherIds)
+        if (!referenceIds.contains(id)) id,
+    ],
+  );
 }
 
 /// Measures the probes of a page and prints its report once stable.
@@ -524,12 +720,17 @@ class ParityRecorder {
       final byTop = a.y.compareTo(b.y);
       return byTop != 0 ? byTop : a.id.compareTo(b.id);
     });
+    final origin = page.localToGlobal(Offset.zero);
     return ParityReport(
       route: route,
       window: window,
-      origin: page.localToGlobal(Offset.zero),
+      origin: origin,
       boxes: boxes,
       duplicates: _duplicates.toList()..sort(),
+      texts: switch (parity.texts) {
+        final read? => parityPageTexts(read(), origin, page.size),
+        null => const [],
+      },
     );
   }
 

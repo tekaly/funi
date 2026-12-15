@@ -3,9 +3,11 @@
 /// desktop and a phone width, in the parity mode of the app (`?parity`).
 ///
 /// The app measures the boxes of its probes (the page, each section, its
-/// title, its box, its note) with the same funi code on both renderers and
-/// prints them; this tool compares them (a size, or a place in the box
-/// around, more than `--tolerance` pixels apart) and writes
+/// title, its box, its note) with the same funi code on both renderers,
+/// and its texts as each renderer reads them (matched by their
+/// characters), and prints them; this tool compares them (a size, or a
+/// place in the box around, more than `--tolerance` pixels apart) and
+/// writes
 /// `build/parity/index.html`: the differences, the two screenshots side by
 /// side with the boxes that differ outlined, and their difference.
 ///
@@ -226,13 +228,23 @@ Future<void> main(List<String> arguments) async {
             ).readAsBytesSync(),
           ),
         );
-        final result = _PageResult(demo, width, pages, all, pixels);
+        final result = _PageResult(
+          demo,
+          width,
+          pages,
+          all,
+          pixels,
+          parityTextsApart(
+            pages[ParityRenderer.flutter]!.report,
+            pages[ParityRenderer.jaspr]!.report,
+          ),
+        );
         results.add(result);
         final differences = result.differences;
         stdout.writeln(
           '${demo.id} $width: ${differences.length} '
           '${differences.length == 1 ? 'difference' : 'differences'}'
-          ', pixels ${_percent(pixels)}'
+          ', ${result.textsLine}, pixels ${_percent(pixels)}'
           '${differences.isEmpty ? '' : ', ${differences.first}'}',
         );
       }
@@ -287,7 +299,14 @@ String _percent(double value) => '${(value * 100).toStringAsFixed(1)}%';
 
 /// A page at a width on both renderers.
 class _PageResult {
-  _PageResult(this.demo, this.width, this.captures, this.all, this.pixels);
+  _PageResult(
+    this.demo,
+    this.width,
+    this.captures,
+    this.all,
+    this.pixels,
+    this.textsApart,
+  );
 
   final PlaygroundDemo demo;
   final int width;
@@ -298,6 +317,20 @@ class _PageResult {
 
   /// The share of the pixels of the screenshots that differ.
   final double pixels;
+
+  /// The texts of one renderer only (not compared).
+  final ({List<String> referenceOnly, List<String> otherOnly}) textsApart;
+
+  /// The texts of both renderers, compared.
+  int get textsCompared =>
+      captures[ParityRenderer.flutter]!.report.texts.length -
+      textsApart.referenceOnly.length;
+
+  /// The texts compared and those of one side, in a few words.
+  String get textsLine =>
+      '$textsCompared texts'
+      '${textsApart.referenceOnly.isEmpty ? '' : ', ${textsApart.referenceOnly.length} Flutter only'}'
+      '${textsApart.otherOnly.isEmpty ? '' : ', ${textsApart.otherOnly.length} jaspr only'}';
 
   /// The differences of their own.
   List<ParityDifference> get differences => [
@@ -311,6 +344,10 @@ class _PageResult {
     'demo': demo.id,
     'width': width,
     'pixels': pixels,
+    'texts': textsCompared,
+    if (textsApart.referenceOnly.isNotEmpty)
+      'flutterOnlyTexts': textsApart.referenceOnly,
+    if (textsApart.otherOnly.isNotEmpty) 'jasprOnlyTexts': textsApart.otherOnly,
     'differences': [
       for (final difference in all)
         {
@@ -503,7 +540,7 @@ String _html(
         '<h2>${escape(result.demo.title)} <small>${escape(result.demo.id)}, '
         '${result.width}px, ${result.differences.length} '
         '${result.differences.length == 1 ? 'difference' : 'differences'}, '
-        'pixels ${_percent(result.pixels)}</small></h2>',
+        '${escape(result.textsLine)}, pixels ${_percent(result.pixels)}</small></h2>',
       );
     if (result.all.isNotEmpty) {
       buffer.writeln(
@@ -520,6 +557,17 @@ String _html(
         );
       }
       buffer.writeln('</table>');
+    }
+    for (final (label, texts) in [
+      ('Flutter only', result.textsApart.referenceOnly),
+      ('jaspr only', result.textsApart.otherOnly),
+    ]) {
+      if (texts.isNotEmpty) {
+        buffer.writeln(
+          '<p class="apart">Texts $label (not compared): '
+          '${escape(texts.map((id) => id.substring(parityTextPrefix.length)).join(' · '))}</p>',
+        );
+      }
     }
     for (final MapEntry(key: renderer, value: capture)
         in result.captures.entries) {
@@ -587,4 +635,5 @@ figcaption { color: #666; text-align: center; }
 .box { position: absolute; outline: 2px solid #e8175d; background: #e8175d22; }
 .error { color: #b3261e; font-family: monospace; white-space: pre-wrap; }
 tr.knock-on td { color: #999; }
+.apart { color: #666; font-size: 13px; }
 ''';

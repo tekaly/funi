@@ -16,6 +16,8 @@ dependencies:
     path: ../funi_playground
   funi_ui_flutter:
     path: ../../funi_ui_flutter
+  # The widgets funi_ui_flutter builds (the parity texts).
+  material_ui: ">=1.5.0"
 
 dev_dependencies:
   flutter_test:

@@ -9,7 +9,13 @@ export 'src/parity.dart'
         ParityDifference,
         ParityDifferenceKind,
         ParityReport,
+        ParityTextReader,
         PlaygroundParity,
         compareParityReports,
+        parityLineCount,
         parityPageId,
-        parityReportPrefix;
+        parityPageTexts,
+        parityReportPrefix,
+        parityTextCharacters,
+        parityTextPrefix,
+        parityTextsApart;

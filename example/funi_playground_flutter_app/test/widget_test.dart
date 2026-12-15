@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart'
 import 'package:flutter_test/flutter_test.dart';
 import 'package:funi_playground/funi_playground.dart';
 import 'package:funi_playground/parity.dart';
+import 'package:funi_playground_flutter_app/parity_texts.dart';
 import 'package:funi_ui/funi_ui_material.dart' as funi;
 import 'package:funi_ui_flutter/funi_ui_flutter.dart';
 
@@ -112,7 +113,10 @@ void main() {
         PlaygroundApp(
           // The stored settings are not read in this mode.
           store: _MemoryStore()..values['language'] = 'fr',
-          parity: PlaygroundParity(output: lines.add),
+          parity: PlaygroundParity(
+            output: lines.add,
+            texts: flutterParityTexts,
+          ),
         ),
       ),
     );
@@ -134,9 +138,52 @@ void main() {
     final box = boxes['Sizes/box']!;
     expect(box.y, greaterThan(section.y));
     expect(box.width, section.width);
+    // The texts of the page, in it: the title of a section in its
+    // box; not the bar's (above the page).
+    final texts = {for (final text in report.texts) text.id: text};
+    final title = texts['${parityTextPrefix}Sizes']!;
+    expect(title.y, greaterThanOrEqualTo(section.y));
+    expect(title.y + title.height, lessThanOrEqualTo(box.y));
+    expect(title.height, greaterThan(10));
+    expect(report.texts.every((text) => text.y >= 0), isTrue);
     // Nothing more while nothing changes.
     await tester.pump(const Duration(seconds: 2));
     expect(lines, hasLength(1));
+  });
+
+  testWidgets('parity mode: the texts painted, not the measuring ones', (
+    tester,
+  ) async {
+    _phone(tester, path: '/widgets/dropdown-menu');
+    final lines = <String>[];
+    await tester.pumpWidget(
+      funiUiFlutter.widget(
+        PlaygroundApp(
+          parity: PlaygroundParity(
+            output: lines.add,
+            texts: flutterParityTexts,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    for (var index = 0; index < 6; index++) {
+      await tester.pump(const Duration(milliseconds: 250));
+    }
+    final report = ParityReport.fromLine(lines.single)!;
+    final ids = {for (final text in report.texts) text.id};
+    // The label of a field, its helper (cut by an ellipsis, all its
+    // characters).
+    expect(
+      ids,
+      containsAll([
+        '${parityTextPrefix}City',
+        '${parityTextPrefix}As on the label of the garment',
+      ]),
+    );
+    // Not the entries a DropdownMenu lays out to find its width.
+    expect(ids, isNot(contains('${parityTextPrefix}Bordeaux')));
+    expect(ids, isNot(contains('${parityTextPrefix}Extra large')));
   });
 
   testWidgets('the LayoutBuilder page: the card follows its room', (

@@ -270,10 +270,18 @@ each (1000 and 390 wide), and compares the boxes the pages measure
 with funi itself: the app run with `?parity` prints the size and the
 place of every section of the page (`ParityProbe`, through
 `findRenderObject()`), the same code on both renderers, once they stop
-changing. Flutter is the reference: a box of jaspr whose size, or
-whose place in the box around it, is more than 1px apart is a
-difference; one the boxes inside it, or the boxes above it, account
-for is a knock-on, shown but not counted. The pixels are not compared
+changing. Its texts too, each read by the renderer itself (Flutter's
+paragraphs, the `.funi-text` elements of the page) and matched by
+their characters, as wide as the glyphs of its line (a stretched box
+or not, the same; as its box when it wraps or an ellipsis cuts it), as
+high as its lines, and compared in the smallest box holding it; a text
+one side only has (a tooltip, an icon drawn as a glyph) is listed
+apart, not counted. Flutter is the reference: a box of jaspr whose
+size, or whose place in the box around it, is more than 1px apart is a
+difference; one the boxes inside it (row by row), or the boxes above
+it, account for is a knock-on, shown but not counted, when one of them
+differs itself (many small changes adding up are the difference). The
+pixels are not compared
 (each renderer draws its own text): the share of them that differ is
 given for the eye, next to the two screenshots and their difference.
 

@@ -784,7 +784,11 @@ Limits seen so far:
    *Built 2026-12-15 over the playground: `tool/parity.dart` compares
    the boxes each page measures with funi (`findRenderObject()`, the
    same code on both), Flutter the reference, the pixels for the eye
-   only (README, "Parity").*
+   only (README, "Parity"). Its texts too (2026-12-15): a text is a
+   primitive each renderer draws itself, no app code measures it, so
+   each runner app reads its own (Flutter's `RenderParagraph`s, the
+   `.funi-text` elements) and gives them to the parity mode; matched by
+   their characters, compared in the smallest probe holding them.*
 6. **Dev experience**: inspector source locations for funi widgets (a
    creation location captured in debug), a `funi` DevTools extension showing
    the funi tree.
