@@ -8,9 +8,10 @@ description: >-
   forward buttons, the system back button (popRoute), FuniUrlStrategy.hash
   and FuniUrlStrategy.path given to runApp, the base href and the
   url-strategy meta of the page, Link, LinkTarget and followLink (an anchor
-  in html, url_launcher in Flutter). funi has no Navigator, no push and
-  pop: this is how an app moves between screens. Not the head of a page for
-  search engines: see funi-ui-web-pages.
+  in html, url_launcher in Flutter), a screen opened scrolled as the
+  previous one (its key). funi has no Navigator, no push and pop: this is
+  how an app moves between screens. Not the head of a page for search
+  engines: see funi-ui-web-pages.
 ---
 
 # funi_ui router
@@ -173,6 +174,16 @@ class _MyAppState extends State<MyApp> {
   delegate implements, or an `InheritedWidget` holding it. `build` of the
   delegate returns the whole screen (a `Scaffold`), below the theme and the
   localizations of the app.
+* Another route rebuilds the same tree, not a new page: a widget of the
+  same type at the same place keeps its element and its state, the scroll
+  of its `ListView` included (html: the same scrolling box; Flutter: the
+  same scroll position). From the bottom of the news 41, the news 42 opens
+  at the bottom too, and so does a screen of another kind built of the
+  same widgets (a `Scaffold`, a `ListView` body). Key the screen by what
+  it shows, `Scaffold(key: ValueKey(_route.id), ...)`: another key is a
+  new element, its list at the top (`Widget.canUpdate`, on both
+  renderers). Leave out of the key what should keep the place (a filter, a
+  count in the query).
 * `MaterialApp.router` without `routeInformationParser` works: the delegate
   alone, no url.
 * Not in funi: `Navigator`, `MaterialPageRoute`, `onGenerateRoute`,
@@ -318,6 +329,9 @@ Widget menu(BuildContext context) => Column(
   the page enforce it (`<meta name="url-strategy" content="hash">`).
 * The script or the fonts are not found on a deep url: no `<base href>` in
   the page of a path strategy app.
+* The next item opens scrolled down, where the previous one was left: its
+  screen is the same widget at the same place, its list reused. Key it by
+  the item (`ValueKey(id)`).
 * A link is a disabled button in html: `onPressed: followLink` with a null
   `followLink`. Test `followLink == null`.
 * A link reloads the page in html: its uri is not a path starting with `/`
