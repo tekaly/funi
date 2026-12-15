@@ -6,6 +6,7 @@
 library;
 
 import 'package:funi_ui/funi_ui_material.dart' as funi;
+import 'package:funi_ui/funi_ui_web.dart' as funi;
 import 'package:funi_ui_jaspr/funi_ui_jaspr.dart';
 import 'package:jaspr_test/client_test.dart';
 import 'package:universal_web/web.dart' as web;
@@ -188,6 +189,102 @@ void main() {
     expect(rect.width, greaterThan(40));
     expect(_wh(box.size), [rect.width, rect.height]);
     expect(_xy(box.localToGlobal(funi.Offset.zero)), [rect.left, rect.top]);
+  });
+
+  testClient('a widget under a DocumentHead: the box of its child', (
+    tester,
+  ) async {
+    final key = funi.GlobalKey<_ProbeState>();
+    tester.pumpComponent(
+      funiUiJaspr.component(
+        funi.MaterialApp(
+          home: funi.Align(
+            alignment: funi.Alignment.topLeft,
+            child: _Probe(
+              key: key,
+              // Its <title> and <meta> go to the <head>, first.
+              child: const funi.DocumentHead(
+                title: 'A page',
+                description: 'Its description',
+                child: funi.SizedBox(width: 120, height: 30),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await _settle();
+    final box = key.currentState!.box!;
+    expect(_wh(box.size), [120, 30]);
+  });
+
+  testClient('text: each line as high as Flutter, in whole pixels', (
+    tester,
+  ) async {
+    final keys = List.generate(6, (_) => funi.GlobalKey<_ProbeState>());
+    funi.Widget probe(int index, funi.Widget child) =>
+        _Probe(key: keys[index], child: child);
+    tester.pumpComponent(
+      funiUiJaspr.component(
+        funi.MaterialApp(
+          home: funi.Column(
+            crossAxisAlignment: funi.CrossAxisAlignment.start,
+            children: [
+              // 15.95: 16.
+              probe(
+                0,
+                const funi.Text(
+                  'Ab',
+                  style: funi.TextStyle(fontSize: 11, height: 1.45),
+                ),
+              ),
+              // 3 lines of 16, not 47.85.
+              probe(
+                1,
+                const funi.Text(
+                  'Ab\nAb\nAb',
+                  style: funi.TextStyle(fontSize: 11, height: 1.45),
+                ),
+              ),
+              // 12.5: 13, half up.
+              probe(
+                2,
+                const funi.Text(
+                  'Ab',
+                  style: funi.TextStyle(fontSize: 10, height: 1.25),
+                ),
+              ),
+              // The height of the text around, its own font size: 29.
+              probe(
+                3,
+                const funi.DefaultTextStyle.merge(
+                  style: funi.TextStyle(fontSize: 11, height: 1.45),
+                  child: funi.Text('Ab', style: funi.TextStyle(fontSize: 20)),
+                ),
+              ),
+              // A span of a larger size: its line 29 high.
+              probe(
+                4,
+                const funi.Text.rich(
+                  funi.TextSpan(
+                    text: 'Ab',
+                    style: funi.TextStyle(fontSize: 20),
+                  ),
+                  style: funi.TextStyle(fontSize: 11, height: 1.45),
+                ),
+              ),
+              // Material's bodyMedium (14 at 1.43): 20.
+              probe(5, const funi.Material(child: funi.Text('Ab'))),
+            ],
+          ),
+        ),
+      ),
+    );
+    await _settle();
+    expect(
+      [for (final key in keys) key.currentState!.box!.size.height],
+      [16, 48, 13, 29, 29, 20],
+    );
   });
 
   testClient('a callback waits for a frame', (tester) async {

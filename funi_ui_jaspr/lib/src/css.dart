@@ -52,6 +52,15 @@ html, body { margin: 0; height: 100%; }
 .funi-app-bar-actions { flex: none; display: flex; align-items: center; }
 .funi-text { display: block; margin: 0; white-space: pre-wrap;
   overflow-wrap: break-word; }
+/* The height of a line: the height of the text style (inherited, a
+   factor) times the font size of the text or of its span, rounded to
+   the nearest pixel as Flutter does (11px at 1.45: 16, not 15.95);
+   unset when no style gives one (inherited). */
+.funi-text, .funi-text * { line-height: var(--funi-line-height); }
+@supports (line-height: round(1.5em, 1px)) {
+  .funi-text, .funi-text * {
+    line-height: round(calc(var(--funi-line-height) * 1em), 1px); }
+}
 .funi-icon { display: inline-flex; flex: none; align-items: center;
   justify-content: center; line-height: 1;
   color: var(--funi-icon-color, currentColor); }
@@ -165,36 +174,43 @@ a.funi-anchor:focus-visible { outline: 2px solid currentColor;
 .funi-ink:active::before { background: rgba(188, 188, 188, .4); }
 .funi-button { position: relative; z-index: 0; display: inline-flex;
   align-items: center; justify-content: center; gap: 8px; margin: 0;
-  border: 0 solid var(--funi-side, transparent); cursor: pointer; font: inherit;
+  border: 0; cursor: pointer; font: inherit;
   text-align: center; outline: none; -webkit-appearance: none; appearance: none;
   -webkit-tap-highlight-color: transparent; background-color: var(--funi-bg);
   color: var(--funi-fg); box-shadow: var(--funi-shadow, none);
   --funi-icon-color: var(--funi-icon, currentColor);
-  transition: box-shadow 150ms, background-color 150ms, color 150ms,
-    border-color 150ms; }
+  transition: box-shadow 150ms, background-color 150ms, color 150ms; }
 .funi-button::before { content: ""; position: absolute; inset: 0; z-index: -1;
   border-radius: inherit; pointer-events: none; transition: background-color 150ms; }
+/* The side (an outlined button): over the edge, inside the box, as Flutter
+   paints it; a border would take room. */
+.funi-button::after { content: ""; position: absolute; inset: 0;
+  border: var(--funi-side-width, 0px) solid var(--funi-side, transparent);
+  border-radius: inherit; pointer-events: none; transition: border-color 150ms; }
 .funi-button-icon > .funi-text { flex: 0 1 auto; min-width: 0; }
 .funi-button:focus-visible { background-color: var(--funi-bg-focus, var(--funi-bg));
   color: var(--funi-fg-focus, var(--funi-fg));
-  border-color: var(--funi-side-focus, var(--funi-side, transparent));
   box-shadow: var(--funi-shadow-focus, var(--funi-shadow, none));
   --funi-icon-color: var(--funi-icon-focus, var(--funi-icon, currentColor)); }
 .funi-button:focus-visible::before { background-color: var(--funi-overlay-focus, transparent); }
+.funi-button:focus-visible::after {
+  border-color: var(--funi-side-focus, var(--funi-side, transparent)); }
 @media (hover: hover) {
   .funi-button:hover { background-color: var(--funi-bg-hover, var(--funi-bg));
     color: var(--funi-fg-hover, var(--funi-fg));
-    border-color: var(--funi-side-hover, var(--funi-side, transparent));
     box-shadow: var(--funi-shadow-hover, var(--funi-shadow, none));
     --funi-icon-color: var(--funi-icon-hover, var(--funi-icon, currentColor)); }
   .funi-button:hover::before { background-color: var(--funi-overlay-hover, transparent); }
+  .funi-button:hover::after {
+    border-color: var(--funi-side-hover, var(--funi-side, transparent)); }
 }
 .funi-button:active { background-color: var(--funi-bg-press, var(--funi-bg));
   color: var(--funi-fg-press, var(--funi-fg));
-  border-color: var(--funi-side-press, var(--funi-side, transparent));
   box-shadow: var(--funi-shadow-press, var(--funi-shadow, none));
   --funi-icon-color: var(--funi-icon-press, var(--funi-icon, currentColor)); }
 .funi-button:active::before { background-color: var(--funi-overlay-press, transparent); }
+.funi-button:active::after {
+  border-color: var(--funi-side-press, var(--funi-side, transparent)); }
 .funi-button:disabled { cursor: default; }
 .funi-field { position: relative; box-sizing: border-box; width: 100%;
   min-width: 0; display: flex; flex-direction: column;
@@ -567,7 +583,16 @@ String transformOriginCss(funi.Alignment alignment) =>
 
 /// The css declarations of a text style (its non null fields only, the
 /// others are inherited).
-Map<String, String> textStyleCss(funi.TextStyle? style) {
+///
+/// Its height is the `--funi-line-height` variable, inherited: the
+/// `.funi-text` rule makes the line height of a text from it and the
+/// font size of the text, in whole pixels as Flutter. Unless
+/// [lineHeight] is false (a text, a span: the rule gives it), its
+/// `line-height` too, for the elements of a box that are no text.
+Map<String, String> textStyleCss(
+  funi.TextStyle? style, {
+  bool lineHeight = true,
+}) {
   if (style == null) {
     return const {};
   }
@@ -589,7 +614,10 @@ Map<String, String> textStyleCss(funi.TextStyle? style) {
     if (fontStyle != null) 'font-style': fontStyle.name,
     if (fontFamily != null) 'font-family': fontFamilyCss(fontFamily),
     if (letterSpacing != null) 'letter-spacing': pxCss(letterSpacing),
-    if (height != null) 'line-height': '$height',
+    if (height != null) ...{
+      '--funi-line-height': '$height',
+      if (lineHeight) 'line-height': '$height',
+    },
     if (decoration != null)
       'text-decoration-line': textDecorationCss(decoration),
     if (decorationColor != null)

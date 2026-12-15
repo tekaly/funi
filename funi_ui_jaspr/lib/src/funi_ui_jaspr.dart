@@ -409,7 +409,7 @@ j.Component _primitive(funi.PrimitiveWidget widget, funi.BuildContext context) {
         key: key,
         classes: 'funi-text',
         styles: {
-          ...textStyleCss(widget.style),
+          ...textStyleCss(widget.style, lineHeight: false),
           ...textLayoutCss(widget.textAlign, widget.maxLines, widget.overflow),
         },
         children: [
@@ -1794,8 +1794,11 @@ j.Component _styledButton(
     '--funi-icon': ?icon,
     if (iconSize != null) '--funi-icon-size': pxCss(iconSize),
     if (shadow != 'none') '--funi-shadow': shadow,
+    // Drawn over the edge of the button, as Flutter paints the side of
+    // its shape: no room taken (a border would make an outlined icon
+    // button 42 high, an outlined button 2 wider).
     if (sideWidth != null && sideWidth > 0) ...{
-      'border-width': pxCss(sideWidth),
+      '--funi-side-width': pxCss(sideWidth),
       '--funi-side': sideColor(side),
     },
     'border-radius': shapeCss(shape)['border-radius']!,
@@ -1892,7 +1895,8 @@ j.Component _styledButton(
 }
 
 /// The first element of the page at [element] or below it: a fragment (a
-/// button is in one) has none of its own, nor has a bare text.
+/// button is in one) has none of its own, nor has a bare text; what is
+/// in the `<head>` (a DocumentHead's) is passed over.
 web.Element? _firstDomElement(j.Element element) {
   web.Element? node;
   void visit(j.Element element) {
@@ -1902,7 +1906,14 @@ web.Element? _firstDomElement(j.Element element) {
     if (element is j.RenderObjectElement) {
       final below = element.renderObject.node;
       if (below != null && below.isA<web.Element>()) {
-        node = below as web.Element;
+        final found = below as web.Element;
+        // What a DocumentHead writes goes to the <head> (its <title>, its
+        // meta): not in the page, nor anything below it. Flutter gives the
+        // box of its child, next.
+        if (web.document.head?.contains(found) ?? false) {
+          return;
+        }
+        node = found;
         return;
       }
     }
@@ -4706,7 +4717,7 @@ j.Component _inlineSpan(funi.InlineSpan span) {
         for (final child in span.children ?? const <funi.InlineSpan>[])
           _inlineSpan(child),
       ];
-      final styles = textStyleCss(span.style);
+      final styles = textStyleCss(span.style, lineHeight: false);
       if (styles.isEmpty) {
         return children.length == 1
             ? children.single

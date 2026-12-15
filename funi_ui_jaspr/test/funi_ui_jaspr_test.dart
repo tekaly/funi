@@ -181,8 +181,14 @@ void main() {
       'font-size': '28px',
       'font-weight': '400',
       'letter-spacing': '0px',
+      '--funi-line-height': '1.29',
       'line-height': '1.29',
     });
+    // A text, a span: the `.funi-text` rule makes the line height.
+    expect(
+      textStyleCss(const funi.TextStyle(height: 1.45), lineHeight: false),
+      {'--funi-line-height': '1.45'},
+    );
     expect(
       edgeInsetsCss(const funi.EdgeInsets.fromLTRB(1, 2, 3, 4)),
       '2px 3px 4px 1px',
@@ -1315,7 +1321,7 @@ funi:
     expect(outlinedCss['--funi-fg'], '#aa0000');
     expect(outlinedCss['--funi-icon'], '#aa0000');
     expect(outlinedCss['border-radius'], '6px');
-    expect(outlinedCss['border-width'], '1px');
+    expect(outlinedCss['--funi-side-width'], '1px');
     expect(outlinedCss['--funi-side'], colorCss(scheme.outline));
     expect(outlinedCss['--funi-side-focus'], colorCss(scheme.primary));
     expect(outlinedCss['padding'], '0px 24px 0px 16px');

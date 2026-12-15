@@ -288,4 +288,38 @@ void main() {
     (toggle as web.HTMLElement).click();
     expect(values, [true, false]);
   });
+
+  testClient('a button side: over the edge, no room taken (Flutter)', (
+    tester,
+  ) async {
+    const label = funi.Text('A longer label');
+    tester.pumpComponent(
+      funiUiJaspr.component(
+        funi.MaterialApp(
+          home: funi.Column(
+            crossAxisAlignment: funi.CrossAxisAlignment.start,
+            children: [
+              funi.IconButton(onPressed: () {}, icon: icon),
+              funi.IconButton.outlined(onPressed: () {}, icon: icon),
+              funi.TextButton(onPressed: () {}, child: label),
+              funi.OutlinedButton(onPressed: () {}, child: label),
+            ],
+          ),
+        ),
+      ),
+    );
+    await _settle();
+    final buttons = web.document.querySelectorAll('.funi-button');
+    final [plain, outlined, text, outlinedText] = [
+      for (var index = 0; index < buttons.length; index++)
+        (buttons.item(index)! as web.Element).getBoundingClientRect(),
+    ];
+    // Flutter's: 40 x 40, a side or not (8 of padding around 24).
+    expect([plain.width, plain.height], [40, 40]);
+    expect([outlined.width, outlined.height], [40, 40]);
+    // 12 of padding each side for a text button, 24 for an outlined one:
+    // 24 more, its side inside.
+    expect(_round(outlinedText.width - text.width), 24);
+    expect([text.height, outlinedText.height], [40, 40]);
+  });
 }
