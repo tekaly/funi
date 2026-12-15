@@ -296,7 +296,7 @@ void main() {
             crossAxisAlignment: funi.CrossAxisAlignment.start,
             children: [
               funi.Text(
-                'Ab\nCd',
+                'Ab\nAb',
                 style: funi.TextStyle(fontSize: 10, letterSpacing: 4),
               ),
             ],
@@ -321,7 +321,8 @@ void main() {
 
     // The first glyph of each line 2 in; the box as wide as a line with
     // its spacing (Flutter's 28 with its test font), its last glyph and
-    // spacing 2 beyond.
+    // spacing 2 beyond (the same characters on both lines: as wide in any
+    // font of the browser).
     expect(glyph(0).left - box.left, 2);
     expect(glyph(3).left - box.left, 2);
     expect(glyph(1).right - box.left, box.width + 2);

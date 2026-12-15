@@ -40,9 +40,15 @@ const _tiles = funi.MaterialApp(
 typedef _Place = List<double>;
 
 /// The rules of Flutter's `_RenderListTile` that both renderers follow,
-/// for the [title] and [subtitle] of each tile ([tile] its index).
-void _expectPlaces(int tile, _Place title, _Place subtitle) {
-  Matcher near(num value) => closeTo(value, 0.5);
+/// for the [title] and [subtitle] of each tile ([tile] its index), within
+/// [tolerance] pixels.
+void _expectPlaces(
+  int tile,
+  _Place title,
+  _Place subtitle, {
+  double tolerance = 0.5,
+}) {
+  Matcher near(num value) => closeTo(value, tolerance);
   switch (tile) {
     // Two lines: the texts would overlap on their lines (32, 52), they
     // touch, their baselines around 42.

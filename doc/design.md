@@ -1291,7 +1291,8 @@ paints it with Flutter.
   that does not fit; the html computes the same top and gap in Dart
   (even leading: the baseline half the line plus half the font's ascent
   less its descent, taken as 0.35 of the size, Poppins'; Roboto's is
-  0.34, 0.1px off at 14px) and puts them as two spacers that give way in
+  0.34, 0.1px off at 14px; 0.6px off in the default font of a Linux
+  Chrome without Roboto) and puts them as two spacers that give way in
   a taller tile. Checked by the
   same four tiles on both sides (list_tile_test, list_tile_browser_test;
   the parity harness had the dense ones 1.7px higher, 2026-12-15).

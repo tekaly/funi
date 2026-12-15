@@ -187,7 +187,7 @@ void main() {
             crossAxisAlignment: funi.CrossAxisAlignment.start,
             children: [
               funi.Text(
-                'Ab\nCd',
+                'Ab\nAb',
                 style: funi.TextStyle(fontSize: 10, letterSpacing: 4),
               ),
             ],
@@ -196,7 +196,7 @@ void main() {
       ),
     );
     final paragraph = tester.renderObject<r.RenderParagraph>(
-      find.text('Ab\nCd'),
+      find.text('Ab\nAb'),
     );
     List<double> glyph(int offset) {
       final box = paragraph
