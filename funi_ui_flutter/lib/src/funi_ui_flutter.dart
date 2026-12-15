@@ -1486,7 +1486,12 @@ class _FuniDropdownMenuState extends m.State<_FuniDropdownMenu> {
           m.DropdownMenuEntry<Object?>(
             value: entry.value,
             label: entry.label,
-            labelWidget: _toFlutterOrNull(entry.labelWidget),
+            // Its label measured in the fonts loaded: the menu is as wide as
+            // its widest label, measured in the font of the first frame
+            // otherwise (a web app's fonts arrive after it).
+            labelWidget: entry.labelWidget == null
+                ? _FontsFresh(child: m.Text(entry.label))
+                : _toFlutter(entry.labelWidget!),
             leadingIcon: _toFlutterOrNull(entry.leadingIcon),
             trailingIcon: _toFlutterOrNull(entry.trailingIcon),
             enabled: entry.enabled,

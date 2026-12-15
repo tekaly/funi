@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:io' show File;
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show FlutterError, TargetPlatform;
 import 'package:flutter/gestures.dart' show GestureRecognizer;
+import 'package:flutter/services.dart' as sv;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:funi_ui/funi_ui_material.dart' as funi;
 import 'package:funi_ui/funi_ui_web.dart' as funi;
@@ -962,6 +964,52 @@ void main() {
       }
     });
     expect(errors, hasLength(1));
+  });
+
+  testWidgets('a dropdown menu: its labels measured again in a font loaded', (
+    tester,
+  ) async {
+    // A family of its own, unknown at first: the test font, 14 a glyph.
+    const family = 'FuniLateDropdown';
+    await tester.pumpWidget(
+      funiUiFlutter.widget(
+        funi.MaterialApp(
+          theme: funi.ThemeData(fontFamily: family),
+          home: const funi.Scaffold(
+            body: funi.Column(
+              crossAxisAlignment: funi.CrossAxisAlignment.start,
+              children: [
+                funi.DropdownMenu<String>(
+                  initialSelection: 's',
+                  dropdownMenuEntries: [
+                    funi.DropdownMenuEntry(value: 's', label: 'Small'),
+                    funi.DropdownMenuEntry(value: 'xl', label: 'Extra large'),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    final menu = find.byWidgetPredicate((widget) => widget is m.DropdownMenu);
+    // 'Extra large' (11 glyphs and their spacing), 28 of padding, the
+    // arrow and the start (72).
+    expect(tester.getSize(menu).width, closeTo(255.1, 0.05));
+    // Then the family arrives (Poppins Medium, the demo font, from its
+    // file): the menu follows, as wide as when the font was there first.
+    await tester.runAsync(() async {
+      final bytes = File(
+        '../example/funi_demo_fonts/lib/fonts/poppins/Poppins-Medium.ttf',
+      ).readAsBytesSync();
+      final loader = sv.FontLoader(family)
+        ..addFont(Future.value(ByteData.sublistView(bytes)));
+      await loader.load();
+    });
+    await tester.pumpAndSettle();
+    expect(tester.getSize(menu).width, closeTo(175.8, 0.05));
+    // Its selection kept.
+    expect(find.text('Small'), findsWidgets);
   });
 
   test('seed schemes: every variant, every role as Flutter', () {
