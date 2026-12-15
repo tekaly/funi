@@ -708,7 +708,13 @@ Limits seen so far:
   texts (w500: a title, a label, a button, a chip, the value of a
   dropdown) are drawn regular, where html and a device have the medium
   weight (seen in the side by side shots of the registration form,
-  2026-12-04).
+  2026-12-04). With the fonts bundled, Flutter web still looks lighter,
+  at every weight: the same files (Poppins Medium is 1.8px wider than
+  Regular on an 11px caption, and the caption is as wide on both), the
+  same darkest color, about 20% less ink for a w400 line as for a w500
+  one. The glyph edges: Chrome's text darkens them on Linux, Flutter's
+  canvas (skwasm) paints plain grayscale coverage. Not a font weight to
+  fix (parity harness shots, 2026-12-15).
 - **Gestures, scrolling, focus, animations.** Native DOM behavior on the web
   (good: native scroll, selection, find in page, accessibility), Flutter's on
   the host. Animations need their own design (css transitions vs Flutter
@@ -775,6 +781,10 @@ Limits seen so far:
    paint; `funiUiJaspr.component` already runs on the VM, the tests do), then
    hydrate (*done 2026-12-03 for the landing page, §13*); a parity harness:
    the same scenario on both renderers, screenshots side by side, a diff.
+   *Built 2026-12-15 over the playground: `tool/parity.dart` compares
+   the boxes each page measures with funi (`findRenderObject()`, the
+   same code on both), Flutter the reference, the pixels for the eye
+   only (README, "Parity").*
 6. **Dev experience**: inspector source locations for funi widgets (a
    creation location captured in debug), a `funi` DevTools extension showing
    the funi tree.
@@ -1226,7 +1236,13 @@ paints it with Flutter.
   space split above and below the line; Flutter puts it by the font's
   ascent and descent unless `TextLeadingDistribution.even`, which
   funi_ui_flutter now sets for every app (`DefaultTextHeightBehavior`):
-  the headings line up the same on both.
+  the headings line up the same on both. Flutter (SkParagraph) rounds the
+  height of each line to the nearest pixel (11px at 1.45: 16, not 15.95;
+  10 lines of 20.02: 200): a text and its spans take the height as the
+  `--funi-line-height` variable, the `.funi-text` rule computes
+  `round(height × font size, 1px)` from their own font size (css
+  `round()`; the factor unrounded where a browser lacks it). Found by the
+  parity harness (2026-12-15): 18 rows of icon labels 1.1px apart.
 - **Web only widgets**: `Link`, `DocumentHead` and the headings have a
   Flutter mock that does what makes sense there (url_launcher's link, the
   window title, a semantics heading); `DocumentHead` lives in

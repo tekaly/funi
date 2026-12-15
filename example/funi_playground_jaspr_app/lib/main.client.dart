@@ -2,9 +2,14 @@ import 'package:funi_playground/funi_playground.dart';
 import 'package:funi_ui_jaspr/funi_ui_jaspr.dart';
 import 'package:universal_web/web.dart' as web;
 
-/// Each page at its path (`/widgets/registration`).
+/// Each page at its path (`/widgets/registration`); the parity mode with
+/// `?parity` in the url (`tool/parity.dart` of funi_playground).
 void main() => funiUiJaspr.runApp(
-  PlaygroundApp(store: const _LocalStore(), renderer: funiUiJaspr.name),
+  PlaygroundApp(
+    store: const _LocalStore(),
+    renderer: funiUiJaspr.name,
+    parity: PlaygroundParity.fromUri(Uri.base),
+  ),
   urlStrategy: FuniUrlStrategy.path,
 );
 

@@ -199,12 +199,16 @@ The jaspr build is 395 KB of js (122 KB gzip).
 ### The playground
 
 `example/funi_playground` shows every funi widget, one page each (text,
-icons, images, Row and Column, boxes, Container, Wrap, Stack,
-LayoutBuilder, scrolling,
-lazy lists, Scaffold, Material, ListTile, Divider, the buttons, text
-fields, DropdownMenu, checkboxes and switches, a contact form, a
-registration form, gestures, ListenableBuilder, Theme, MediaQuery,
-Localizations), the color roles of the theme and its type scale. Its
+icons, images, a drawn shape, Row and Column, boxes, Container, Wrap,
+Stack, LayoutBuilder, the responsive grid and row, scrolling and
+`Scrollable.ensureVisible`, lazy lists, Scaffold, Material, ListTile,
+Divider, the progress indicators, the buttons, text fields,
+DropdownMenu, checkboxes and switches, a contact form, a registration
+form, gestures and the mouse cursors, keyboard shortcuts and the focus,
+files (open, save, drop), the effects (opacity, transforms, out of the
+pointer) and the implicit animations, ListenableBuilder, Theme,
+MediaQuery, Localizations, Link, the clipboard, Semantics, Markdown),
+the color roles of the theme and its type scale. Its
 settings page chooses one of five presets (a seed color and a corner
 radius each: baseline, forest, ocean, sunset, graphite), light, dark or
 the device's, English or French; the choices are kept (the local storage
@@ -257,6 +261,32 @@ layout, in a modal `<dialog>`, dates and times in the browser's formats.
 
 The jaspr build was 546 KB of js (138 KB brotli, 168 KB gzip) with the
 pickers (local build, 2026-12-04; 510 KB, 129 KB brotli before them).
+
+### Parity: Flutter and jaspr, page by page
+
+`dart run tool/parity.dart` (in `example/funi_playground`) builds both
+web apps of the playground, opens every page in a headless Chrome on
+each (1000 and 390 wide), and compares the boxes the pages measure
+with funi itself: the app run with `?parity` prints the size and the
+place of every section of the page (`ParityProbe`, through
+`findRenderObject()`), the same code on both renderers, once they stop
+changing. Flutter is the reference: a box of jaspr whose size, or
+whose place in the box around it, is more than 1px apart is a
+difference; one the boxes inside it, or the boxes above it, account
+for is a knock-on, shown but not counted. The pixels are not compared
+(each renderer draws its own text): the share of them that differ is
+given for the eye, next to the two screenshots and their difference.
+
+```sh
+cd example/funi_playground
+dart run tool/parity.dart                    # every page, both widths
+dart run tool/parity.dart --no-build --only buttons,text --width 390
+```
+
+The report is `build/parity/index.html` (and `parity.json`); the run
+fails (exit code 1) when a page differs (`--no-fail` to only report).
+The Flutter build takes minutes: a check before a release, not a
+test of `dart test`.
 
 ### The landing site
 
@@ -473,7 +503,7 @@ cd example/funi_sylvora_jaspr_app && dart test       # the same on jaspr
 cd example/funi_shop && dart test                    # catalog, cart, prices, routes
 cd example/funi_shop_flutter_app && flutter test     # a purchase, a url, back
 cd example/funi_shop_jaspr_app && dart test -p vm,chrome  # the clicks (VM), a purchase typed in (chrome)
-cd example/funi_playground && dart test              # routes, presets, settings
+cd example/funi_playground && dart test              # routes, presets, settings, parity compare
 cd example/funi_playground_flutter_app && flutter test  # every page, settings
 cd example/funi_playground_jaspr_app && dart test    # the same on jaspr
 cd example/funi_site && dart test                    # copy, head, sitemap

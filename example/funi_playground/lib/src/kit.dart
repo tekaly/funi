@@ -1,5 +1,6 @@
 import 'package:funi_ui/funi_ui_material.dart';
 
+import 'parity.dart';
 import 'themes.dart';
 
 /// A titled part of a page: its title, then [child] in a bordered box with
@@ -32,39 +33,55 @@ class DemoSection extends StatelessWidget {
     final scheme = theme.colorScheme;
     final note = this.note;
     final radius = BorderRadius.circular(PlaygroundTokens.of(context).radius);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            title,
-            style: theme.textTheme.titleSmall.copyWith(color: scheme.primary),
-          ),
-          const SizedBox(height: 8),
-          // A Material: the ink of the tiles and the wells inside shows.
-          Material(
-            color: scheme.surface,
-            borderRadius: radius,
-            child: Container(
-              padding: padding,
-              decoration: BoxDecoration(
-                border: Border.all(color: scheme.outlineVariant),
+    // Measured in the parity mode: the section, its title, its box, its
+    // note.
+    return ParityProbe(
+      title,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ParityProbe(
+              'title',
+              child: Text(
+                title,
+                style: theme.textTheme.titleSmall.copyWith(
+                  color: scheme.primary,
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            // A Material: the ink of the tiles and the wells inside shows.
+            ParityProbe(
+              'box',
+              child: Material(
+                color: scheme.surface,
                 borderRadius: radius,
-              ),
-              child: child,
-            ),
-          ),
-          if (note != null) ...[
-            const SizedBox(height: 6),
-            Text(
-              note,
-              style: theme.textTheme.bodySmall.copyWith(
-                color: scheme.onSurfaceVariant,
+                child: Container(
+                  padding: padding,
+                  decoration: BoxDecoration(
+                    border: Border.all(color: scheme.outlineVariant),
+                    borderRadius: radius,
+                  ),
+                  child: child,
+                ),
               ),
             ),
+            if (note != null) ...[
+              const SizedBox(height: 6),
+              ParityProbe(
+                'note',
+                child: Text(
+                  note,
+                  style: theme.textTheme.bodySmall.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

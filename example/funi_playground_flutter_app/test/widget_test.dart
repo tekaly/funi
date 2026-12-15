@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart'
     show Color, EditableText, Scrollable, Size, Text;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:funi_playground/funi_playground.dart';
+import 'package:funi_playground/parity.dart';
 import 'package:funi_ui/funi_ui_material.dart' as funi;
 import 'package:funi_ui_flutter/funi_ui_flutter.dart';
 
@@ -100,6 +101,43 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('parity mode: the boxes of the page printed once stable', (
+    tester,
+  ) async {
+    _phone(tester, path: '/widgets/vector-shape');
+    final lines = <String>[];
+    await tester.pumpWidget(
+      funiUiFlutter.widget(
+        PlaygroundApp(
+          // The stored settings are not read in this mode.
+          store: _MemoryStore()..values['language'] = 'fr',
+          parity: PlaygroundParity(output: lines.add),
+        ),
+      ),
+    );
+    await tester.pump();
+    // Measured every 250 ms, printed after 4 measures alike.
+    for (var index = 0; index < 6; index++) {
+      await tester.pump(const Duration(milliseconds: 250));
+    }
+    final report = ParityReport.fromLine(lines.single)!;
+    expect(report.route, '/widgets/vector-shape');
+    expect(report.window, const funi.Size(390, 844));
+    // Below the app bar.
+    expect(report.origin.dy, greaterThan(50));
+    final boxes = {for (final box in report.boxes) box.id: box};
+    // English: the settings of the parity mode.
+    expect(boxes.keys, containsAll(['page', 'description', 'Sizes/box']));
+    expect(boxes['page']!.width, 390 - 32);
+    final section = boxes['Sizes']!;
+    final box = boxes['Sizes/box']!;
+    expect(box.y, greaterThan(section.y));
+    expect(box.width, section.width);
+    // Nothing more while nothing changes.
+    await tester.pump(const Duration(seconds: 2));
+    expect(lines, hasLength(1));
+  });
 
   testWidgets('the LayoutBuilder page: the card follows its room', (
     tester,

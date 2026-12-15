@@ -1898,6 +1898,588 @@ abstract class PlaygroundLocalizations {
   /// In en, this message translates to:
   /// **'No'**
   String get regNo;
+
+  /// A group of the home.
+  ///
+  /// In en, this message translates to:
+  /// **'Effects and motion'**
+  String get groupEffects;
+
+  /// A group of the home.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform and web'**
+  String get groupPlatform;
+
+  /// What a demo shows.
+  ///
+  /// In en, this message translates to:
+  /// **'A drawing from the data of an svg path: filled, outlined, at any size.'**
+  String get demoVectorShape;
+
+  /// What a demo shows.
+  ///
+  /// In en, this message translates to:
+  /// **'Columns that follow the width, laid out by css before any script in html.'**
+  String get demoResponsive;
+
+  /// What a demo shows.
+  ///
+  /// In en, this message translates to:
+  /// **'A progress circle: a value, or spinning.'**
+  String get demoProgress;
+
+  /// What a demo shows.
+  ///
+  /// In en, this message translates to:
+  /// **'Keys bound around buttons, the focus given from code, a part the keyboard passes over.'**
+  String get demoKeyboard;
+
+  /// What a demo shows.
+  ///
+  /// In en, this message translates to:
+  /// **'Files from the user and to the user: a dialog, a download, a drop.'**
+  String get demoFiles;
+
+  /// What a demo shows.
+  ///
+  /// In en, this message translates to:
+  /// **'Opacity, moves and scales that leave the layout as it is, a box the pointer goes through, a text style given down.'**
+  String get demoEffects;
+
+  /// What a demo shows.
+  ///
+  /// In en, this message translates to:
+  /// **'Implicit animations: change a value, the widget moves to it. Less motion asked by the system is followed.'**
+  String get demoAnimation;
+
+  /// What a demo shows.
+  ///
+  /// In en, this message translates to:
+  /// **'A link the browser follows (and search engines see), a page opened from code.'**
+  String get demoLink;
+
+  /// What a demo shows.
+  ///
+  /// In en, this message translates to:
+  /// **'A text copied from a tap, the clipboard read back.'**
+  String get demoClipboard;
+
+  /// What a demo shows.
+  ///
+  /// In en, this message translates to:
+  /// **'What screen readers say: headings, an image made of widgets, a text said when it changes, an id, the title of the page.'**
+  String get demoSemantics;
+
+  /// What a demo shows.
+  ///
+  /// In en, this message translates to:
+  /// **'A markdown text drawn by funi widgets (package funi_markdown).'**
+  String get demoMarkdown;
+
+  /// A section of the VectorShape demo.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill and outline'**
+  String get shapeFillOutline;
+
+  /// What a screen reader says of the star.
+  ///
+  /// In en, this message translates to:
+  /// **'A star'**
+  String get shapeStar;
+
+  /// A section of the VectorShape demo.
+  ///
+  /// In en, this message translates to:
+  /// **'Sizes'**
+  String get shapeSizes;
+
+  /// A note of the VectorShape demo.
+  ///
+  /// In en, this message translates to:
+  /// **'A width or a height alone: the other follows the proportions of the space. Both: scaled to fit, centered.'**
+  String get shapeSizesNote;
+
+  /// A section of the VectorShape demo.
+  ///
+  /// In en, this message translates to:
+  /// **'Path commands'**
+  String get shapeCommands;
+
+  /// A note of the VectorShape demo.
+  ///
+  /// In en, this message translates to:
+  /// **'Every command of an svg path: lines, curves, arcs, relative or absolute.'**
+  String get shapeCommandsNote;
+
+  /// A section of the progress demo.
+  ///
+  /// In en, this message translates to:
+  /// **'Values'**
+  String get progressValues;
+
+  /// What a screen reader says of a progress circle.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get progressLabel;
+
+  /// A section of the progress demo.
+  ///
+  /// In en, this message translates to:
+  /// **'Spinning'**
+  String get progressSpinning;
+
+  /// A section of the progress demo.
+  ///
+  /// In en, this message translates to:
+  /// **'Colors and sizes'**
+  String get progressStyle;
+
+  /// A button showing a small progress circle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving'**
+  String get progressSaving;
+
+  /// A note of the responsive demo.
+  ///
+  /// In en, this message translates to:
+  /// **'ResponsiveGrid(minItemWidth: 160): as many columns as fit, the items of a row as tall as the tallest.'**
+  String get responsiveGridNote;
+
+  /// A note of the responsive demo.
+  ///
+  /// In en, this message translates to:
+  /// **'ResponsiveRow: side by side while they fit at their minimum width (180 and 280), the second twice as wide; one under the other on a phone.'**
+  String get responsiveRowNote;
+
+  /// An item of the grid.
+  ///
+  /// In en, this message translates to:
+  /// **'Item {index}'**
+  String responsiveItem(int index);
+
+  /// The text of an item.
+  ///
+  /// In en, this message translates to:
+  /// **'A short text.'**
+  String get responsiveText;
+
+  /// The text of an item.
+  ///
+  /// In en, this message translates to:
+  /// **'A longer text, on a few lines, which makes its row taller than the others.'**
+  String get responsiveLongText;
+
+  /// The narrow child of the responsive row.
+  ///
+  /// In en, this message translates to:
+  /// **'Aside'**
+  String get responsiveSide;
+
+  /// The text of the narrow child.
+  ///
+  /// In en, this message translates to:
+  /// **'Links, a summary.'**
+  String get responsiveSideText;
+
+  /// The wide child of the responsive row.
+  ///
+  /// In en, this message translates to:
+  /// **'Article'**
+  String get responsiveMain;
+
+  /// A note of the effects demo.
+  ///
+  /// In en, this message translates to:
+  /// **'The outlined box keeps its place: a transform changes what is painted, not the layout.'**
+  String get transformNote;
+
+  /// A note of the effects demo.
+  ///
+  /// In en, this message translates to:
+  /// **'While it ignores the pointer, the button under it gets no tap.'**
+  String get ignorePointerNote;
+
+  /// A button counting its taps.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap me'**
+  String get tapMe;
+
+  /// How many times a button was tapped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Not tapped yet} =1{Tapped once} other{Tapped {count} times}}'**
+  String effectTaps(int count);
+
+  /// A note of the effects demo.
+  ///
+  /// In en, this message translates to:
+  /// **'DefaultTextStyle.merge(style: ...): the texts below take its fields, a text with its own style merges it over.'**
+  String get defaultTextStyleNote;
+
+  /// A text under a default text style.
+  ///
+  /// In en, this message translates to:
+  /// **'The color and the weight of the style above.'**
+  String get defaultTextStyleInherited;
+
+  /// A text with its own style.
+  ///
+  /// In en, this message translates to:
+  /// **'The same, in italics too.'**
+  String get defaultTextStyleMerged;
+
+  /// A section of the animation demo.
+  ///
+  /// In en, this message translates to:
+  /// **'Curve'**
+  String get animationControls;
+
+  /// The button starting the animations.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get animationPlay;
+
+  /// A note of the animation demo.
+  ///
+  /// In en, this message translates to:
+  /// **'AnimatedSlide(offset: Offset(2, 0)): in sizes of its child, two widths to the right.'**
+  String get animatedSlideNote;
+
+  /// A note of the keyboard demo.
+  ///
+  /// In en, this message translates to:
+  /// **'The left and right arrows, Home, End, while a button below has the focus (a click gives it).'**
+  String get shortcutsNote;
+
+  /// A button of the keyboard demo.
+  ///
+  /// In en, this message translates to:
+  /// **'Less'**
+  String get keyboardLess;
+
+  /// A button of the keyboard demo.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get keyboardMore;
+
+  /// A note of the keyboard demo.
+  ///
+  /// In en, this message translates to:
+  /// **'node.requestFocus(): the focus given from code, then the arrows work.'**
+  String get focusNodeNote;
+
+  /// A button of the keyboard demo.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus the minus button'**
+  String get focusLess;
+
+  /// A button of the keyboard demo.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus the plus button'**
+  String get focusMore;
+
+  /// A note of the keyboard demo.
+  ///
+  /// In en, this message translates to:
+  /// **'Buttons drawn in a picture: Tab passes over them (with IgnorePointer and ExcludeSemantics, the same on both renderers).'**
+  String get excludeFocusNote;
+
+  /// What a screen reader says of the picture.
+  ///
+  /// In en, this message translates to:
+  /// **'Three buttons, drawn'**
+  String get excludeFocusLabel;
+
+  /// A note of the files demo.
+  ///
+  /// In en, this message translates to:
+  /// **'openFile(acceptedTypeGroups: [...]) from a tap: the dialog of the system, the file picker of the browser.'**
+  String get filesOpenNote;
+
+  /// A button of the files demo.
+  ///
+  /// In en, this message translates to:
+  /// **'Open an image'**
+  String get filesOpen;
+
+  /// The dialog was cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'No file chosen.'**
+  String get filesNoneChosen;
+
+  /// The name of a file.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get filesName;
+
+  /// The size of a file.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get filesSize;
+
+  /// The type of a file.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get filesType;
+
+  /// A size in bytes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 byte} other{{count} bytes}}'**
+  String filesBytes(int count);
+
+  /// A note of the files demo.
+  ///
+  /// In en, this message translates to:
+  /// **'saveFile(XFile.fromData(...)): a location asked on a desktop, a download in a browser.'**
+  String get filesSaveNote;
+
+  /// A button of the files demo.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a text file'**
+  String get filesSave;
+
+  /// The content of the file saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved by the funi playground.'**
+  String get filesSavedText;
+
+  /// The file was saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved.'**
+  String get filesSaved;
+
+  /// The file was not saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved.'**
+  String get filesNotSaved;
+
+  /// A note of the files demo.
+  ///
+  /// In en, this message translates to:
+  /// **'DropTarget(onDragDone: ...): files dropped from the file manager.'**
+  String get filesDropNote;
+
+  /// The text of the drop zone.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop files here'**
+  String get filesDropHere;
+
+  /// The text of the drop zone during a drag.
+  ///
+  /// In en, this message translates to:
+  /// **'Release to drop'**
+  String get filesDropNow;
+
+  /// A section of the image demo.
+  ///
+  /// In en, this message translates to:
+  /// **'From bytes'**
+  String get imageMemory;
+
+  /// A note of the image demo.
+  ///
+  /// In en, this message translates to:
+  /// **'Image.memory(bytes, mimeType: \'image/bmp\'): a 16 x 16 bmp made in code.'**
+  String get imageMemoryNote;
+
+  /// What a screen reader says of the image.
+  ///
+  /// In en, this message translates to:
+  /// **'A gradient made in code'**
+  String get imageMemoryAlt;
+
+  /// A note of the link demo.
+  ///
+  /// In en, this message translates to:
+  /// **'html: an <a href> the browser follows and search engines see. Flutter: the Link of url_launcher.'**
+  String get linkNote;
+
+  /// A link.
+  ///
+  /// In en, this message translates to:
+  /// **'The funi repository'**
+  String get linkDefault;
+
+  /// A link.
+  ///
+  /// In en, this message translates to:
+  /// **'The same, in a new tab (LinkTarget.blank)'**
+  String get linkBlank;
+
+  /// A note of the link demo.
+  ///
+  /// In en, this message translates to:
+  /// **'launchUrl(uri) from code: a new tab on the web, the browser of the device elsewhere.'**
+  String get launchUrlNote;
+
+  /// A button of the link demo.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the funi site'**
+  String get launchSite;
+
+  /// A note of the clipboard demo.
+  ///
+  /// In en, this message translates to:
+  /// **'Clipboard.setData(...) from a tap: a browser refuses a copy without a user gesture.'**
+  String get clipboardCopyNote;
+
+  /// The copy button.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get clipboardCopy;
+
+  /// The text was copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied.'**
+  String get clipboardCopied;
+
+  /// The clipboard refused.
+  ///
+  /// In en, this message translates to:
+  /// **'Refused by the platform.'**
+  String get clipboardRefused;
+
+  /// A note of the clipboard demo.
+  ///
+  /// In en, this message translates to:
+  /// **'Clipboard.getData(Clipboard.kTextPlain): a browser asks first.'**
+  String get clipboardReadNote;
+
+  /// A button of the clipboard demo.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the clipboard'**
+  String get clipboardRead;
+
+  /// The clipboard is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'The clipboard holds no text.'**
+  String get clipboardEmpty;
+
+  /// A section of the semantics demo.
+  ///
+  /// In en, this message translates to:
+  /// **'Headings'**
+  String get semanticsHeadings;
+
+  /// A heading.
+  ///
+  /// In en, this message translates to:
+  /// **'A heading of level 2'**
+  String get semanticsHeading2;
+
+  /// A heading.
+  ///
+  /// In en, this message translates to:
+  /// **'A heading of level 3'**
+  String get semanticsHeading3;
+
+  /// A note of the semantics demo.
+  ///
+  /// In en, this message translates to:
+  /// **'Semantics(image: true, label: ...) around ExcludeSemantics: one image for a screen reader, its parts hidden.'**
+  String get semanticsImageNote;
+
+  /// What a screen reader says of the dots.
+  ///
+  /// In en, this message translates to:
+  /// **'Three colored dots'**
+  String get semanticsImageLabel;
+
+  /// A section of the semantics demo.
+  ///
+  /// In en, this message translates to:
+  /// **'Live region'**
+  String get semanticsLive;
+
+  /// A note of the semantics demo.
+  ///
+  /// In en, this message translates to:
+  /// **'The id of its html element: a link to #{id} scrolls to it, without a script.'**
+  String semanticsIdentifierNote(String id);
+
+  /// A note of the semantics demo.
+  ///
+  /// In en, this message translates to:
+  /// **'The title of the browser tab while this page shows (Flutter: a Title).'**
+  String get documentHeadNote;
+
+  /// The title of the page of the semantics demo.
+  ///
+  /// In en, this message translates to:
+  /// **'Semantics · funi playground'**
+  String get semanticsPageTitle;
+
+  /// A note of the scroll demo.
+  ///
+  /// In en, this message translates to:
+  /// **'SingleChildScrollView(scrollDirection: Axis.horizontal): a row wider than its box.'**
+  String get scrollHorizontalNote;
+
+  /// A note of the scroll demo.
+  ///
+  /// In en, this message translates to:
+  /// **'Scrollable.ensureVisible(key.currentContext!, duration: ...): every scroll view around the part, the page too.'**
+  String get ensureVisibleNote;
+
+  /// A part of the scroll demo.
+  ///
+  /// In en, this message translates to:
+  /// **'Part {index}'**
+  String scrollPart(int index);
+
+  /// The hint of the pan demo.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag the dot.'**
+  String get panHint;
+
+  /// The leading button of an app bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get appBarClose;
+
+  /// The title of an app bar.
+  ///
+  /// In en, this message translates to:
+  /// **'A leading button'**
+  String get appBarLeading;
+
+  /// A note of the markdown demo.
+  ///
+  /// In en, this message translates to:
+  /// **'MarkdownBody(data: ..., onTapLink: ...) of package funi_markdown: the parser of flutter_markdown, drawn by funi widgets.'**
+  String get markdownNote;
+
+  /// The markdown text shown.
+  ///
+  /// In en, this message translates to:
+  /// **'# Markdown\n\nA text with **bold**, *italic* and `code`, drawn by funi widgets: the same in Flutter and in html.\n\n## A list\n\n- headings and paragraphs\n- emphasis and links\n- lists, quotes, code\n\n1. first\n2. second\n\n> A quote, on a line of its own.\n\n```\nfuniUiJaspr.runApp(const MyApp());\n```\n\n[The funi repository](https://github.com/tekaly/funi)'**
+  String get markdownSample;
 }
 
 class _PlaygroundLocalizationsDelegate

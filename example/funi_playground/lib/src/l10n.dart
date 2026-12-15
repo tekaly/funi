@@ -50,6 +50,8 @@ extension PlaygroundL10nLabels on PlaygroundLocalizations {
     PlaygroundGroup.scrolling => groupScrolling,
     PlaygroundGroup.material => groupMaterial,
     PlaygroundGroup.input => groupInput,
+    PlaygroundGroup.effects => groupEffects,
     PlaygroundGroup.state => groupState,
+    PlaygroundGroup.platform => groupPlatform,
   };
 }

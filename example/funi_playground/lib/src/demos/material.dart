@@ -62,6 +62,18 @@ class ScaffoldDemo extends StatelessWidget {
                 centerTitle: true,
                 toolbarHeight: 48,
               ),
+              const SizedBox(height: 8),
+              AppBar(
+                leading: IconButton(
+                  tooltip: l10n.appBarClose,
+                  icon: const Icon(Icons.close),
+                  onPressed: () {},
+                ),
+                title: Text(l10n.appBarLeading),
+                centerTitle: false,
+                backgroundColor: scheme.surfaceContainerHighest,
+                foregroundColor: scheme.onSurface,
+              ),
             ],
           ),
         ),

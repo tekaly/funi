@@ -560,6 +560,56 @@ class _GestureDemoState extends State<GestureDemo> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _tapSection(context),
+        const DemoSection('onPanUpdate', child: _PanSample()),
+        DemoSection(
+          'MouseRegion',
+          note: 'MouseRegion(cursor: SystemMouseCursors.grab, child: ...)',
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final (name, cursor) in [
+                ('click', SystemMouseCursors.click),
+                ('text', SystemMouseCursors.text),
+                ('grab', SystemMouseCursors.grab),
+                ('move', SystemMouseCursors.move),
+                ('precise', SystemMouseCursors.precise),
+                ('forbidden', SystemMouseCursors.forbidden),
+                ('resizeLeftRight', SystemMouseCursors.resizeLeftRight),
+              ])
+                MouseRegion(
+                  cursor: cursor,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 12,
+                      horizontal: 14,
+                    ),
+                    decoration: BoxDecoration(
+                      color: scheme.secondaryContainer,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      name,
+                      style: theme.textTheme.labelLarge.copyWith(
+                        color: scheme.onSecondaryContainer,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _tapSection(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
@@ -604,6 +654,82 @@ class _GestureDemoState extends State<GestureDemo> {
           InfoRow('onLongPress', '$_longPresses'),
         ],
       ),
+    );
+  }
+}
+
+/// A dot dragged in a box: GestureDetector's pan callbacks, the grab
+/// cursor over it.
+class _PanSample extends StatefulWidget {
+  const _PanSample();
+
+  @override
+  State<_PanSample> createState() => _PanSampleState();
+}
+
+class _PanSampleState extends State<_PanSample> {
+  static const _dot = 48.0;
+  static const _height = 160.0;
+  var _position = const Offset(16, 16);
+  var _dragging = false;
+  var _moves = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          height: _height,
+          decoration: BoxDecoration(
+            color: demoBackground(context),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Stack(
+            children: [
+              Positioned(
+                left: _position.dx,
+                top: _position.dy,
+                child: MouseRegion(
+                  cursor: _dragging
+                      ? SystemMouseCursors.grabbing
+                      : SystemMouseCursors.grab,
+                  child: GestureDetector(
+                    onPanStart: (_) => setState(() => _dragging = true),
+                    onPanUpdate: (details) => setState(() {
+                      _moves++;
+                      _position = Offset(
+                        (_position.dx + details.delta.dx).clamp(0.0, 600.0),
+                        (_position.dy + details.delta.dy).clamp(
+                          0.0,
+                          _height - _dot,
+                        ),
+                      );
+                    }),
+                    onPanEnd: (_) => setState(() => _dragging = false),
+                    onPanCancel: () => setState(() => _dragging = false),
+                    child: Container(
+                      width: _dot,
+                      height: _dot,
+                      decoration: BoxDecoration(
+                        color: _dragging ? scheme.tertiary : scheme.primary,
+                        borderRadius: BorderRadius.circular(_dot / 2),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(l10n.panHint, style: theme.textTheme.bodySmall),
+        InfoRow('Offset', '${_position.dx.round()}, ${_position.dy.round()}'),
+        InfoRow('onPanUpdate', '$_moves'),
+      ],
     );
   }
 }

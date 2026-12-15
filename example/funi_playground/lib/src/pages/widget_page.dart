@@ -2,6 +2,7 @@ import 'package:funi_ui/funi_ui_material.dart';
 
 import '../catalog.dart';
 import '../l10n.dart';
+import '../parity.dart';
 
 /// The page of a demo: what it shows, then its live widgets.
 class WidgetPage extends StatelessWidget {
@@ -17,14 +18,17 @@ class WidgetPage extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
       children: [
-        Text(
-          demo.description(context.l10n),
-          style: theme.textTheme.bodyMedium.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+        ParityProbe(
+          'description',
+          child: Text(
+            demo.description(context.l10n),
+            style: theme.textTheme.bodyMedium.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
         ),
         const SizedBox(height: 16),
-        demo.builder(),
+        ParityProbe(parityPageId, child: demo.builder()),
       ],
     );
   }

@@ -8,6 +8,7 @@ import 'pages/home.dart';
 import 'pages/settings.dart';
 import 'pages/typography.dart';
 import 'pages/widget_page.dart';
+import 'parity.dart';
 import 'routes.dart';
 import 'scope.dart';
 import 'settings.dart';
@@ -21,7 +22,13 @@ import 'themes.dart';
 /// `MaterialApp.router` with its theme, dark theme, theme mode and locale.
 class PlaygroundApp extends StatefulWidget {
   /// Creates the app.
-  const PlaygroundApp({super.key, this.store, this.settings, this.renderer});
+  const PlaygroundApp({
+    super.key,
+    this.store,
+    this.settings,
+    this.renderer,
+    this.parity,
+  });
 
   /// Where the settings are kept (in memory when null).
   final PlaygroundSettingsStore? store;
@@ -32,14 +39,19 @@ class PlaygroundApp extends StatefulWidget {
   /// The name of the renderer, shown on the home (`funiUiJaspr.name`).
   final String? renderer;
 
+  /// The parity mode (`?parity` in the url, `PlaygroundParity.fromUri`):
+  /// its settings (nothing read from nor written to [store]), the boxes of
+  /// each page printed for `tool/parity.dart`. Off when null.
+  final PlaygroundParity? parity;
+
   @override
   State<PlaygroundApp> createState() => _PlaygroundAppState();
 }
 
 class _PlaygroundAppState extends State<PlaygroundApp> {
   late final _settings = PlaygroundSettingsController(
-    store: widget.store,
-    initial: widget.settings,
+    store: widget.parity == null ? widget.store : null,
+    initial: widget.parity?.settings ?? widget.settings,
   );
   final _fabTaps = ValueNotifier(0);
   late final _router = PlaygroundRouterDelegate(
@@ -48,7 +60,11 @@ class _PlaygroundAppState extends State<PlaygroundApp> {
       fabTaps: _fabTaps,
       navigator: navigator,
       renderer: widget.renderer,
-      child: PlaygroundShell(route: route),
+      child: ParityHost(
+        parity: widget.parity,
+        route: route.path,
+        child: PlaygroundShell(route: route),
+      ),
     ),
   );
 

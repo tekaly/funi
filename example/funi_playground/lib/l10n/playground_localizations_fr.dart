@@ -1015,4 +1015,357 @@ class PlaygroundLocalizationsFr extends PlaygroundLocalizations {
 
   @override
   String get regNo => 'Non';
+
+  @override
+  String get groupEffects => 'Effets et mouvement';
+
+  @override
+  String get groupPlatform => 'Plateforme et web';
+
+  @override
+  String get demoVectorShape =>
+      'Un dessin à partir des données d\'un chemin svg : rempli, contouré, à toute taille.';
+
+  @override
+  String get demoResponsive =>
+      'Des colonnes qui suivent la largeur, mises en page par css avant tout script en html.';
+
+  @override
+  String get demoProgress =>
+      'Un cercle de progression : une valeur, ou en rotation.';
+
+  @override
+  String get demoKeyboard =>
+      'Des touches liées autour de boutons, le focus donné par le code, une partie que le clavier saute.';
+
+  @override
+  String get demoFiles =>
+      'Des fichiers de l\'utilisateur et pour lui : une boîte de dialogue, un téléchargement, un dépôt.';
+
+  @override
+  String get demoEffects =>
+      'Opacité, déplacements et mises à l\'échelle qui laissent la mise en page telle quelle, une boîte que le pointeur traverse, un style de texte transmis.';
+
+  @override
+  String get demoAnimation =>
+      'Animations implicites : changez une valeur, le widget s\'y rend. Le mouvement réduit demandé par le système est suivi.';
+
+  @override
+  String get demoLink =>
+      'Un lien que le navigateur suit (et que les moteurs de recherche voient), une page ouverte par le code.';
+
+  @override
+  String get demoClipboard =>
+      'Un texte copié depuis un appui, le presse-papiers relu.';
+
+  @override
+  String get demoSemantics =>
+      'Ce que disent les lecteurs d\'écran : titres, une image faite de widgets, un texte dit quand il change, un id, le titre de la page.';
+
+  @override
+  String get demoMarkdown =>
+      'Un texte markdown dessiné par des widgets funi (paquet funi_markdown).';
+
+  @override
+  String get shapeFillOutline => 'Remplissage et contour';
+
+  @override
+  String get shapeStar => 'Une étoile';
+
+  @override
+  String get shapeSizes => 'Tailles';
+
+  @override
+  String get shapeSizesNote =>
+      'Une largeur ou une hauteur seule : l\'autre suit les proportions de l\'espace. Les deux : mise à l\'échelle pour tenir, centrée.';
+
+  @override
+  String get shapeCommands => 'Commandes de tracé';
+
+  @override
+  String get shapeCommandsNote =>
+      'Toutes les commandes d\'un chemin svg : lignes, courbes, arcs, relatives ou absolues.';
+
+  @override
+  String get progressValues => 'Valeurs';
+
+  @override
+  String get progressLabel => 'Progression';
+
+  @override
+  String get progressSpinning => 'En rotation';
+
+  @override
+  String get progressStyle => 'Couleurs et tailles';
+
+  @override
+  String get progressSaving => 'Enregistrement';
+
+  @override
+  String get responsiveGridNote =>
+      'ResponsiveGrid(minItemWidth: 160) : autant de colonnes que possible, les éléments d\'une ligne aussi hauts que le plus haut.';
+
+  @override
+  String get responsiveRowNote =>
+      'ResponsiveRow : côte à côte tant qu\'ils tiennent à leur largeur minimale (180 et 280), le second deux fois plus large ; l\'un sous l\'autre sur un téléphone.';
+
+  @override
+  String responsiveItem(int index) {
+    return 'Élément $index';
+  }
+
+  @override
+  String get responsiveText => 'Un texte court.';
+
+  @override
+  String get responsiveLongText =>
+      'Un texte plus long, sur quelques lignes, qui rend sa ligne plus haute que les autres.';
+
+  @override
+  String get responsiveSide => 'En marge';
+
+  @override
+  String get responsiveSideText => 'Des liens, un résumé.';
+
+  @override
+  String get responsiveMain => 'Article';
+
+  @override
+  String get transformNote =>
+      'La boîte encadrée garde sa place : une transformation change ce qui est peint, pas la mise en page.';
+
+  @override
+  String get ignorePointerNote =>
+      'Tant qu\'il ignore le pointeur, le bouton en dessous ne reçoit aucun appui.';
+
+  @override
+  String get tapMe => 'Appuyez';
+
+  @override
+  String effectTaps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Appuyé $count fois',
+      one: 'Appuyé une fois',
+      zero: 'Pas encore appuyé',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get defaultTextStyleNote =>
+      'DefaultTextStyle.merge(style: ...) : les textes en dessous prennent ses champs, un texte avec son propre style le fusionne par-dessus.';
+
+  @override
+  String get defaultTextStyleInherited =>
+      'La couleur et la graisse du style au-dessus.';
+
+  @override
+  String get defaultTextStyleMerged => 'La même chose, en italique aussi.';
+
+  @override
+  String get animationControls => 'Courbe';
+
+  @override
+  String get animationPlay => 'Jouer';
+
+  @override
+  String get animatedSlideNote =>
+      'AnimatedSlide(offset: Offset(2, 0)) : en tailles de son enfant, deux largeurs vers la droite.';
+
+  @override
+  String get shortcutsNote =>
+      'Les flèches gauche et droite, Début, Fin, quand un bouton en dessous a le focus (un clic le donne).';
+
+  @override
+  String get keyboardLess => 'Moins';
+
+  @override
+  String get keyboardMore => 'Plus';
+
+  @override
+  String get focusNodeNote =>
+      'node.requestFocus() : le focus donné par le code, puis les flèches marchent.';
+
+  @override
+  String get focusLess => 'Focus sur le bouton moins';
+
+  @override
+  String get focusMore => 'Focus sur le bouton plus';
+
+  @override
+  String get excludeFocusNote =>
+      'Des boutons dessinés dans une image : Tab passe par-dessus (avec IgnorePointer et ExcludeSemantics, pareil avec les deux moteurs).';
+
+  @override
+  String get excludeFocusLabel => 'Trois boutons, dessinés';
+
+  @override
+  String get filesOpenNote =>
+      'openFile(acceptedTypeGroups: [...]) depuis un appui : la boîte de dialogue du système, le sélecteur de fichiers du navigateur.';
+
+  @override
+  String get filesOpen => 'Ouvrir une image';
+
+  @override
+  String get filesNoneChosen => 'Aucun fichier choisi.';
+
+  @override
+  String get filesName => 'Nom';
+
+  @override
+  String get filesSize => 'Taille';
+
+  @override
+  String get filesType => 'Type';
+
+  @override
+  String filesBytes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count octets',
+      one: '1 octet',
+      zero: '0 octet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filesSaveNote =>
+      'saveFile(XFile.fromData(...)) : un emplacement demandé sur ordinateur, un téléchargement dans un navigateur.';
+
+  @override
+  String get filesSave => 'Enregistrer un fichier texte';
+
+  @override
+  String get filesSavedText => 'Enregistré par le terrain de jeu funi.';
+
+  @override
+  String get filesSaved => 'Enregistré.';
+
+  @override
+  String get filesNotSaved => 'Non enregistré.';
+
+  @override
+  String get filesDropNote =>
+      'DropTarget(onDragDone: ...) : des fichiers déposés depuis le gestionnaire de fichiers.';
+
+  @override
+  String get filesDropHere => 'Déposez des fichiers ici';
+
+  @override
+  String get filesDropNow => 'Relâchez pour déposer';
+
+  @override
+  String get imageMemory => 'Depuis des octets';
+
+  @override
+  String get imageMemoryNote =>
+      'Image.memory(bytes, mimeType: \'image/bmp\') : un bmp de 16 x 16 fait dans le code.';
+
+  @override
+  String get imageMemoryAlt => 'Un dégradé fait dans le code';
+
+  @override
+  String get linkNote =>
+      'html : un <a href> que le navigateur suit et que les moteurs de recherche voient. Flutter : le Link d\'url_launcher.';
+
+  @override
+  String get linkDefault => 'Le dépôt funi';
+
+  @override
+  String get linkBlank => 'Le même, dans un nouvel onglet (LinkTarget.blank)';
+
+  @override
+  String get launchUrlNote =>
+      'launchUrl(uri) depuis le code : un nouvel onglet sur le web, le navigateur de l\'appareil ailleurs.';
+
+  @override
+  String get launchSite => 'Ouvrir le site funi';
+
+  @override
+  String get clipboardCopyNote =>
+      'Clipboard.setData(...) depuis un appui : un navigateur refuse une copie sans geste de l\'utilisateur.';
+
+  @override
+  String get clipboardCopy => 'Copier';
+
+  @override
+  String get clipboardCopied => 'Copié.';
+
+  @override
+  String get clipboardRefused => 'Refusé par la plateforme.';
+
+  @override
+  String get clipboardReadNote =>
+      'Clipboard.getData(Clipboard.kTextPlain) : un navigateur demande d\'abord.';
+
+  @override
+  String get clipboardRead => 'Lire le presse-papiers';
+
+  @override
+  String get clipboardEmpty => 'Le presse-papiers ne contient aucun texte.';
+
+  @override
+  String get semanticsHeadings => 'Titres';
+
+  @override
+  String get semanticsHeading2 => 'Un titre de niveau 2';
+
+  @override
+  String get semanticsHeading3 => 'Un titre de niveau 3';
+
+  @override
+  String get semanticsImageNote =>
+      'Semantics(image: true, label: ...) autour d\'ExcludeSemantics : une image pour un lecteur d\'écran, ses parties masquées.';
+
+  @override
+  String get semanticsImageLabel => 'Trois points de couleur';
+
+  @override
+  String get semanticsLive => 'Région dynamique';
+
+  @override
+  String semanticsIdentifierNote(String id) {
+    return 'L\'id de son élément html : un lien vers #$id y fait défiler la page, sans script.';
+  }
+
+  @override
+  String get documentHeadNote =>
+      'Le titre de l\'onglet du navigateur tant que cette page est affichée (Flutter : un Title).';
+
+  @override
+  String get semanticsPageTitle => 'Sémantique · terrain de jeu funi';
+
+  @override
+  String get scrollHorizontalNote =>
+      'SingleChildScrollView(scrollDirection: Axis.horizontal) : une ligne plus large que sa boîte.';
+
+  @override
+  String get ensureVisibleNote =>
+      'Scrollable.ensureVisible(key.currentContext!, duration: ...) : chaque vue défilante autour de la partie, la page aussi.';
+
+  @override
+  String scrollPart(int index) {
+    return 'Partie $index';
+  }
+
+  @override
+  String get panHint => 'Faites glisser le point.';
+
+  @override
+  String get appBarClose => 'Fermer';
+
+  @override
+  String get appBarLeading => 'Un bouton en tête';
+
+  @override
+  String get markdownNote =>
+      'MarkdownBody(data: ..., onTapLink: ...) du paquet funi_markdown : l\'analyseur de flutter_markdown, dessiné par des widgets funi.';
+
+  @override
+  String get markdownSample =>
+      '# Markdown\n\nUn texte avec du **gras**, de l\'*italique* et du `code`, dessiné par des widgets funi : le même en Flutter et en html.\n\n## Une liste\n\n- titres et paragraphes\n- emphase et liens\n- listes, citations, code\n\n1. premier\n2. second\n\n> Une citation, sur sa propre ligne.\n\n```\nfuniUiJaspr.runApp(const MyApp());\n```\n\n[Le dépôt funi](https://github.com/tekaly/funi)';
 }

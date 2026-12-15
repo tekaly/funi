@@ -2,12 +2,18 @@ import 'package:funi_ui/funi_ui_material.dart';
 
 import '../l10n/playground_localizations.dart';
 import 'demos/basics.dart';
+import 'demos/drawing.dart';
 import 'demos/dropdown_menu.dart';
+import 'demos/effects.dart';
+import 'demos/files.dart';
 import 'demos/input.dart';
+import 'demos/keyboard.dart';
 import 'demos/layout.dart';
 import 'demos/layout_builder.dart';
 import 'demos/material.dart';
+import 'demos/platform.dart';
 import 'demos/registration.dart';
+import 'demos/responsive.dart';
 import 'demos/scrolling.dart';
 import 'demos/stack.dart';
 import 'demos/state.dart';
@@ -26,11 +32,17 @@ enum PlaygroundGroup {
   /// Scaffold, Material, cards, tiles.
   material,
 
-  /// Buttons, text fields, checkboxes, forms, gestures.
+  /// Buttons, text fields, checkboxes, forms, gestures, keys, files.
   input,
+
+  /// Opacity, transforms, implicit animations.
+  effects,
 
   /// Notifiers, theme, platform, locale.
   state,
+
+  /// Links, the clipboard, semantics, markdown.
+  platform,
 }
 
 /// A page of the gallery: some funi widgets, shown live.
@@ -84,11 +96,19 @@ final playgroundDemos = <PlaygroundDemo>[
   ),
   PlaygroundDemo(
     'image',
-    title: 'Image, ClipRRect',
+    title: 'Image, Image.memory, ClipRRect',
     group: PlaygroundGroup.basics,
     icon: Icons.place_outlined,
     description: (l10n) => l10n.demoImage,
     builder: () => const ImageDemo(),
+  ),
+  PlaygroundDemo(
+    'vector-shape',
+    title: 'VectorShape',
+    group: PlaygroundGroup.basics,
+    icon: Icons.star,
+    description: (l10n) => l10n.demoVectorShape,
+    builder: () => const VectorShapeDemo(),
   ),
   PlaygroundDemo(
     'flex',
@@ -139,8 +159,16 @@ final playgroundDemos = <PlaygroundDemo>[
     builder: () => const LayoutBuilderDemo(),
   ),
   PlaygroundDemo(
+    'responsive',
+    title: 'ResponsiveGrid, ResponsiveRow',
+    group: PlaygroundGroup.layout,
+    icon: Icons.crop_free,
+    description: (l10n) => l10n.demoResponsive,
+    builder: () => const ResponsiveDemo(),
+  ),
+  PlaygroundDemo(
     'scroll',
-    title: 'SingleChildScrollView',
+    title: 'SingleChildScrollView, Scrollable.ensureVisible',
     group: PlaygroundGroup.scrolling,
     icon: Icons.article_outlined,
     description: (l10n) => l10n.demoScroll,
@@ -185,6 +213,14 @@ final playgroundDemos = <PlaygroundDemo>[
     icon: Icons.remove,
     description: (l10n) => l10n.demoDivider,
     builder: () => const DividerDemo(),
+  ),
+  PlaygroundDemo(
+    'progress',
+    title: 'CircularProgressIndicator',
+    group: PlaygroundGroup.material,
+    icon: Icons.access_time,
+    description: (l10n) => l10n.demoProgress,
+    builder: () => const ProgressDemo(),
   ),
   PlaygroundDemo(
     'buttons',
@@ -236,11 +272,43 @@ final playgroundDemos = <PlaygroundDemo>[
   ),
   PlaygroundDemo(
     'gesture',
-    title: 'GestureDetector',
+    title: 'GestureDetector, MouseRegion',
     group: PlaygroundGroup.input,
     icon: Icons.person_outline,
     description: (l10n) => l10n.demoGesture,
     builder: () => const GestureDemo(),
+  ),
+  PlaygroundDemo(
+    'keyboard',
+    title: 'CallbackShortcuts, FocusNode, ExcludeFocus',
+    group: PlaygroundGroup.input,
+    icon: Icons.edit,
+    description: (l10n) => l10n.demoKeyboard,
+    builder: () => const KeyboardDemo(),
+  ),
+  PlaygroundDemo(
+    'files',
+    title: 'openFile, saveFile, DropTarget',
+    group: PlaygroundGroup.input,
+    icon: Icons.upload_file,
+    description: (l10n) => l10n.demoFiles,
+    builder: () => const FilesDemo(),
+  ),
+  PlaygroundDemo(
+    'effects',
+    title: 'Opacity, Transform, IgnorePointer, DefaultTextStyle',
+    group: PlaygroundGroup.effects,
+    icon: Icons.visibility_outlined,
+    description: (l10n) => l10n.demoEffects,
+    builder: () => const EffectsDemo(),
+  ),
+  PlaygroundDemo(
+    'animation',
+    title: 'AnimatedOpacity, AnimatedScale, AnimatedSlide, AnimatedPositioned',
+    group: PlaygroundGroup.effects,
+    icon: Icons.refresh,
+    description: (l10n) => l10n.demoAnimation,
+    builder: () => const AnimationDemo(),
   ),
   PlaygroundDemo(
     'listenable',
@@ -273,6 +341,38 @@ final playgroundDemos = <PlaygroundDemo>[
     icon: Icons.campaign_outlined,
     description: (l10n) => l10n.demoLocalizations,
     builder: () => const LocalizationsDemo(),
+  ),
+  PlaygroundDemo(
+    'link',
+    title: 'Link, launchUrl',
+    group: PlaygroundGroup.platform,
+    icon: Icons.share,
+    description: (l10n) => l10n.demoLink,
+    builder: () => const LinkDemo(),
+  ),
+  PlaygroundDemo(
+    'clipboard',
+    title: 'Clipboard',
+    group: PlaygroundGroup.platform,
+    icon: Icons.content_copy,
+    description: (l10n) => l10n.demoClipboard,
+    builder: () => const ClipboardDemo(),
+  ),
+  PlaygroundDemo(
+    'semantics',
+    title: 'Semantics, ExcludeSemantics, DocumentHead',
+    group: PlaygroundGroup.platform,
+    icon: Icons.person_outline,
+    description: (l10n) => l10n.demoSemantics,
+    builder: () => const SemanticsDemo(),
+  ),
+  PlaygroundDemo(
+    'markdown',
+    title: 'MarkdownBody',
+    group: PlaygroundGroup.platform,
+    icon: Icons.chat_bubble_outline,
+    description: (l10n) => l10n.demoMarkdown,
+    builder: () => const MarkdownDemo(),
   ),
 ];
 

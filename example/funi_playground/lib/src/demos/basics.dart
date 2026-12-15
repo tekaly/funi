@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:funi_ui/funi_ui_material.dart';
 
 import '../kit.dart';
@@ -13,6 +15,48 @@ const playgroundSampleAsset = 'assets/sample.webp';
 /// An image on the network: the banner of the Sylvora demo.
 const playgroundNetworkImage =
     'https://tkhostelio-dev.web.app/exp/funi_sylvora_media/banner.webp';
+
+/// An image made in code: a 16 x 16 bmp (24 bits a pixel), a gradient
+/// from blue (top left) to orange (bottom right) over a checker.
+final playgroundBmp = _gradientBmp(16);
+
+Uint8List _gradientBmp(int side) {
+  // Each row of pixels is padded to 4 bytes.
+  final rowSize = (side * 3 + 3) & ~3;
+  final pixelsSize = rowSize * side;
+  final bytes = ByteData(54 + pixelsSize)
+    // The file header: BM, its size, the offset of the pixels.
+    ..setUint8(0, 0x42)
+    ..setUint8(1, 0x4D)
+    ..setUint32(2, 54 + pixelsSize, Endian.little)
+    ..setUint32(10, 54, Endian.little)
+    // The info header: its size, the width, the height (positive: the
+    // rows bottom up), one plane, 24 bits, no compression.
+    ..setUint32(14, 40, Endian.little)
+    ..setInt32(18, side, Endian.little)
+    ..setInt32(22, side, Endian.little)
+    ..setUint16(26, 1, Endian.little)
+    ..setUint16(28, 24, Endian.little)
+    ..setUint32(34, pixelsSize, Endian.little);
+  for (var y = 0; y < side; y++) {
+    // The first row of the file is the bottom one.
+    final row = side - 1 - y;
+    for (var x = 0; x < side; x++) {
+      final t = (x + y) / (2 * (side - 1));
+      final dark = (x ~/ 4 + y ~/ 4).isEven ? 0 : 24;
+      final red = (0x31 + (0xF5 - 0x31) * t).round() - dark;
+      final green = (0x57 + (0x8A - 0x57) * t).round() - dark;
+      final blue = (0xD5 + (0x24 - 0xD5) * t).round() - dark;
+      final offset = 54 + row * rowSize + x * 3;
+      // Blue, green, red.
+      bytes
+        ..setUint8(offset, blue.clamp(0, 255))
+        ..setUint8(offset + 1, green.clamp(0, 255))
+        ..setUint8(offset + 2, red.clamp(0, 255));
+    }
+  }
+  return bytes.buffer.asUint8List();
+}
 
 /// Text: styles, alignment, overflow, rich text with a link.
 class TextDemo extends StatelessWidget {
@@ -171,7 +215,7 @@ class _RichTextSampleState extends State<_RichTextSample> {
   }
 }
 
-/// The icons of funi, by their Flutter names.
+/// The icons of funi, by their Flutter names: every one of `Icons`.
 const playgroundIcons = <String, IconData>{
   'add': Icons.add,
   'remove': Icons.remove,
@@ -179,6 +223,10 @@ const playgroundIcons = <String, IconData>{
   'menu': Icons.menu,
   'arrow_back': Icons.arrow_back,
   'arrow_forward': Icons.arrow_forward,
+  'chevron_left': Icons.chevron_left,
+  'arrow_drop_up': Icons.arrow_drop_up,
+  'calendar_today': Icons.calendar_today,
+  'access_time': Icons.access_time,
   'chevron_right': Icons.chevron_right,
   'home_outlined': Icons.home_outlined,
   'article_outlined': Icons.article_outlined,
@@ -194,6 +242,34 @@ const playgroundIcons = <String, IconData>{
   'auto_awesome_outlined': Icons.auto_awesome_outlined,
   'notifications_outlined': Icons.notifications_outlined,
   'place_outlined': Icons.place_outlined,
+  'search': Icons.search,
+  'person_outline': Icons.person_outline,
+  'visibility_outlined': Icons.visibility_outlined,
+  'visibility_off_outlined': Icons.visibility_off_outlined,
+  'arrow_drop_down': Icons.arrow_drop_down,
+  'check': Icons.check,
+  'close': Icons.close,
+  'send': Icons.send,
+  'shopping_cart': Icons.shopping_cart,
+  'add_shopping_cart': Icons.add_shopping_cart,
+  'delete_outline': Icons.delete_outline,
+  'park': Icons.park,
+  'eco': Icons.eco,
+  'content_copy': Icons.content_copy,
+  'lock_outline': Icons.lock_outline,
+  'upload_file': Icons.upload_file,
+  'crop': Icons.crop,
+  'crop_free': Icons.crop_free,
+  'download': Icons.download,
+  'image': Icons.image,
+  'share': Icons.share,
+  'chat_bubble_outline': Icons.chat_bubble_outline,
+  'star': Icons.star,
+  'event': Icons.event,
+  'question_mark': Icons.question_mark,
+  'edit': Icons.edit,
+  'verified': Icons.verified,
+  'how_to_vote': Icons.how_to_vote,
 };
 
 /// Icon: every funi icon, sizes, colors.
@@ -351,6 +427,20 @@ class ImageDemo extends StatelessWidget {
                 package: playgroundPackage,
                 width: 240,
               ),
+            ),
+          ),
+        ),
+        DemoSection(
+          l10n.imageMemory,
+          note: l10n.imageMemoryNote,
+          child: Center(
+            child: Image.memory(
+              playgroundBmp,
+              mimeType: 'image/bmp',
+              width: 128,
+              height: 128,
+              fit: BoxFit.fill,
+              semanticLabel: l10n.imageMemoryAlt,
             ),
           ),
         ),
