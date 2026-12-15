@@ -181,6 +181,8 @@ void main() {
       'font-size': '28px',
       'font-weight': '400',
       'letter-spacing': '0px',
+      // Read by its glyphs (funi-glyphs: half of it to the right).
+      '--funi-ls': '0px',
       '--funi-line-height': '1.29',
       'line-height': '1.29',
     });
@@ -983,11 +985,12 @@ funi:
       ),
     );
     expect(
-      html,
+      // The renderer breaks the lines of a deep element: the tags only.
+      html.replaceAll(RegExp(r'>\n\s*<'), '><'),
       contains(
         '<div class="funi-box" aria-label="A &quot;shared&quot; folder" '
         'role="img"><div class="funi-box" aria-hidden="true">'
-        '<span class="funi-text">drawn</span></div></div>',
+        '<span class="funi-text"><span class="funi-glyphs">drawn</span></span></div></div>',
       ),
     );
     // Said again when it changes, whole.
@@ -995,13 +998,13 @@ funi:
       html,
       contains(
         '<div class="funi-box" aria-live="polite" aria-atomic="true">'
-        '<span class="funi-text">step one</span></div>',
+        '<span class="funi-text"><span class="funi-glyphs">step one</span></span></div>',
       ),
     );
     expect(
       html,
       contains(
-        '<div class="funi-box"><span class="funi-text">kept</span></div>',
+        '<div class="funi-box"><span class="funi-text"><span class="funi-glyphs">kept</span></span></div>',
       ),
     );
     expect(html, contains('<div class="funi-box" aria-label="plain"></div>'));
@@ -1011,7 +1014,7 @@ funi:
       html,
       contains(
         '<h2 class="funi-box funi-heading" id="part-ragu">'
-        '<span class="funi-text">Ragù</span></h2>',
+        '<span class="funi-text"><span class="funi-glyphs">Ragù</span></span></h2>',
       ),
     );
     expect('aria-hidden='.allMatches(html), hasLength(1));
@@ -1065,74 +1068,68 @@ funi:
     node.dispose();
   });
 
-  test(
-    'CallbackShortcuts: a box around its child; no motion to read',
-    () async {
-      final html = await renderFuniPage(
-        funi.MaterialApp(
-          home: funi.Column(
-            children: [
-              funi.CallbackShortcuts(
-                bindings: {
-                  const funi.SingleActivator(funi.LogicalKeyboardKey.space):
-                      () {},
-                },
-                child: const funi.Text('keys'),
+  test('CallbackShortcuts: a box around its child; no motion to read', () async {
+    final html = await renderFuniPage(
+      funi.MaterialApp(
+        home: funi.Column(
+          children: [
+            funi.CallbackShortcuts(
+              bindings: {
+                const funi.SingleActivator(funi.LogicalKeyboardKey.space):
+                    () {},
+              },
+              child: const funi.Text('keys'),
+            ),
+            // As wide as allowed when its child is.
+            const funi.CallbackShortcuts(
+              bindings: {},
+              child: funi.SizedBox(width: double.infinity, height: 4),
+            ),
+            const funi.ExcludeSemantics(
+              child: funi.SizedBox(width: double.infinity, height: 4),
+            ),
+            // Out of the focus: inert, the pointer and the screen
+            // readers with it.
+            const funi.ExcludeFocus(child: funi.Text('shown')),
+            const funi.ExcludeFocus(excluding: false, child: funi.Text('used')),
+            // The VM knows nothing of the system: no less motion.
+            funi.Builder(
+              builder: (context) => funi.Text(
+                'less motion '
+                '${funi.MediaQuery.disableAnimationsOf(context)}',
               ),
-              // As wide as allowed when its child is.
-              const funi.CallbackShortcuts(
-                bindings: {},
-                child: funi.SizedBox(width: double.infinity, height: 4),
-              ),
-              const funi.ExcludeSemantics(
-                child: funi.SizedBox(width: double.infinity, height: 4),
-              ),
-              // Out of the focus: inert, the pointer and the screen
-              // readers with it.
-              const funi.ExcludeFocus(child: funi.Text('shown')),
-              const funi.ExcludeFocus(
-                excluding: false,
-                child: funi.Text('used'),
-              ),
-              // The VM knows nothing of the system: no less motion.
-              funi.Builder(
-                builder: (context) => funi.Text(
-                  'less motion '
-                  '${funi.MediaQuery.disableAnimationsOf(context)}',
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
-      );
-      // The listener is added in the page: nothing of it in the html.
-      expect(
-        html,
-        contains(
-          '<div class="funi-box"><span class="funi-text">keys</span></div>',
-        ),
-      );
-      expect(html, contains('<div class="funi-box funi-fill-w">'));
-      expect(
-        html,
-        contains('<div class="funi-box funi-fill-w" aria-hidden="true">'),
-      );
-      expect(
-        html,
-        matches(
-          '<div class="funi-box" inert(="")?>'
-          '<span class="funi-text">shown</span></div>',
-        ),
-      );
-      expect(
-        html,
-        contains(
-          '<div class="funi-box"><span class="funi-text">used</span></div>',
-        ),
-      );
-      expect(html, contains('less motion false'));
-    },
-  );
+      ),
+    );
+    // The listener is added in the page: nothing of it in the html.
+    expect(
+      html,
+      contains(
+        '<div class="funi-box"><span class="funi-text"><span class="funi-glyphs">keys</span></span></div>',
+      ),
+    );
+    expect(html, contains('<div class="funi-box funi-fill-w">'));
+    expect(
+      html,
+      contains('<div class="funi-box funi-fill-w" aria-hidden="true">'),
+    );
+    expect(
+      html,
+      matches(
+        '<div class="funi-box" inert(="")?>'
+        '<span class="funi-text"><span class="funi-glyphs">shown</span></span></div>',
+      ),
+    );
+    expect(
+      html,
+      contains(
+        '<div class="funi-box"><span class="funi-text"><span class="funi-glyphs">used</span></span></div>',
+      ),
+    );
+    expect(html, contains('less motion false'));
+  });
 
   test('renderFuniPage: the html of a page, its head, on the VM', () async {
     final html = await renderFuniPage(

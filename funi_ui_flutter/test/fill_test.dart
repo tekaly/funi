@@ -372,6 +372,66 @@ const _tightRects = {
   'listed': [0.0, 200, 600, 20],
 };
 
+const _sizedIds = ['inner', 'stretched', 'sized', 'given'];
+
+funi.Color _sizedColor(String id) =>
+    funi.Color(0xFF00E100 + _sizedIds.indexOf(id));
+
+/// Fixed widths that give way to the one a parent sets: the child of a
+/// box of a width (less its border), the children of a stretched column,
+/// the child of a sized box.
+funi.Widget _sizedApp() => funi.MaterialApp(
+  home: funi.Column(
+    crossAxisAlignment: funi.CrossAxisAlignment.start,
+    children: [
+      // An outlined place of a box's size: the box squeezed in its border.
+      funi.Container(
+        width: 64,
+        height: 48,
+        decoration: funi.BoxDecoration(
+          border: funi.Border.all(color: const funi.Color(0xFF000000)),
+        ),
+        child: funi.Container(
+          width: 64,
+          height: 48,
+          color: _sizedColor('inner'),
+        ),
+      ),
+      funi.SizedBox(
+        width: 600,
+        child: funi.Column(
+          crossAxisAlignment: funi.CrossAxisAlignment.stretch,
+          children: [
+            funi.Container(
+              width: 220,
+              height: 20,
+              color: _sizedColor('stretched'),
+            ),
+            funi.SizedBox(
+              width: 220,
+              height: 20,
+              child: funi.Container(color: _sizedColor('sized')),
+            ),
+          ],
+        ),
+      ),
+      funi.SizedBox(
+        width: 100,
+        height: 20,
+        child: funi.Container(width: 150, color: _sizedColor('given')),
+      ),
+    ],
+  ),
+);
+
+/// What [_sizedApp] measures, in Flutter and in a page.
+const _sizedRects = {
+  'inner': [1.0, 1, 62, 46],
+  'stretched': [0.0, 48, 600, 20],
+  'sized': [0.0, 68, 600, 20],
+  'given': [0.0, 88, 100, 20],
+};
+
 void main() {
   testWidgets('stretched columns fill, plain ones fit, one line is cut', (
     tester,
@@ -430,5 +490,21 @@ void main() {
     }
 
     expect({for (final id in _tightIds) id: rect(id)}, _tightRects);
+  });
+  testWidgets('a width set by the parent wins over the width of a box', (
+    tester,
+  ) async {
+    await tester.pumpWidget(funiUiFlutter.widget(_sizedApp()));
+    await tester.pumpAndSettle();
+    List<double> rect(String id) {
+      final color = w.Color(_sizedColor(id).toARGB32());
+      final finder = find.byWidgetPredicate(
+        (widget) => widget is w.ColoredBox && widget.color == color,
+      );
+      final r = tester.getRect(finder);
+      return [r.left, r.top, r.width, r.height];
+    }
+
+    expect({for (final id in _sizedIds) id: rect(id)}, _sizedRects);
   });
 }

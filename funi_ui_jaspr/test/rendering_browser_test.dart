@@ -287,6 +287,46 @@ void main() {
     );
   });
 
+  testClient('a letter spacing: after each glyph, each line half of it '
+      'to the right', (tester) async {
+    tester.pumpComponent(
+      funiUiJaspr.component(
+        const funi.MaterialApp(
+          home: funi.Column(
+            crossAxisAlignment: funi.CrossAxisAlignment.start,
+            children: [
+              funi.Text(
+                'Ab\nCd',
+                style: funi.TextStyle(fontSize: 10, letterSpacing: 4),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await _settle();
+    final element = web.document.querySelector('.funi-text')!;
+    final box = element.getBoundingClientRect();
+    // Its text, however deep.
+    var node = element.firstChild!;
+    while (node.firstChild != null) {
+      node = node.firstChild!;
+    }
+    web.DOMRect glyph(int offset) {
+      final range = web.document.createRange()
+        ..setStart(node, offset)
+        ..setEnd(node, offset + 1);
+      return range.getBoundingClientRect();
+    }
+
+    // The first glyph of each line 2 in; the box as wide as a line with
+    // its spacing (Flutter's 28 with its test font), its last glyph and
+    // spacing 2 beyond.
+    expect(glyph(0).left - box.left, 2);
+    expect(glyph(3).left - box.left, 2);
+    expect(glyph(1).right - box.left, box.width + 2);
+  });
+
   testClient('a callback waits for a frame', (tester) async {
     tester.pumpComponent(funiUiJaspr.component(_app()));
     await _settle();

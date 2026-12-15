@@ -55,6 +55,11 @@ html, body { margin: 0; height: 100%; }
 .funi-app-bar-actions { flex: none; display: flex; align-items: center; }
 .funi-text { display: block; margin: 0; white-space: pre-wrap;
   overflow-wrap: break-word; }
+/* Flutter adds a letter spacing after each glyph, as css does, and paints
+   each line half the spacing of its first glyph to the right (the box
+   keeps its width): the glyphs of a text move by half the spacing of the
+   text, not its box. */
+.funi-glyphs { position: relative; left: calc(var(--funi-ls, 0px) / 2); }
 /* The height of a line: the height of the text style (inherited, a
    factor) times the font size of the text or of its span, rounded to
    the nearest pixel as Flutter does (11px at 1.45: 16, not 15.95);
@@ -91,13 +96,14 @@ a.funi-anchor:focus-visible { outline: 2px solid currentColor;
    align, a column not stretching, a row, a wrap, a stack, a button. A
    box passing its constraints to its child (a padding, a container, a
    Material, an expanded child, a vertical scroll view) passes it on. A
-   container's constraints give way to it (boxConstraintsCss), as in
-   Flutter. */
+   box of a fixed width sets it for its child (funi-sized-w). A
+   container's constraints and a fixed width give way to it
+   (boxConstraintsCss, fixedWidthCss), as in Flutter. */
 :where(.funi-app *) { --funi-tight-w: 0; }
 .funi-box > *, .funi-expanded > *, .funi-flexible > *,
   .funi-scroll:not(.funi-scroll-x) > * { --funi-tight-w: inherit; }
 .funi-column-stretch > *, .funi-list > *, .funi-row > .funi-expanded,
-  .funi-grid > *, .funi-responsive-row > *, .funi-scaffold-body > * {
+  .funi-grid > *, .funi-responsive-row > *, .funi-sized-w > * {
   --funi-tight-w: 1; }
 .funi-box { display: flex; flex-direction: column; }
 .funi-sized { flex: none; }
@@ -172,6 +178,15 @@ a.funi-anchor:focus-visible { outline: 2px solid currentColor;
 .funi-list-tile-trailing { justify-content: flex-end; }
 .funi-list-tile-text { flex: 1 1 0px; min-width: 0; display: flex;
   flex-direction: column; }
+/* A title and a subtitle where Flutter puts them (_tileTextPlacement):
+   the title --funi-tile-top below the padding, the subtitle --funi-tile-gap
+   below it, while they fit in the tile; at the top when they do not (the
+   spacers give way before the texts). */
+.funi-list-tile-placed { align-self: stretch; }
+.funi-list-tile-placed::before { content: ""; flex: 1000 1 0px;
+  max-height: var(--funi-tile-top); }
+.funi-list-tile-placed::after { content: ""; flex: 1 1 0px; }
+.funi-list-tile-gap { flex: 1000 1 0px; max-height: var(--funi-tile-gap); }
 .funi-expanded, .funi-flexible { display: flex; flex-direction: column;
   min-width: 0; min-height: 0; }
 .funi-box > *, .funi-expanded > *,
@@ -631,7 +646,11 @@ Map<String, String> textStyleCss(
     if (fontWeight != null) 'font-weight': '${fontWeight.value}',
     if (fontStyle != null) 'font-style': fontStyle.name,
     if (fontFamily != null) 'font-family': fontFamilyCss(fontFamily),
-    if (letterSpacing != null) 'letter-spacing': pxCss(letterSpacing),
+    if (letterSpacing != null) ...{
+      'letter-spacing': pxCss(letterSpacing),
+      // Read by the glyphs of a text (funi-glyphs).
+      '--funi-ls': pxCss(letterSpacing),
+    },
     if (height != null) ...{
       '--funi-line-height': '$height',
       if (lineHeight) 'line-height': '$height',
@@ -874,11 +893,17 @@ Map<String, String> boxDecorationCss(funi.BoxDecoration decoration) {
 /// then, and a maximum far beyond any page (css has no `none` to pick
 /// there; a percentage would be ignored where the parent takes the width
 /// of its content).
-Map<String, String> boxConstraintsCss(funi.BoxConstraints constraints) => {
-  if (constraints.minWidth > 0 && constraints.minWidth.isFinite)
+///
+/// Without [widths], the heights only: the widths of a box of a fixed width
+/// are [fixedWidthCss]'s.
+Map<String, String> boxConstraintsCss(
+  funi.BoxConstraints constraints, {
+  bool widths = true,
+}) => {
+  if (widths && constraints.minWidth > 0 && constraints.minWidth.isFinite)
     'min-width':
         'calc(${pxCss(constraints.minWidth)} * (1 - var(--funi-tight-w, 0)))',
-  if (constraints.maxWidth.isFinite)
+  if (widths && constraints.maxWidth.isFinite)
     'max-width':
         'calc(${pxCss(constraints.maxWidth)} + '
         'var(--funi-tight-w, 0) * 100000px)',
@@ -886,6 +911,28 @@ Map<String, String> boxConstraintsCss(funi.BoxConstraints constraints) => {
     'min-height': pxCss(constraints.minHeight),
   if (constraints.maxHeight.isFinite)
     'max-height': pxCss(constraints.maxHeight),
+};
+
+/// The css widths of a box of a fixed [width] (`width`, `min-width`,
+/// `max-width`), within its [constraints] when it has some (Flutter's
+/// `BoxConstraints.tighten`): the width a parent sets wins over it
+/// (`--funi-tight-w` 1, Flutter's tight constraints), its min and max
+/// widths 100% then. The width itself stays in pixels: a percentage in it
+/// would count as `auto` in a parent sized by its content (a stack, a
+/// row); in a min or max width it counts as none there.
+Map<String, String> fixedWidthCss(
+  double width, [
+  funi.BoxConstraints? constraints,
+]) => {
+  'width': pxCss(
+    constraints == null
+        ? width
+        : width.clamp(constraints.minWidth, constraints.maxWidth),
+  ),
+  'min-width': 'calc(100% * var(--funi-tight-w, 0))',
+  'max-width':
+      'calc(100% * var(--funi-tight-w, 0) + '
+      '100000px * (1 - var(--funi-tight-w, 0)))',
 };
 
 /// The css `box-shadow` of a Material elevation (the Material 3 levels:

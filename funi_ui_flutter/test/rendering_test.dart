@@ -2,6 +2,7 @@
 // the frame (`WidgetsBinding.addPostFrameCallback`) with Flutter: what
 // funi_ui_jaspr's rendering_browser_test.dart expects of a page, the same
 // scene.
+import 'package:flutter/rendering.dart' as r;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:funi_ui/funi_ui_material.dart' as funi;
 import 'package:funi_ui_flutter/funi_ui_flutter.dart';
@@ -176,5 +177,46 @@ void main() {
     await tester.pumpWidget(const m.SizedBox());
     expect(calls, 1);
     expect(context.findRenderObject(), isNull);
+  });
+  testWidgets('a letter spacing: after each glyph, each line half of it '
+      'to the right', (tester) async {
+    await tester.pumpWidget(
+      funiUiFlutter.widget(
+        const funi.MaterialApp(
+          home: funi.Column(
+            crossAxisAlignment: funi.CrossAxisAlignment.start,
+            children: [
+              funi.Text(
+                'Ab\nCd',
+                style: funi.TextStyle(fontSize: 10, letterSpacing: 4),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    final paragraph = tester.renderObject<r.RenderParagraph>(
+      find.text('Ab\nCd'),
+    );
+    List<double> glyph(int offset) {
+      final box = paragraph
+          .getBoxesForSelection(
+            m.TextSelection(baseOffset: offset, extentOffset: offset + 1),
+          )
+          .single;
+      return [box.left, box.right];
+    }
+
+    // Each glyph 10 wide and 4 after it: the box 28 wide, its glyphs 2 in
+    // (the test font: a glyph is as wide as its size).
+    expect(paragraph.size.width, 28);
+    expect(
+      [glyph(0), glyph(1), glyph(3)],
+      [
+        [2, 16],
+        [16, 30],
+        [2, 16],
+      ],
+    );
   });
 }

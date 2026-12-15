@@ -230,6 +230,10 @@ Fin''',
       ),
     );
     await tester.pump();
-    expect(_around('Un texte', 'span').styles?.properties['font-size'], '21px');
+    // The span of the text (the first around it holds its glyphs).
+    expect(
+      _around('Un texte', 'span', 1).styles?.properties['font-size'],
+      '21px',
+    );
   });
 }

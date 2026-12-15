@@ -390,6 +390,8 @@ bool _isFixed(double? size) => size != null && size.isFinite;
 String _sizedClasses(double? width, double? height) => [
   'funi-box',
   if (_isFixed(width) || _isFixed(height)) 'funi-sized',
+  // Its child as wide as it (Flutter's tight width).
+  if (_isFixed(width)) 'funi-sized-w',
   if (width == double.infinity) 'funi-fill-w',
   if (height == double.infinity) 'funi-fill-h',
 ].join(' ');
@@ -419,10 +421,17 @@ j.Component _primitive(funi.PrimitiveWidget widget, funi.BuildContext context) {
           ...textLayoutCss(widget.textAlign, widget.maxLines, widget.overflow),
         },
         children: [
-          if (span != null)
-            _inlineSpan(span)
-          else
-            j.Component.text(widget.data ?? ''),
+          // Its glyphs, half a letter spacing to the right (funi-glyphs).
+          _element(
+            'span',
+            classes: 'funi-glyphs',
+            children: [
+              if (span != null)
+                _inlineSpan(span)
+              else
+                j.Component.text(widget.data ?? ''),
+            ],
+          ),
         ],
       );
     case funi.Icon():
@@ -514,7 +523,7 @@ j.Component _primitive(funi.PrimitiveWidget widget, funi.BuildContext context) {
         key: key,
         classes: _sizedClasses(width, height),
         styles: {
-          if (_isFixed(width)) 'width': pxCss(width!),
+          if (_isFixed(width)) ...fixedWidthCss(width!),
           if (_isFixed(height)) 'height': pxCss(height!),
         },
       );
@@ -1138,9 +1147,10 @@ j.Component _container(
         'funi-fill-h',
     ].join(' '),
     styles: {
-      if (_isFixed(width)) 'width': pxCss(width!),
+      if (_isFixed(width)) ...fixedWidthCss(width!, constraints),
       if (_isFixed(height)) 'height': pxCss(height!),
-      if (constraints != null) ...boxConstraintsCss(constraints),
+      if (constraints != null)
+        ...boxConstraintsCss(constraints, widths: !_isFixed(width)),
       if (padding != null) 'padding': edgeInsetsCss(padding),
       if (margin != null) 'margin': edgeInsetsCss(margin),
       if (color != null) 'background-color': colorCss(color),
@@ -4790,6 +4800,58 @@ funi.Color _disabledColor(funi.ColorScheme scheme) =>
 /// radio), before the title when [controlLeading], after otherwise: the
 /// tile then has its [role], says its state ([checked]), and Tab stops on
 /// it when [tabStop].
+/// Where Flutter puts the title and the subtitle of a list tile
+/// (`_RenderListTile`), below its [verticalPadding]: the baseline of the
+/// title on a line of the tile (32 from its top, 28 when [dense], 28 and
+/// 22 with three lines), the baseline of the subtitle 20 below; moved
+/// apart by the same distance where they would overlap, both at the top
+/// (a top and a gap of 0) where the title would be in the padding.
+///
+/// Returns the space above the title (`top`) and between the title and
+/// the subtitle (`gap`) of a title and a subtitle of one line (two for a
+/// subtitle of three lines). The css takes them while the texts fit in the
+/// tile; Flutter puts both at the top when they do not, so do its spacers
+/// (`funi-list-tile-placed`). Null without a size or a height in a style:
+/// the texts at the top or in the middle then, as before.
+({double top, double gap})? _tileTextPlacement(
+  funi.TextStyle title,
+  funi.TextStyle subtitle, {
+  required bool dense,
+  required bool threeLine,
+  required double verticalPadding,
+}) {
+  final titleSize = title.fontSize;
+  final titleHeight = title.height;
+  final subtitleSize = subtitle.fontSize;
+  final subtitleHeight = subtitle.height;
+  if (titleSize == null ||
+      titleHeight == null ||
+      subtitleSize == null ||
+      subtitleHeight == null) {
+    return null;
+  }
+  // A line in whole pixels, as Flutter's (see the funi-text css).
+  final titleLine = (titleSize * titleHeight).roundToDouble();
+  final subtitleLine = (subtitleSize * subtitleHeight).roundToDouble();
+  // Its baseline: the space around the glyphs split evenly (the Material
+  // 3 styles), the baseline (ascent - descent) / 2 below the middle: 0.35
+  // of the size for Poppins, 0.34 for Roboto. css does not tell, an
+  // estimate: within a tenth of a pixel for these.
+  double baseline(double line, double size) => line / 2 + 0.35 * size;
+  final titleY =
+      (threeLine ? (dense ? 22.0 : 28.0) : (dense ? 28.0 : 32.0)) -
+      baseline(titleLine, titleSize);
+  final subtitleY =
+      (threeLine ? (dense ? 42.0 : 48.0) : (dense ? 48.0 : 52.0)) -
+      baseline(subtitleLine, subtitleSize);
+  final overlap = titleY + titleLine - subtitleY;
+  final top = titleY - math.max(overlap, 0) / 2;
+  if (top < verticalPadding) {
+    return (top: 0, gap: 0);
+  }
+  return (top: top - verticalPadding, gap: math.max(-overlap, 0));
+}
+
 j.Component _listTile(
   funi.ListTile tile,
   j.Key? key,
@@ -4851,6 +4913,15 @@ j.Component _listTile(
   final verticalPadding =
       tile.minVerticalPadding ?? tileTheme.minVerticalPadding ?? 8;
   final gap = tile.horizontalTitleGap ?? 16;
+  final placement = subtitle == null
+      ? null
+      : _tileTextPlacement(
+          titleStyle,
+          subtitleStyle,
+          dense: dense,
+          threeLine: threeLine,
+          verticalPadding: verticalPadding,
+        );
   final height =
       tile.minTileHeight ??
       (threeLine
@@ -4905,7 +4976,15 @@ j.Component _listTile(
         ),
       _element(
         'div',
-        classes: 'funi-list-tile-text',
+        classes: placement == null
+            ? 'funi-list-tile-text'
+            : 'funi-list-tile-text funi-list-tile-placed',
+        styles: placement == null
+            ? null
+            : {
+                '--funi-tile-top': pxCss(placement.top),
+                '--funi-tile-gap': pxCss(placement.gap),
+              },
         children: [
           _element(
             'div',
@@ -4913,6 +4992,8 @@ j.Component _listTile(
             styles: textStyleCss(titleStyle),
             children: [_toJasprOrNull(tile.title, context)],
           ),
+          if (placement != null && placement.gap > 0)
+            _element('div', classes: 'funi-list-tile-gap'),
           if (subtitle != null)
             _element(
               'div',

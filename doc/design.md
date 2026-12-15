@@ -388,7 +388,7 @@ Material Symbols ligature for an unknown icon.
 | `CheckboxListTile`, `SwitchListTile`, `RadioListTile` | the same | the `ListTile` html with the role of its control (`checkbox`, `switch`, `radio`) and `aria-checked`: a click, Enter or Space on the tile toggles it; the control in it a `<span aria-hidden>` of its look, 40 high (Flutter's shrunk tap target), before or after the title by `controlAffinity` |
 | `FilterChip`, `ChoiceChip` | the same | a `<button aria-pressed>` 48 high, 48 wide at least; in its middle the visible box (38 high: 8 padding, 1px border, radius 8), a 20px svg check before the label (labelLarge, 8 padding each side); an ink layer on hover, focus and press; the content of a disabled chip at 38% |
 | `DropdownButtonFormField` (`RawDropdownField`) | `DropdownButtonFormField<Object?>` (its value the funi field's, through `initialValue`; its error the funi one) | the field of a `TextField` (the same decorator: label, border, helper, error) around the selected item or the hint (titleMedium), a 24px arrow at the padding of the field, and over the box a transparent native `<select>` (an `<option>` per item, its text): the list, the focus and the keys are the browser's |
-| `DropdownMenu` (`RawDropdownMenu`) | `DropdownMenu<Object?>`, its text in a native controller kept in step with the funi one | an outlined field (the same decorator; the theme's `InputDecorationTheme` not used, as Flutter's) showing the label of the picked entry (bodyLarge), the arrow in a 56px box (Flutter's `IconButton` in a 4px padding), on a desktop (a fine pointer, a browser with popovers) an `<input>` (a combobox) opening Material 3's menu, typed to search or filter; as a button, on a phone or without popovers, a transparent native `<select>` over the box; sized as Flutter's: the widest entry of its menu (labelLarge, 16 before, 12 after, 64 at least) or label (bodyLarge, 4 on each side), plus 56 (the arrow) and 16 (40 with a leading icon), 112 at least, said to the browser by hidden rows of the entries (`contain: inline-size` keeps the text and the helper out of it); `width` fixed, `expandedInsets` the parent's width |
+| `DropdownMenu` (`RawDropdownMenu`) | `DropdownMenu<Object?>`, its text in a native controller kept in step with the funi one; the label of an entry a `Text` measured again when a font loads (as wide as its widest label in the fonts loaded: on the web they arrive after the first frame, the menu kept the width of the fallback font, 8.8px less in the parity harness, 2026-12-15) | an outlined field (the same decorator; the theme's `InputDecorationTheme` not used, as Flutter's) showing the label of the picked entry (bodyLarge), the arrow in a 56px box (Flutter's `IconButton` in a 4px padding), on a desktop (a fine pointer, a browser with popovers) an `<input>` (a combobox) opening Material 3's menu, typed to search or filter; as a button, on a phone or without popovers, a transparent native `<select>` over the box; sized as Flutter's: the widest entry of its menu (labelLarge, 16 before, 12 after, 64 at least) or label (bodyLarge, 4 on each side), plus 56 (the arrow) and 16 (40 with a leading icon), 112 at least, said to the browser by hidden rows of the entries (`contain: inline-size` keeps the text and the helper out of it); `width` fixed, `expandedInsets` the parent's width |
 | `IntrinsicHeight` | `IntrinsicHeight` | nothing: a css row stretches its children to the tallest by itself |
 | `Wrap` | `Wrap` | flex `wrap`, `column-gap` / `row-gap` |
 | `LayoutBuilder` | `LayoutBuilder`, exact (its constraints as funi's) | **an approximation (§7)**: a box as wide as allowed (`funi-fill-w`, its child placed as the parent places its own, `align-items: inherit`), its width measured in the page after the first build (a post frame callback: built again before the paint), then at each change (a `ResizeObserver`, at most once a frame: a width following what is built flickers, never freezes the page), the builder run again; **the width only** (`maxHeight` infinite, the minimums 0); a child of a row: an infinite width, as Flutter's; **on the VM (a server) the window's width (800)**, never measured; a width going back and forth between two layouts within 100 ms is kept at the wider |
@@ -448,17 +448,23 @@ renderer gets close with a few rules (`funiBaseCss`):
   constraints) is the css variable `--funi-tight-w`, inherited: 1 in a
   column stretching its children (`funi-column-stretch`), a list, an
   expanded child of a row, a cell of a grid or a responsive row, the
-  scaffold body; 0 in a center, an align, a column not stretching, a row,
-  a wrap, a stack, a button; a single child box passes it on. A
+  child of a box of a fixed width (`funi-sized-w`); 0 in a center, an
+  align, a column not stretching, a row, a wrap, a stack, a button, the
+  scaffold body (Flutter's are loose); a single child box passes it on. A
   `Container`'s min and max widths give way to it: in a stretched column
   a box at most 220 wide fills the column, as in Flutter (2026-12-15).
+  So does a fixed width (`SizedBox`, `Container`): it stays in pixels,
+  its min and max widths 100% when the parent sets the width (a
+  percentage in the width itself would count as `auto` in a parent sized
+  by its content); a 64px box in a 64px outlined place is 62 wide, in
+  its border (the effects page, 2026-12-15).
 
 Known gaps: a Flutter `Container(color)` alone in a scaffold body (loose
 constraints) shrinks to its child, the funi box fills the body; a Flutter
 `Row` whose children are too wide overflows (an error), css shrinks them
-and wraps the text; a `SizedBox(width:)` (or a `Container`'s width) in a
-stretched box keeps its width in css, Flutter's tight width wins (the
-variable could carry it, as for the constraints: no page needs it yet).
+and wraps the text; an `Image` of a width keeps it in a stretched box,
+Flutter's tight width wins (the variable could carry it, as for a
+`SizedBox`: no page needs it yet).
 
 For the counter both renderings are the same within a pixel or two; for
 the Sylvora screens (cards, grids, wraps, images, gradients, shadows,
@@ -724,7 +730,17 @@ Limits seen so far:
   same darkest color, about 20% less ink for a w400 line as for a w500
   one. The glyph edges: Chrome's text darkens them on Linux, Flutter's
   canvas (skwasm) paints plain grayscale coverage. Not a font weight to
-  fix (parity harness shots, 2026-12-15).
+  fix (parity harness shots, 2026-12-15). A face the app lacks is made up
+  differently: Flutter (Skia's matching) lets a face of the exact weight
+  beat one of the slant and slants it (w600 italic with Poppins SemiBold
+  and Italic 400: the SemiBold slanted), the browser keeps the slant
+  first and thickens the Italic one (2.4px narrower on a 172px line).
+  The html cannot choose as Flutter: a text does not know the weight it
+  inherits through css. Ship the face (`poppinsSemiBoldItalicFont`, the
+  effects page, 2026-12-15). `monospace` is no font for Flutter web
+  (no font of the system there): it draws in Roboto, the html in the
+  browser's monospaced font (63px wider on a line of code). Ship a code
+  font (the markdown page's code is in JetBrains Mono, 2026-12-15).
 - **Gestures, scrolling, focus, animations.** Native DOM behavior on the web
   (good: native scroll, selection, find in page, accessibility), Flutter's on
   the host. Animations need their own design (css transitions vs Flutter
@@ -1261,6 +1277,24 @@ paints it with Flutter.
   its px line height: 14px at 1.43 is 20 high, three lines 60, as
   Flutter's `EditableText`. The row of a `DropdownButtonFormField` is
   not: Flutter's `_denseButtonHeight` does not round it either.
+- **Letter spacing**: css and Flutter add it after each glyph, the last
+  one included (the same width), but Flutter paints each line half the
+  letter spacing of its first glyph to the right (a span with a spacing of
+  its own adds nothing): the glyphs of a text are in a `funi-glyphs` span
+  moved by half of `--funi-ls`, the variable of its letter spacing.
+  Checked with Flutter's glyph boxes ('Ab' at 10px, 4 of spacing: 28 wide,
+  the A from 2 to 16; parity harness, 2026-12-15: the text page 1.5px).
+- **ListTile title and subtitle**: Flutter's `_RenderListTile` puts a
+  title and a subtitle by their baselines (title on 32, subtitle on 52;
+  dense 28 and 48; three lines 28 and 48, dense 22 and 42), half of an
+  overlap moving each apart, both at the top (below the padding) when
+  that does not fit; the html computes the same top and gap in Dart
+  (even leading: the baseline half the line plus half the font's ascent
+  less its descent, taken as 0.35 of the size, Poppins'; Roboto's is
+  0.34, 0.1px off at 14px) and puts them as two spacers that give way in
+  a taller tile. Checked by the
+  same four tiles on both sides (list_tile_test, list_tile_browser_test;
+  the parity harness had the dense ones 1.7px higher, 2026-12-15).
 - **Web only widgets**: `Link`, `DocumentHead` and the headings have a
   Flutter mock that does what makes sense there (url_launcher's link, the
   window title, a semantics heading); `DocumentHead` lives in
