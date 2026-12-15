@@ -354,11 +354,11 @@ Material Symbols ligature for an unknown icon.
 | `InkWell` | `Semantics(container, button)` + `InkWell` when enabled | box `role=button tabindex=0`, click + Enter/Space, an ink layer *below* the child (`z-index: -1`, Flutter's hover 4%, focus 12%, highlight `#BCBCBC` 40%) |
 | `Card` | `Card` | box: margin 4, radius 12, surfaceContainerLow, elevation 1 shadow |
 | `Center` | `Center` | flex, centered, fills its parent (`flex: 1`, `align-self: stretch`) |
-| `Row`, `Column` | `Row`, `Column` | flex row / column, `justify-content` / `align-items`; a `max` row is `width: 100%`; a stretched column takes the whole width it is allowed, as Flutter's, and so does a `Container` (no width) or a `Padding` around one: `funi-fill-w`, they grow in a center or an align (max-width content in a `Center`; 2026-12-04, the shop). Around a widget built later (a stateless or stateful one, whose build has not run when its parent is converted) such a box is `funi-pass-w`, and the page decides: it fills when what was built does (css `:has()`, up to four such boxes deep; 2026-12-05, a form in a max-width container was as narrow as its text) |
+| `Row`, `Column` | `Row`, `Column` | flex row / column, `justify-content` / `align-items`; a `max` row is `width: 100%`, and fills the width allowed through a padding or a container around it too (`funi-fill-w`, as Flutter's: an info row in a column not stretching was as narrow as its texts; 2026-12-15); a stretched column takes the whole width it is allowed, as Flutter's, and so does a `Container` (no width) or a `Padding` around one: `funi-fill-w`, they grow in a center or an align (max-width content in a `Center`; 2026-12-04, the shop). Around a widget built later (a stateless or stateful one, whose build has not run when its parent is converted) such a box is `funi-pass-w`, and the page decides: it fills when what was built does (css `:has()`, up to four such boxes deep; 2026-12-05, a form in a max-width container was as narrow as its text) |
 | `Expanded`, `Flexible` | `Expanded`, `Flexible` | `flex: n 1 0` (tight) / `flex: 0 n auto` (loose), min size 0 |
 | `SizedBox` | `SizedBox` | box of the size, `flex: none`; an infinite size (`double.infinity`) is the room allowed, as Flutter's: no css size, `funi-fill-w` / `funi-fill-h` (the same for a `Container`, its infinite min constraints, an `Image`) |
 | `Padding` | `Padding` | box with `padding` |
-| `Container` | `Container` | box: size, constraints (min/max), padding, margin, color or decoration; without a child nor constraints it fills the room its parent gives, as Flutter's (`funi-fill-w`, `funi-fill-h`: the width of a column, the height of a row, a center), none where unbounded |
+| `Container` | `Container` | box: size, constraints (min/max), padding, margin, color or decoration; its min and max widths give way to a width its parent sets, as Flutter's tight constraints win (`--funi-tight-w`, §5.1; 2026-12-15); without a child nor constraints it fills the room its parent gives, as Flutter's (`funi-fill-w`, `funi-fill-h`: the width of a column, the height of a row, a center), none where unbounded |
 | `ClipRRect` | `ClipRRect` | box `overflow: hidden`, radius, `max-width: 100%` (as wide as its parent gives: stretched in a column, its child's width in a `Center` or a `Row`) |
 | `Align` | `Align` | a flex column, then a row, whose `::before` / `::after` spacers grow in the ratio of the alignment; a child filling the width takes the whole row (`funi-align-row-fill`, or found by the page when it is built later) |
 | `Stack` | `Stack` | a css grid of one cell: the children not positioned overlap in it (the stack as big as the biggest, `fit: expand` stretches them), aligned by the grid or an align box; `overflow: clip` for `Clip.hardEdge` (the default) |
@@ -443,13 +443,22 @@ renderer gets close with a few rules (`funiBaseCss`):
 - the scaffold body and an expanded child do the same;
 - a list or a scroll view gives its children their own height (a Flutter
   unbounded height): a center or a column in it is as tall as its content;
-- a center fills its parent along both axes.
+- a center fills its parent along both axes;
+- whether the parent sets the width of a box (Flutter's tight width
+  constraints) is the css variable `--funi-tight-w`, inherited: 1 in a
+  column stretching its children (`funi-column-stretch`), a list, an
+  expanded child of a row, a cell of a grid or a responsive row, the
+  scaffold body; 0 in a center, an align, a column not stretching, a row,
+  a wrap, a stack, a button; a single child box passes it on. A
+  `Container`'s min and max widths give way to it: in a stretched column
+  a box at most 220 wide fills the column, as in Flutter (2026-12-15).
 
 Known gaps: a Flutter `Container(color)` alone in a scaffold body (loose
 constraints) shrinks to its child, the funi box fills the body; a Flutter
 `Row` whose children are too wide overflows (an error), css shrinks them
-and wraps the text; a `SizedBox(width:)` in a stretched box keeps its width
-in css, Flutter's tight width wins.
+and wraps the text; a `SizedBox(width:)` (or a `Container`'s width) in a
+stretched box keeps its width in css, Flutter's tight width wins (the
+variable could carry it, as for the constraints: no page needs it yet).
 
 For the counter both renderings are the same within a pixel or two; for
 the Sylvora screens (cards, grids, wraps, images, gradients, shadows,
@@ -611,10 +620,10 @@ Limits seen so far:
   the width is: `fill_test` / `fill_browser_test` use `min` columns).
   What fills the width is known for a stretched column, an infinite width
   and the boxes around them (a container without a width, a padding),
-  through widgets built later too (2026-12-05); not yet through a card,
-  a sized box with a height only, a `max` row or a nested center: in a
-  `Center` these are as wide as their content in html, as wide as allowed
-  in Flutter.
+  through widgets built later too (2026-12-05), and a `max` row
+  (2026-12-15); not yet through a card, a sized box with a height only or
+  a nested center: in a `Center` these are as wide as their content in
+  html, as wide as allowed in Flutter.
 - **Semantics.** A bare Flutter `InkWell` merges its text and its tap into
   the nearest semantics node (a whole card became the button of its "read"
   link); funi makes an enabled ink well a button node of its own on Flutter,

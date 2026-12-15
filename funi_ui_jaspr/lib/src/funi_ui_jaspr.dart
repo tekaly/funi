@@ -307,7 +307,8 @@ j.Component _box(
 
 /// Whether [widget] takes the whole width its parent allows, as in
 /// Flutter: a column stretching its children (its width is the largest
-/// allowed), a container without a width or a padding around one. A css
+/// allowed), a row as wide as allowed (`MainAxisSize.max`, the default),
+/// a container without a width or a padding around one. A css
 /// flex item takes the width of its content instead in a center or an
 /// align (`max-width` content in a `Center`): these get `funi-fill-w`, they
 /// grow there. An infinite width (`double.infinity`, Flutter's "as wide as
@@ -316,6 +317,11 @@ bool _fillsWidth(funi.Widget? widget) => switch (widget) {
   funi.Flex(
     direction: funi.Axis.vertical,
     crossAxisAlignment: funi.CrossAxisAlignment.stretch,
+  ) =>
+    true,
+  funi.Flex(
+    direction: funi.Axis.horizontal,
+    mainAxisSize: funi.MainAxisSize.max,
   ) =>
     true,
   funi.SizedBox(width: double.infinity) => true,
@@ -463,6 +469,9 @@ j.Component _primitive(funi.PrimitiveWidget widget, funi.BuildContext context) {
           if (row) 'funi-row' else 'funi-column',
           if (row && widget.mainAxisSize == funi.MainAxisSize.max)
             'funi-row-max',
+          if (!row &&
+              widget.crossAxisAlignment == funi.CrossAxisAlignment.stretch)
+            'funi-column-stretch',
           if (_fillsWidth(widget)) 'funi-fill-w',
         ].join(' '),
         styles: {

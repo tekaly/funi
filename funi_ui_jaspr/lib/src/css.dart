@@ -19,6 +19,9 @@ import 'package:funi_ui/responsive.dart' as funi;
 /// - a list or a scroll view gives its children their own height (a
 ///   Flutter unbounded height);
 /// - a center fills its parent along both axes;
+/// - whether the parent sets the width of a box (Flutter's tight width)
+///   is the inherited variable `--funi-tight-w`: a container's min and max
+///   widths give way to it;
 /// - a list tile is a flex row as wide as its parent, at least its Material
 ///   height (padding included), its texts in a column taking the rest.
 ///
@@ -81,6 +84,21 @@ a.funi-anchor:focus-visible { outline: 2px solid currentColor;
 .funi-row { flex-direction: row; }
 .funi-row-max { width: 100%; }
 .funi-column { flex-direction: column; }
+/* Whether the parent sets the width of a box (Flutter's tight width
+   constraints): 1 in a column stretching its children, a list, an
+   expanded child of a row, a cell of a grid or a responsive row, the
+   scaffold body; 0 (the box takes its own width) elsewhere: a center, an
+   align, a column not stretching, a row, a wrap, a stack, a button. A
+   box passing its constraints to its child (a padding, a container, a
+   Material, an expanded child, a vertical scroll view) passes it on. A
+   container's constraints give way to it (boxConstraintsCss), as in
+   Flutter. */
+:where(.funi-app *) { --funi-tight-w: 0; }
+.funi-box > *, .funi-expanded > *, .funi-flexible > *,
+  .funi-scroll:not(.funi-scroll-x) > * { --funi-tight-w: inherit; }
+.funi-column-stretch > *, .funi-list > *, .funi-row > .funi-expanded,
+  .funi-grid > *, .funi-responsive-row > *, .funi-scaffold-body > * {
+  --funi-tight-w: 1; }
 .funi-box { display: flex; flex-direction: column; }
 .funi-sized { flex: none; }
 .funi-column > .funi-fill-w, .funi-row > .funi-fill-h,
@@ -850,10 +868,20 @@ Map<String, String> boxDecorationCss(funi.BoxDecoration decoration) {
 }
 
 /// The css declarations of box constraints (the infinite ones omitted).
+///
+/// The widths give way to one the parent sets (`--funi-tight-w` 1,
+/// Flutter's tight constraints, which win over the box's): no minimum
+/// then, and a maximum far beyond any page (css has no `none` to pick
+/// there; a percentage would be ignored where the parent takes the width
+/// of its content).
 Map<String, String> boxConstraintsCss(funi.BoxConstraints constraints) => {
   if (constraints.minWidth > 0 && constraints.minWidth.isFinite)
-    'min-width': pxCss(constraints.minWidth),
-  if (constraints.maxWidth.isFinite) 'max-width': pxCss(constraints.maxWidth),
+    'min-width':
+        'calc(${pxCss(constraints.minWidth)} * (1 - var(--funi-tight-w, 0)))',
+  if (constraints.maxWidth.isFinite)
+    'max-width':
+        'calc(${pxCss(constraints.maxWidth)} + '
+        'var(--funi-tight-w, 0) * 100000px)',
   if (constraints.minHeight > 0 && constraints.minHeight.isFinite)
     'min-height': pxCss(constraints.minHeight),
   if (constraints.maxHeight.isFinite)

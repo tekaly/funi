@@ -243,6 +243,147 @@ const _builtRects = {
   'bg': [275.0, 290, 50, 20],
 };
 
+const _tightIds = [
+  'label', 'value', 'built', 'blabel', 'narrow', //
+  'wide', 'centered', 'min', 'listed',
+];
+
+funi.Color _tightColor(String id) =>
+    funi.Color(0xFF00D100 + _tightIds.indexOf(id));
+
+/// A row of a label taking the room left and a value, in a padding: what
+/// an app writes (an info row).
+class _InfoRow extends funi.StatelessWidget {
+  const _InfoRow();
+
+  @override
+  funi.Widget build(funi.BuildContext context) => funi.Padding(
+    padding: const funi.EdgeInsets.all(5),
+    child: funi.Row(
+      children: [
+        funi.Expanded(
+          child: funi.Container(height: 20, color: _tightColor('blabel')),
+        ),
+        const funi.SizedBox(width: 50, height: 20),
+      ],
+    ),
+  );
+}
+
+/// Rows as wide as allowed, and the widths a parent sets, which win over
+/// the constraints of a box (Flutter's tight constraints).
+funi.Widget _tightApp() => funi.MaterialApp(
+  home: funi.Column(
+    crossAxisAlignment: funi.CrossAxisAlignment.start,
+    children: [
+      funi.SizedBox(
+        width: 600,
+        child: funi.Column(
+          crossAxisAlignment: funi.CrossAxisAlignment.start,
+          children: [
+            // A row in a padding, in a column not stretching: as wide as
+            // the column.
+            funi.Padding(
+              padding: const funi.EdgeInsets.all(5),
+              child: funi.Row(
+                children: [
+                  funi.Expanded(
+                    child: funi.Container(
+                      height: 20,
+                      color: _tightColor('label'),
+                    ),
+                  ),
+                  funi.Container(
+                    width: 50,
+                    height: 20,
+                    color: _tightColor('value'),
+                  ),
+                ],
+              ),
+            ),
+            // Built by a widget, in a box.
+            funi.Container(
+              color: _tightColor('built'),
+              child: const _InfoRow(),
+            ),
+            // A width the parent does not set: the constraints hold.
+            funi.Container(
+              margin: const funi.EdgeInsets.all(10),
+              constraints: const funi.BoxConstraints(maxWidth: 220),
+              color: _tightColor('narrow'),
+              child: const funi.SizedBox(width: 300, height: 20),
+            ),
+          ],
+        ),
+      ),
+      funi.SizedBox(
+        width: 600,
+        child: funi.Column(
+          crossAxisAlignment: funi.CrossAxisAlignment.stretch,
+          children: [
+            // A column stretching its children sets their width, through
+            // a box: the maximum gives way (the margin aside).
+            funi.Container(
+              child: funi.Container(
+                margin: const funi.EdgeInsets.all(10),
+                constraints: const funi.BoxConstraints(maxWidth: 220),
+                color: _tightColor('wide'),
+                child: const funi.SizedBox(width: 300, height: 20),
+              ),
+            ),
+            // Not in a center, which lets its child take its own width.
+            funi.SizedBox(
+              height: 40,
+              child: funi.Center(
+                child: funi.Container(
+                  constraints: const funi.BoxConstraints(maxWidth: 220),
+                  color: _tightColor('centered'),
+                  child: const funi.SizedBox(width: 300, height: 20),
+                ),
+              ),
+            ),
+            // The minimum gives way too.
+            funi.Padding(
+              padding: const funi.EdgeInsets.symmetric(horizontal: 200),
+              child: funi.Container(
+                constraints: const funi.BoxConstraints(minWidth: 300),
+                color: _tightColor('min'),
+                child: const funi.SizedBox(height: 20),
+              ),
+            ),
+            // A list sets the width of its items.
+            funi.SizedBox(
+              height: 40,
+              child: funi.ListView(
+                children: [
+                  funi.Container(
+                    constraints: const funi.BoxConstraints(maxWidth: 220),
+                    color: _tightColor('listed'),
+                    child: const funi.SizedBox(width: 300, height: 20),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    ],
+  ),
+);
+
+/// What [_tightApp] measures, in Flutter and in a page.
+const _tightRects = {
+  'label': [5.0, 5, 540, 20],
+  'value': [545.0, 5, 50, 20],
+  'built': [0.0, 30, 600, 30],
+  'blabel': [5.0, 35, 540, 20],
+  'narrow': [10.0, 70, 220, 20],
+  'wide': [10.0, 110, 580, 20],
+  'centered': [190.0, 150, 220, 20],
+  'min': [200.0, 180, 200, 20],
+  'listed': [0.0, 200, 600, 20],
+};
+
 void main() {
   testClient('stretched columns fill, plain ones fit, one line is cut', (
     tester,
@@ -353,5 +494,28 @@ void main() {
     final scroll = web.document.querySelector('.funi-scroll-x')!;
     expect(scroll.clientWidth, 200);
     expect(scroll.scrollWidth, 800);
+  });
+  testClient('a row fills, a width set by the parent wins over the '
+      'constraints of a box', (tester) async {
+    tester.pumpComponent(funiUiJaspr.component(_tightApp()));
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    final origin = web.document
+        .querySelector('.funi-app')!
+        .getBoundingClientRect();
+    double round(num value) => (value * 10).round() / 10;
+    List<double> rect(String id) {
+      final hex = (_tightColor(id).toARGB32() & 0xffffff).toRadixString(16);
+      final rect = web.document
+          .querySelector('[style*="#${hex.padLeft(6, '0')}"]')!
+          .getBoundingClientRect();
+      return [
+        round(rect.left - origin.left),
+        round(rect.top - origin.top),
+        round(rect.width),
+        round(rect.height),
+      ];
+    }
+
+    expect({for (final id in _tightIds) id: rect(id)}, _tightRects);
   });
 }
