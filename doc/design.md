@@ -684,7 +684,8 @@ Limits seen so far:
   is the list of the browser (its picker): the labels only (no icons, no
   `labelWidget`), the text cannot be typed. Width: Flutter measures the
   entries of its first build only (an update of the entries in place
-  keeps that width), html the current ones.
+  keeps that width), html the current ones: key the menu by what changes
+  its labels (the language), so Flutter measures them again.
 - **Pickers (2026-12-04).** The html date picker is Flutter's portrait
   calendar only: no typed entry mode (no pencil button; the input modes
   show the calendar), no landscape layout (Flutter's when the window is
@@ -1249,7 +1250,8 @@ paints it with Flutter.
   parity harness (2026-12-15): 18 rows of icon labels 1.1px apart. A
   text field's line (its input, the DropdownMenu's) is rounded in Dart,
   its px line height: 14px at 1.43 is 20 high, three lines 60, as
-  Flutter's `EditableText`.
+  Flutter's `EditableText`. The row of a `DropdownButtonFormField` is
+  not: Flutter's `_denseButtonHeight` does not round it either.
 - **Web only widgets**: `Link`, `DocumentHead` and the headings have a
   Flutter mock that does what makes sense there (url_launcher's link, the
   window title, a semantics heading); `DocumentHead` lives in

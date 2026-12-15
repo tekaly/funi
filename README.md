@@ -425,7 +425,8 @@ MaterialApp(
 ```
 
 ```yaml
-# The Flutter app (flutter: assets:)
+# The Flutter app (flutter: assets:; a folder is not recursive: the TTF
+# files only, not the woff2 subsets of web/)
 - packages/funi_demo_fonts/fonts/poppins/
 # The jaspr app (funi: assets:)
 - packages/funi_demo_fonts/fonts/poppins/web/
@@ -538,6 +539,14 @@ cd example/funi_sylvora_jaspr_app && dart run tool/build.dart
 cd example/funi_shop_jaspr_app && dart run tool/build.dart
 cd example/funi_playground_jaspr_app && dart run tool/build.dart
 ```
+
+A jaspr build rewrites the app's `lib/main.client.options.dart`
+(jaspr_builder 0.24.0-beta.3 writes `ClientOptions(clients: _$clients)`),
+which the downgrade analyze of the CI (jaspr 0.24.0-beta.0) rejects:
+restore it after a build (`git checkout -- lib/main.client.options.dart`),
+never commit the one a build wrote. Raising the app's jaspr lower bound
+instead would make the workspace downgrade test funi_ui_jaspr at beta.3
+only.
 
 The Flutter apps (counter, Sylvora, shop, playground, the landing site):
 `build/web`. The tool creates the untracked `web/` folder

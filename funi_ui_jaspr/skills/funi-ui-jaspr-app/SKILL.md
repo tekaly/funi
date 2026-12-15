@@ -65,7 +65,10 @@ void main() => funiUiJaspr.runApp(const MyApp());
   ```
 * `lib/main.client.dart` is the one line above (jaspr's entry point name
   in client mode). jaspr_builder generates `lib/main.client.options.dart`
-  next to it: keep it in the repository, do not edit it.
+  next to it: keep it in the repository, do not edit it. A build rewrites
+  it (jaspr_builder beta.3: `ClientOptions(clients: _$clients)`, which an
+  older jaspr rejects): in the funi repository, `git checkout --` it after
+  a build (the funi README, Build).
 * `web/index.html` is the page: an empty `<body>` and the script, named
   after the entry point.
 
