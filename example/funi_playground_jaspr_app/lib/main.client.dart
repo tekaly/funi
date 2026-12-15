@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:funi_playground/funi_playground.dart';
 import 'package:funi_playground/parity.dart';
 import 'package:funi_ui_jaspr/funi_ui_jaspr.dart';
@@ -64,9 +62,11 @@ List<ParityBox> _texts() {
             element.scrollHeight > element.clientHeight);
     var left = rect.left;
     var right = rect.right;
+    // The glyphs as they are, as Flutter's reader: with a letter spacing
+    // they end half of it past the element, as Flutter paints them.
     if (glyphs.width > 0 && lines == 1 && !cut) {
-      left = math.max(left, glyphs.left);
-      right = math.min(right, glyphs.right);
+      left = glyphs.left;
+      right = glyphs.right;
     }
     texts.add(
       ParityBox(

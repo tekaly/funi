@@ -37,5 +37,6 @@ flutter:
   # implied).
   assets:
     - packages/funi_playground/assets/
-    # The font of the app (MaterialApp.fonts): Poppins.
+    # The fonts of the app (MaterialApp.fonts): Poppins, JetBrains Mono.
     - packages/funi_demo_fonts/fonts/poppins/
+    - packages/funi_demo_fonts/fonts/jetbrains_mono/

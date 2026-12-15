@@ -1,3 +1,5 @@
+import 'package:funi_demo_fonts/funi_demo_fonts.dart'
+    show jetBrainsMonoFontFamily;
 import 'package:funi_markdown/funi_markdown.dart';
 import 'package:funi_ui/funi_ui_material.dart';
 import 'package:funi_ui/funi_ui_web.dart';
@@ -326,6 +328,18 @@ class _SemanticsDemoState extends State<SemanticsDemo> {
   }
 }
 
+/// The styles of the theme, the code in the font of the playground's code
+/// (JetBrains Mono, loaded by the app) rather than `monospace`, which a
+/// Flutter web app does not have.
+MarkdownStyleSheet _markdownStyleSheet(ThemeData theme) {
+  final sheet = MarkdownStyleSheet.fromTheme(theme);
+  return sheet.copyWith(
+    code: (sheet.code ?? const TextStyle()).copyWith(
+      fontFamily: jetBrainsMonoFontFamily,
+    ),
+  );
+}
+
 /// MarkdownBody (package:funi_markdown): a markdown text drawn by funi
 /// widgets, its links opened by launchUrl.
 class MarkdownDemo extends StatelessWidget {
@@ -340,6 +354,7 @@ class MarkdownDemo extends StatelessWidget {
       note: l10n.markdownNote,
       child: MarkdownBody(
         data: l10n.markdownSample,
+        styleSheet: _markdownStyleSheet(Theme.of(context)),
         onTapLink: (text, href, title) {
           final uri = markdownLinkUri(href);
           if (uri != null) {

@@ -42,6 +42,7 @@ jaspr:
 funi:
   assets:
     - packages/funi_playground/assets/
-    # The font of the app (Poppins: its woff2 subsets, the TTF files
-    # are Flutter's).
+    # The fonts of the app (Poppins, JetBrains Mono: their woff2 subsets,
+    # the TTF files are Flutter's).
     - packages/funi_demo_fonts/fonts/poppins/web/
+    - packages/funi_demo_fonts/fonts/jetbrains_mono/web/

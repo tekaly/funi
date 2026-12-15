@@ -76,8 +76,16 @@ class PlaygroundTokens extends ThemeExtension<PlaygroundTokens> {
 }
 
 /// The fonts of the playground (`MaterialApp.fonts`): Poppins, with its
-/// italic (the text page).
-const playgroundFonts = <FontAsset>[...poppinsFonts, poppinsItalicFont];
+/// italics (the text page, and the weight 600 of the effects page), and
+/// JetBrains Mono for the code of the markdown page: a Flutter web app has
+/// no font of the system, `monospace` is its default font there (Roboto,
+/// not a monospaced one).
+const playgroundFonts = <FontAsset>[
+  ...poppinsFonts,
+  poppinsItalicFont,
+  poppinsSemiBoldItalicFont,
+  ...jetBrainsMonoFonts,
+];
 
 /// A theme preset: a light and a dark theme from one seed color, in
 /// Poppins, each with its [PlaygroundTokens].

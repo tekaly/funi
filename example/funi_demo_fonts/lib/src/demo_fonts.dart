@@ -66,6 +66,19 @@ const poppinsItalicFont = FontAsset(
   web: _poppinsItalicWeb,
 );
 
+/// The italic Poppins file of weight 600 (SemiBold Italic), in the same
+/// folders: for an app with italic text of that weight, next to
+/// [poppinsItalicFont]. Without it, the face of such a text is made up
+/// from the faces there, and Flutter and a browser make it up differently
+/// (Flutter slants the SemiBold face, the browser thickens the Italic one).
+const poppinsSemiBoldItalicFont = FontAsset(
+  poppinsFontFamily,
+  '$_fonts/poppins/Poppins-SemiBoldItalic.ttf',
+  weight: FontWeight.w600,
+  style: FontStyle.italic,
+  web: _poppinsSemiBoldItalicWeb,
+);
+
 /// The JetBrains Mono NL file of the code (regular), its folders
 /// `packages/funi_demo_fonts/fonts/jetbrains_mono/` (TTF) and
 /// `packages/funi_demo_fonts/fonts/jetbrains_mono/web/` (woff2).
@@ -77,10 +90,11 @@ const jetBrainsMonoFonts = <FontAsset>[
   ),
 ];
 
-/// Every font of the package: [poppinsFonts], [poppinsItalicFont] and
-/// [jetBrainsMonoFonts].
+/// Every font of the package: [poppinsFonts], [poppinsItalicFont],
+/// [poppinsSemiBoldItalicFont] and [jetBrainsMonoFonts].
 const demoFonts = <FontAsset>[
   ...poppinsFonts,
   poppinsItalicFont,
+  poppinsSemiBoldItalicFont,
   ...jetBrainsMonoFonts,
 ];

@@ -94,6 +94,23 @@ const _poppinsSemiBoldWeb = <WebFontAsset>[
   ),
 ];
 
+/// The web subsets of Poppins-SemiBoldItalic.ttf.
+const _poppinsSemiBoldItalicWeb = <WebFontAsset>[
+  WebFontAsset(
+    '$_fonts/poppins/web/Poppins-SemiBoldItalic.latin.woff2',
+    unicodeRange: _latin,
+  ),
+  WebFontAsset(
+    '$_fonts/poppins/web/Poppins-SemiBoldItalic.latin-ext.woff2',
+    unicodeRange: _latinExt,
+  ),
+  WebFontAsset(
+    '$_fonts/poppins/web/Poppins-SemiBoldItalic.rest.woff2',
+    unicodeRange:
+        'U+02D8-02D9, U+02DB, U+03C0, U+0901-0972, U+1EBC-1EBD, U+2126-212E, U+2202-2211, U+2219-2265, U+25CA-25CC, U+FB01-FB02',
+  ),
+];
+
 /// The web subsets of JetBrainsMonoNL-Regular.ttf.
 const _jetBrainsMonoNLRegularWeb = <WebFontAsset>[
   WebFontAsset(
