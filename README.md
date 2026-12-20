@@ -32,6 +32,9 @@ The same app code each time, as html (jaspr) and painted by Flutter (wasm):
 - the playground, every widget:
   [html](https://funi-playground.wannahub.net/),
   [Flutter](https://funi-playground-flutter.wannahub.net/)
+- the audio demo, track players with their waveform (funi_audio):
+  [html](https://funi-audio.wannahub.net/),
+  [Flutter](https://funi-audio-flutter.wannahub.net/)
 - the dev builds of each demo, newer at times:
   `https://tkhostelio-dev.web.app/exp/funi_ui_<jaspr|flutter>_<demo>/`
   (`counter`, `sylvora`, `shop`, `playground`, `audio`)
