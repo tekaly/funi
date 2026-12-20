@@ -257,6 +257,17 @@ void main() {
 
   Future<void> settle() => pumpEventQueue(times: 50);
 
+  /// Until [events] holds [count] events, in real time (at most 10 s): a
+  /// load doing file IO (an asset copied) ends when the disk is done, not
+  /// after a number of turns (slower on Windows, the Temp file scanned).
+  Future<void> settleEvents(int count) async {
+    final deadline = DateTime.now().add(const Duration(seconds: 10));
+    while (events.length < count && DateTime.now().isBefore(deadline)) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+    await settle();
+  }
+
   test('loading, then ready with the duration', () async {
     open();
     await settle();
@@ -562,7 +573,8 @@ void main() {
       );
 
       open(const AudioSource.asset('a.mp3', package: 'p'));
-      await settle();
+      // The copy is real file IO: until the load ends (ready or error).
+      await settleEvents(2);
       expect(keys, ['packages/p/a.mp3']);
       expect(_kinds(events), [
         AudioChannelEventKind.loading,
