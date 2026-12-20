@@ -15,6 +15,8 @@ import 'package:funi_ui_jaspr/funi_ui_jaspr.dart';
 import 'package:jaspr_test/client_test.dart';
 import 'package:universal_web/web.dart' as web;
 
+import 'src/focus_here.dart';
+
 /// What the keys and the buttons did, in order.
 final _log = <String>[];
 
@@ -392,6 +394,10 @@ void main() {
     expect(_key('ArrowUp'), isTrue);
     await Future<void>.delayed(const Duration(milliseconds: 50));
     expect(web.document.body!.textContent, contains('count 1'));
+    // The keys go to what has the focus: without it, nothing to check.
+    if (!focusHere()) {
+      return;
+    }
     expect(web.document.activeElement, _buttonOf('one'));
     expect(_key('ArrowUp'), isTrue);
     expect(_key('ArrowUp'), isTrue);
@@ -542,8 +548,10 @@ void main() {
     expect(two.hasFocus, isFalse);
     tester.pumpComponent(funiUiJaspr.component(_nodes(two: two)));
     await Future<void>.delayed(const Duration(milliseconds: 100));
-    expect(_focused('two'), isTrue);
-    expect(two.hasFocus, isTrue);
+    if (focusHere()) {
+      expect(_focused('two'), isTrue);
+      expect(two.hasFocus, isTrue);
+    }
     two.dispose();
   });
 

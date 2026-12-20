@@ -12,6 +12,8 @@ import 'package:funi_ui_jaspr/funi_ui_jaspr.dart';
 import 'package:jaspr_test/client_test.dart';
 import 'package:universal_web/web.dart' as web;
 
+import 'src/focus_here.dart';
+
 const _locales = [funi.Locale('en', 'US'), funi.Locale('fr')];
 
 funi.Widget _app(
@@ -179,15 +181,6 @@ void main() {
       );
       await _settle();
       expect(_dialogOrNull(), isNull);
-      // Another suite of the run (another frame of the page) may take the
-      // focus of this one: Chrome then forgets what was focused here.
-      var focusTaken = false;
-      _opener().addEventListener(
-        'blur',
-        ((web.FocusEvent event) {
-          focusTaken = focusTaken || event.relatedTarget == null;
-        }).toJS,
-      );
       _opener().focus();
       _opener().click();
       await _settle();
@@ -211,7 +204,9 @@ void main() {
         'rgba(0, 0, 0, 0.54)',
       );
       // The focus is on the dialog, not on a button of it (no overlay).
-      expect(web.document.activeElement, dialog);
+      if (focusHere()) {
+        expect(web.document.activeElement, dialog);
+      }
 
       // Flutter's layout (funi_ui_flutter pickers_test).
       expect(_start(_text(french ? 'Sélectionner une date' : 'Select date')), [
@@ -332,7 +327,7 @@ void main() {
       expect(_dialogOrNull(), isNull);
       // Closed, not only removed: the focus is back where it was.
       expect(closed, isTrue);
-      if (!focusTaken) {
+      if (focusHere()) {
         expect(web.document.activeElement, _opener());
       }
 
@@ -534,7 +529,9 @@ void main() {
         [if (french) '15' else '3', '05'],
       );
       // The hour has the focus; a number keyboard on a phone.
-      expect(web.document.activeElement, inputs.first);
+      if (focusHere()) {
+        expect(web.document.activeElement, inputs.first);
+      }
       for (final input in inputs) {
         expect(input.inputMode, 'numeric');
         expect(_computed(input, 'text-align'), 'center');
