@@ -118,7 +118,10 @@ enum SiteDemo {
   shop('shop'),
 
   /// Every widget.
-  playground('playground');
+  playground('playground'),
+
+  /// The track players of funi_audio.
+  audio('audio');
 
   const SiteDemo(this.id);
 

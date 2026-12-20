@@ -267,6 +267,12 @@ const siteCopyEn = SiteCopy(
           'Every widget on its own page, color schemes, theme presets, two '
           'languages.',
     ),
+    (
+      title: 'Audio',
+      text:
+          'Track players with their waveform: a feed, a page per track, the '
+          'bar that keeps playing from page to page.',
+    ),
   ],
   openHtml: 'Open in html',
   openFlutter: 'Open in Flutter',
@@ -432,6 +438,12 @@ const siteCopyFr = SiteCopy(
       text:
           'Chaque widget sur sa page, les palettes, des thèmes prêts à '
           'l’emploi, deux langues.',
+    ),
+    (
+      title: 'Audio',
+      text:
+          'Des lecteurs de pistes avec leur forme d’onde : un fil, une page '
+          'par piste, la barre qui continue de jouer d’une page à l’autre.',
     ),
   ],
   openHtml: 'Ouvrir en html',

@@ -2,7 +2,7 @@ name: funi_audio_demo_jaspr_app
 description: >-
   The funi_audio demo (funi_audio_demo) run by jaspr (client mode): html in
   the browser, the same app code as funi_audio_demo_flutter_app.
-version: 0.1.0
+version: 0.1.1
 publish_to: none
 environment:
   sdk: ^3.12.0

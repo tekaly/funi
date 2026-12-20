@@ -34,7 +34,7 @@ The same app code each time, as html (jaspr) and painted by Flutter (wasm):
   [Flutter](https://funi-playground-flutter.wannahub.net/)
 - the dev builds of each demo, newer at times:
   `https://tkhostelio-dev.web.app/exp/funi_ui_<jaspr|flutter>_<demo>/`
-  (`counter`, `sylvora`, `shop`, `playground`)
+  (`counter`, `sylvora`, `shop`, `playground`, `audio`)
 - the landing site, dev builds (`noindex`):
   [html](https://tkhostelio-dev.web.app/exp/funi_site/),
   [Flutter](https://tkhostelio-dev.web.app/exp/funi_site_flutter/)

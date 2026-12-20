@@ -3,7 +3,7 @@ description: >-
   The funi_audio demo (funi_audio_demo) run by Flutter: the host target to
   develop with the Flutter tools, and the web.
 publish_to: none
-version: 0.1.0
+version: 0.1.1+2
 environment:
   sdk: ^3.12.0
 resolution: workspace

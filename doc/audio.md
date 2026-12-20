@@ -406,8 +406,9 @@ audio demo's registers `audio_session` and `just_audio` besides.
 (the card); the bar at the bottom of both. The path url strategy with
 `<base href="/">`, as the shop (`example/funi_shop_jaspr_app`): an asset
 url is relative to the page, so without the base a track page opened
-directly (`/t/<id>`) would look for its sound under `/t/`. Run locally
-on both sides; not deployed until asked.
+directly (`/t/<id>`) would look for its sound under `/t/`. Deployed as
+the other demos (dev builds: `funi_ui_<jaspr|flutter>_audio` on the dev
+host), a card of the landing site.
 
 ## 14. Left to the builder
 
