@@ -6,7 +6,7 @@
 /// path), read by `audioWaveformFromWav`, summed up by `preview()`.
 ///
 /// `dart run tool/gen_waveforms.dart`: the file is written in the package,
-/// whatever the current folder.
+/// whatever the current folder, then formatted (`dart format`).
 library;
 
 import 'dart:io';
@@ -92,5 +92,10 @@ Future<void> main(List<String> arguments) async {
   json.forEach((id, text) => buffer.writeln("  '$id': r'$text',"));
   buffer.writeln('};');
   file.writeAsStringSync(buffer.toString());
+  // Formatted as the package's check wants it (the Dart running this tool).
+  await runExecutableArguments(Platform.resolvedExecutable, [
+    'format',
+    file.path,
+  ], throwOnError: true);
   stdout.writeln(file.path);
 }
