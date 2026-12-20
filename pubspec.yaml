@@ -10,6 +10,8 @@ workspace:
   - funi_ui_flutter
   - funi_ui_jaspr
   - funi_markdown
+  - funi_audio
+  - funi_audio_flutter
   - example/funi_demo_fonts
   - example/funi_counter
   - example/funi_counter_flutter_app
@@ -26,3 +28,6 @@ workspace:
   - example/funi_shop
   - example/funi_shop_flutter_app
   - example/funi_shop_jaspr_app
+  - example/funi_audio_demo
+  - example/funi_audio_demo_flutter_app
+  - example/funi_audio_demo_jaspr_app

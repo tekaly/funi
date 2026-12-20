@@ -1,0 +1,45 @@
+name: funi_audio_flutter
+description: >-
+  The native backend of funi_audio: funiAudioFlutter.install() plays the
+  sounds of a funi Flutter app with just_audio on every platform.
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: ^3.12.0
+  flutter: ">=3.38.0"
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  funi_audio:
+    # Git, not a path: a consumer taking this package from git gets the
+    # same funi_audio (the workspace member still wins here).
+    git:
+      url: https://github.com/tekaly/funi
+      path: funi_audio
+  # One AudioPlayer per channel: streams an url with http Range requests.
+  just_audio: ">=0.9.39"
+  # Linux (needs libmpv) and Windows backends of just_audio, registered for
+  # the app through this dependency.
+  just_audio_mpv: ">=0.1.7"
+  just_audio_windows: ">=0.2.2"
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  funi_ui:
+    git:
+      url: https://github.com/tekaly/funi
+      path: funi_ui
+  funi_ui_flutter:
+    git:
+      url: https://github.com/tekaly/funi
+      path: funi_ui_flutter
+  # The fake native player of the tests.
+  just_audio_platform_interface: ">=4.3.0"
+  material_ui: ">=1.5.0"
+  tekartik_lints_flutter:
+    git:
+      url: https://github.com/tekartik/common_flutter.dart
+      path: packages/lints_flutter

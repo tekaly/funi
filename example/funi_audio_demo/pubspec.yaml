@@ -1,0 +1,42 @@
+name: funi_audio_demo
+description: >-
+  A feed of four short sounds and a page per track, with the funi_audio mini
+  players (row, card, bar), written once against funi_ui, run by
+  funi_audio_demo_flutter_app (Flutter) and funi_audio_demo_jaspr_app
+  (jaspr).
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: ^3.12.0
+resolution: workspace
+
+dependencies:
+  funi_audio:
+    path: ../../funi_audio
+  funi_ui:
+    path: ../../funi_ui
+  # The previews of the sounds, computed by tool/gen_waveforms.dart only: lib
+  # uses AudioWaveform, re-exported by funi_audio.
+  tekartik_audio_waveform:
+    git:
+      url: https://github.com/tekartikprj/audio
+      path: packages/waveform
+  # The four sounds (mp3).
+  playlr_asset_example:
+    git:
+      url: https://github.com/tekaly/playlr
+      path: packages/playlr_asset_example
+
+dev_dependencies:
+  dev_build: ">=1.1.15"
+  funi_ui_jaspr:
+    path: ../../funi_ui_jaspr
+  jaspr: ">=0.24.0-beta.0"
+  jaspr_test: ">=0.24.0-beta.0"
+  # The ffmpeg of tool/gen_waveforms.dart.
+  process_run: ">=1.2.0"
+  test: ">=1.25.0"
+  tekartik_lints:
+    git:
+      url: https://github.com/tekartik/common.dart
+      path: packages/lints

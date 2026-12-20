@@ -1,0 +1,42 @@
+name: funi_audio_demo_jaspr_app
+description: >-
+  The funi_audio demo (funi_audio_demo) run by jaspr (client mode): html in
+  the browser, the same app code as funi_audio_demo_flutter_app.
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: ^3.12.0
+resolution: workspace
+
+dependencies:
+  jaspr: ^0.24.0-beta.0
+  funi_audio_demo:
+    path: ../funi_audio_demo
+  funi_ui_jaspr:
+    path: ../../funi_ui_jaspr
+
+dev_dependencies:
+  build_runner: ">=2.15.1"
+  build_web_compilers: ">=4.8.11"
+  jaspr_builder: ">=0.24.0-beta.0"
+  jaspr_cli: ">=0.24.0-beta.0"
+  dev_build: ">=1.1.15"
+  jaspr_test: ">=0.24.0-beta.0"
+  path: ">=1.9.0"
+  tekartik_lints:
+    git:
+      url: https://github.com/tekartik/common.dart
+      path: packages/lints
+
+jaspr:
+  mode: client
+
+# The four sounds, one by one (a folder would ship the other files of the
+# package too): an asset url is relative to the page (the base href of
+# web/index.html), kept in the build by pruneFuniJasprBuild.
+funi:
+  assets:
+    - packages/playlr_asset_example/audio/short_song_5s.mp3
+    - packages/playlr_asset_example/audio/example1_8s.mp3
+    - packages/playlr_asset_example/audio/free_test_data_15s.mp3
+    - packages/playlr_asset_example/audio/soundhelix_song_30s.mp3

@@ -1,0 +1,40 @@
+name: funi_audio
+description: >-
+  Track players for funi: one playback per track, mini players with a
+  waveform preview, the rule pausing the others, the same in Flutter and in
+  html.
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: ^3.12.0
+resolution: workspace
+
+dependencies:
+  funi_ui:
+    # Git, not a path: a consumer taking this package from git gets the
+    # same funi_ui (the workspace member still wins here).
+    git:
+      url: https://github.com/tekaly/funi
+      path: funi_ui
+  # The preview of a sound: the waveform of a track.
+  tekartik_audio_waveform:
+    git:
+      url: https://github.com/tekartikprj/audio
+      path: packages/waveform
+  # The browser backend (an HTMLAudioElement).
+  web: ">=1.1.0"
+
+dev_dependencies:
+  fake_async: ">=1.3.0"
+  funi_ui_jaspr:
+    git:
+      url: https://github.com/tekaly/funi
+      path: funi_ui_jaspr
+  jaspr: ">=0.24.0-beta.0"
+  jaspr_test: ">=0.24.0-beta.0"
+  build_web_compilers: ">=4.0.0"
+  test: ">=1.25.0"
+  tekartik_lints:
+    git:
+      url: https://github.com/tekartik/common.dart
+      path: packages/lints

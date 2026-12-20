@@ -1,0 +1,42 @@
+name: funi_audio_demo_flutter_app
+description: >-
+  The funi_audio demo (funi_audio_demo) run by Flutter: the host target to
+  develop with the Flutter tools, and the web.
+publish_to: none
+version: 0.1.0
+environment:
+  sdk: ^3.12.0
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  funi_audio_demo:
+    path: ../funi_audio_demo
+  funi_audio_flutter:
+    path: ../../funi_audio_flutter
+  funi_ui_flutter:
+    path: ../../funi_ui_flutter
+  # The four sounds (mp3), listed one by one under flutter: assets:.
+  playlr_asset_example:
+    git:
+      url: https://github.com/tekaly/playlr
+      path: packages/playlr_asset_example
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  # The build tool.
+  dev_build: ">=1.1.15"
+  tekartik_lints_flutter:
+    git:
+      url: https://github.com/tekartik/common_flutter.dart
+      path: packages/lints_flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - packages/playlr_asset_example/audio/short_song_5s.mp3
+    - packages/playlr_asset_example/audio/example1_8s.mp3
+    - packages/playlr_asset_example/audio/free_test_data_15s.mp3
+    - packages/playlr_asset_example/audio/soundhelix_song_30s.mp3

@@ -1,0 +1,15 @@
+# Chrome allows a play without a gesture (headless Chrome refuses it
+# otherwise): the tests of the browser backend run a play allowed.
+override_platforms:
+  chrome:
+    settings:
+      arguments: --autoplay-policy=no-user-gesture-required
+
+# `dart test -p chrome_no_autoplay test/browser_backend_browser_test.dart`:
+# Chrome's own rule, a play refused without a gesture (the last flag wins).
+define_platforms:
+  chrome_no_autoplay:
+    name: Chrome, autoplay refused
+    extends: chrome
+    settings:
+      arguments: --autoplay-policy=document-user-activation-required

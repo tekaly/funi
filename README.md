@@ -47,6 +47,8 @@ The same app code each time, as html (jaspr) and painted by Flutter (wasm):
 | `funi_ui_flutter` | the Flutter renderer (material_ui): `funiUiFlutter` |
 | `funi_ui_jaspr` | the jaspr renderer (html + css): `funiUiJaspr` |
 | `funi_markdown` | markdown texts as funi widgets: `MarkdownBody` |
+| `funi_audio` | track players, pure Dart: one playback per track, mini players with a waveform, the player bar; the browser backend |
+| `funi_audio_flutter` | the native backend of `funi_audio` (just_audio): `funiAudioFlutter.install()` |
 
 An app is a pure Dart package written against `funi_ui`, plus one line
 per renderer:
@@ -261,6 +263,20 @@ layout, in a modal `<dialog>`, dates and times in the browser's formats.
 
 The jaspr build was 546 KB of js (138 KB brotli, 168 KB gzip) with the
 pickers (local build, 2026-12-04; 510 KB, 129 KB brotli before them).
+
+### The audio demo
+
+`example/funi_audio_demo` plays four short sounds with `funi_audio`
+(design: `doc/audio.md`): a feed (`/`, a row per track with a mini player
+and its waveform, a switch "Pause the others") and a page per track
+(`/t/<id>`), the player bar at the bottom of both. One playback per track,
+the playback goes on across pages, a tap or a drag on a waveform seeks.
+Its jaspr app plays through an audio element of the browser (the backend
+of `funi_audio`), its Flutter app through `funi_audio_flutter`
+(`funiAudioFlutter.install()`, just_audio). The other apps do not depend
+on either (the Flutter counter's plugin registrant names no audio plugin).
+The jaspr build is 391 KB of js (103 KB brotli) against 260 KB (67 KB) for
+the counter (`doc/audio.md` §11).
 
 ### Parity: Flutter and jaspr, page by page
 
@@ -492,6 +508,8 @@ cd example/funi_playground_flutter_app && flutter run -d linux
 cd example/funi_playground_jaspr_app && dart run jaspr_cli:jaspr serve
 cd example/funi_site_flutter_app && flutter run -d linux
 cd example/funi_site_jaspr_app && dart run jaspr_cli:jaspr serve  # client only: build_site renders the pages
+cd example/funi_audio_demo_flutter_app && flutter run -d linux     # libmpv installed first (just_audio_mpv)
+cd example/funi_audio_demo_jaspr_app && dart run jaspr_cli:jaspr serve
 ```
 
 Sylvora and the playground load network images: on Android add
@@ -521,6 +539,12 @@ cd example/funi_playground_jaspr_app && dart test    # the same on jaspr
 cd example/funi_site && dart test                    # copy, head, sitemap
 cd example/funi_site_jaspr_app && dart test          # the rendered pages, the counter
 cd example/funi_site_flutter_app && flutter test     # the page, the grid, the language
+cd funi_audio && dart test -p vm,chrome              # session, players, widgets (VM); the browser backend (chrome)
+cd funi_audio && dart test -p chrome_no_autoplay test/browser_backend_browser_test.dart  # the refused play, by hand
+cd funi_audio_flutter && flutter test                # the just_audio backend on a fake native player
+cd example/funi_audio_demo && dart test              # the feed, a track page, the bar (jaspr, memory backend)
+cd example/funi_audio_demo_flutter_app && flutter test  # the demo on Flutter
+cd example/funi_audio_demo_jaspr_app && dart test    # the demo on jaspr
 ```
 
 ### Build
@@ -538,6 +562,7 @@ cd example/funi_counter_jaspr_app && dart run tool/build.dart
 cd example/funi_sylvora_jaspr_app && dart run tool/build.dart
 cd example/funi_shop_jaspr_app && dart run tool/build.dart
 cd example/funi_playground_jaspr_app && dart run tool/build.dart
+cd example/funi_audio_demo_jaspr_app && dart run tool/build.dart
 ```
 
 A jaspr build rewrites the app's `lib/main.client.options.dart`
@@ -592,6 +617,9 @@ Flutter 3.50 resolve together.
 funi_ui            pure Dart api: framework, painting, theme, primitives
 funi_ui_flutter    Flutter renderer (material_ui), funiUiFlutter
 funi_ui_jaspr      jaspr renderer (html + css), funiUiJaspr
+funi_markdown      markdown texts as funi widgets
+funi_audio         track players, pure Dart (memory and browser backends)
+funi_audio_flutter the native backend of funi_audio (just_audio)
 example/funi_demo_fonts            Poppins, JetBrains Mono: the fonts of the examples
 example/funi_counter               the shared app code (funi_ui only)
 example/funi_counter_flutter_app   Flutter app (platform folders not kept)
@@ -608,9 +636,13 @@ example/funi_playground_jaspr_app     jaspr app, client mode
 example/funi_site                  funi's landing page, en/fr, shared
 example/funi_site_jaspr_app        html pages rendered on the server
 example/funi_site_flutter_app      Flutter app (web); share images
+example/funi_audio_demo            funi_audio demo: four sounds, feed, track page, shared
+example/funi_audio_demo_flutter_app   Flutter app (platform folders not kept)
+example/funi_audio_demo_jaspr_app     jaspr app, client mode
 doc/design.md        architecture, decisions, limits, roadmap
 doc/landscape.md     similar projects, how funi differs
 doc/sylvora_demo.md  the phase 1 demo: a fictional nature place
+doc/audio.md         funi_audio: design, sizes
 ```
 
 The Flutter apps keep no platform folder in git (android, ios, linux,
@@ -632,16 +664,20 @@ see Run).
 - `doc/landscape.md`: similar projects, how funi differs.
 - `doc/sylvora_demo.md`: the Sylvora demo, what it does and what is
   missing.
+- `doc/audio.md`: funi_audio, the track players (design, sizes).
 - `funi_ui/README.md`, `funi_ui_flutter/README.md`,
   `funi_ui_jaspr/README.md`: each package in a page (setup, usage,
-  libraries).
+  libraries); the same for `funi_markdown`, `funi_audio` and
+  `funi_audio_flutter`.
 - Agent skills ([package skills](https://dart.dev/ai/package-skills)), in
   the `skills/` folder of each package, for a coding agent working on an
   app that depends on it (`dart run skills@ get` installs them):
   `funi_ui` (the app and its widgets, the theme and fonts, the router
   and links, forms, localization, web pages), `funi_ui_flutter` (the
   Flutter app, its tests), `funi_ui_jaspr` (the jaspr app, pages rendered
-  on a server, its tests).
+  on a server, its tests), `funi_markdown` (markdown texts as widgets),
+  `funi_audio` (the session, the track players, the backends),
+  `funi_audio_flutter` (the just_audio backend, the platform setup).
 
 ## License
 
