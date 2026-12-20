@@ -85,20 +85,158 @@ void main() {
       });
     });
 
-    test('a refused play', () {
+    test('a refused play: the error told is the one thrown; then a play '
+        'plays', () {
       fakeAsync((async) {
         final backend = MemoryAudioBackend()..refusePlay = true;
         final channel = backend.open(AudioSource.url(_url));
-        final kinds = <AudioChannelEventKind>[];
-        channel.events.listen((e) => kinds.add(e.kind));
-        async.flushMicrotasks();
+        final events = <AudioChannelEvent>[];
+        channel.events.listen(events.add);
+        // Ready: the retry plays at once.
+        async.elapse(Duration.zero);
         Object? thrown;
         channel.play().catchError((Object e) {
           thrown = e;
         });
         async.flushMicrotasks();
         expect(thrown, isA<AudioException>());
-        expect(kinds.last, AudioChannelEventKind.error);
+        expect(events.last.kind, AudioChannelEventKind.error);
+        expect(events.last.error, same(thrown));
+        expect(channel.playing, isFalse);
+
+        backend.refusePlay = false;
+        channel.play();
+        async.flushMicrotasks();
+        expect(channel.playing, isTrue);
+        expect(events.last.kind, AudioChannelEventKind.playing);
+      });
+    });
+
+    test('a refused play cancels a play waiting for the sound', () {
+      fakeAsync((async) {
+        final backend = MemoryAudioBackend(
+          readyDelay: const Duration(milliseconds: 100),
+        );
+        final channel = backend.open(AudioSource.url(_url));
+        channel.play();
+        backend.refusePlay = true;
+        channel.play().catchError((Object _) {});
+        async.elapse(const Duration(milliseconds: 200));
+        expect(channel.playing, isFalse);
+        expect(channel.playCalls, 2);
+      });
+    });
+
+    test('a play on a closed channel throws, tells nothing', () {
+      fakeAsync((async) {
+        final backend = MemoryAudioBackend();
+        final channel = backend.open(AudioSource.url(_url));
+        final kinds = <AudioChannelEventKind>[];
+        channel.events.listen((e) => kinds.add(e.kind));
+        async.flushMicrotasks();
+        channel.close();
+        async.flushMicrotasks();
+        final count = kinds.length;
+        Object? thrown;
+        channel.play().catchError((Object e) {
+          thrown = e;
+        });
+        async.elapse(const Duration(seconds: 1));
+        expect(thrown, isA<AudioException>());
+        expect(channel.playCalls, 1);
+        expect(channel.playing, isFalse);
+        expect(kinds, hasLength(count));
+      });
+    });
+
+    test('a play once ended starts from 0', () {
+      fakeAsync((async) {
+        final source = AudioSource.url(_url);
+        final backend = MemoryAudioBackend(
+          durations: {source: const Duration(seconds: 2)},
+        );
+        final channel = backend.open(source);
+        final kinds = <AudioChannelEventKind>[];
+        channel.events.listen((e) => kinds.add(e.kind));
+        async.elapse(Duration.zero);
+        channel.play();
+        backend.advance(const Duration(seconds: 3));
+        async.flushMicrotasks();
+        expect(kinds.last, AudioChannelEventKind.ended);
+        expect(channel.position, const Duration(seconds: 2));
+
+        channel.play();
+        async.flushMicrotasks();
+        expect(channel.playing, isTrue);
+        expect(channel.position, Duration.zero);
+        expect(kinds.last, AudioChannelEventKind.playing);
+        backend.advance(const Duration(seconds: 1));
+        expect(channel.position, const Duration(seconds: 1));
+      });
+    });
+
+    test('a seek is clamped to the sound', () {
+      final source = AudioSource.url(_url);
+      final backend = MemoryAudioBackend(
+        durations: {source: const Duration(seconds: 12)},
+      );
+      final channel = backend.open(source);
+      addTearDown(channel.close);
+      channel.seek(const Duration(seconds: -1));
+      expect(channel.position, Duration.zero);
+      channel.seek(const Duration(seconds: 20));
+      expect(channel.position, const Duration(seconds: 12));
+      channel.seek(const Duration(seconds: 5));
+      expect(channel.position, const Duration(seconds: 5));
+    });
+
+    test('advance moves the open channels only', () {
+      fakeAsync((async) {
+        final backend = MemoryAudioBackend();
+        final closed = backend.open(AudioSource.url(_url));
+        final open = backend.open(AudioSource.url(_url));
+        async.elapse(Duration.zero);
+        closed.play();
+        open.play();
+        backend.advance(const Duration(seconds: 1));
+        closed.close();
+        async.flushMicrotasks();
+        backend.advance(const Duration(seconds: 2));
+        expect(closed.position, const Duration(seconds: 1));
+        expect(open.position, const Duration(seconds: 3));
+      });
+    });
+
+    test('isPlaying: the sound now; tell changes nothing', () {
+      fakeAsync((async) {
+        final backend = MemoryAudioBackend();
+        final channel = backend.open(AudioSource.url(_url));
+        final kinds = <AudioChannelEventKind>[];
+        channel.events.listen((e) => kinds.add(e.kind));
+        async.elapse(Duration.zero);
+        expect(channel.isPlaying, isFalse);
+        channel.play();
+        expect(channel.isPlaying, isTrue);
+        channel.pause();
+        expect(channel.isPlaying, isFalse);
+        async.flushMicrotasks();
+
+        // A stale playing: told as is, the channel still paused.
+        channel.tell(const AudioChannelEvent(AudioChannelEventKind.playing));
+        async.flushMicrotasks();
+        expect(kinds.last, AudioChannelEventKind.playing);
+        expect(channel.isPlaying, isFalse);
+        expect(channel.playing, isFalse);
+
+        // Closed: false, nothing told.
+        channel.play();
+        channel.close();
+        expect(channel.isPlaying, isFalse);
+        async.flushMicrotasks();
+        final told = kinds.length;
+        channel.tell(const AudioChannelEvent(AudioChannelEventKind.playing));
+        async.flushMicrotasks();
+        expect(kinds, hasLength(told));
       });
     });
 

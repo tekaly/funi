@@ -71,9 +71,10 @@ Scaffold(body: page, bottomNavigationBar: AudioPlayerBar(onOpen: open));
   `updateTrack(track)` (replaces the track of a known id, every field: the
   way to change a title or a source), `playerOf(id)`, `current`
   (`ValueListenable<AudioTrackPlayer?>`, the track started last),
-  `pauseAll()`, `dispose()`. `AudioSession.of(context)` reads the nearest
+  `pauseAll()`, `dispose()` (every player left idle, nothing notified;
+  `player()` throws after it). `AudioSession.of(context)` reads the nearest
   `AudioScope`. An app never calls the `dispose()` of a player: the session
-  does.
+  does (if an app does, the track stops and its views stop updating).
 - `AudioTrackPlayer` (a `ChangeNotifier`): `track`, `state`
   (`AudioPlaybackState`: idle, loading, playing, paused, ended, error),
   `position`, `duration`, `fraction`, `error`, `policy`, `play`, `pause`,
@@ -88,10 +89,11 @@ Scaffold(body: page, bottomNavigationBar: AudioPlayerBar(onOpen: open));
   style})` with `AudioTimeTextMode` (positionAndDuration, position,
   duration), `formatAudioTime`.
 - Backend (`package:funi_audio/funi_audio_backend.dart`): `AudioBackend.open
-  (source)` gives an `AudioChannel` (`events`, `position`, `play`, `pause`,
-  `seek`, `close`); `audioBackend` is the one of a session created without
-  a backend; `MemoryAudioBackend` (a duration per source, a position moved
-  by `advance`, `refusePlay`, `channels`, `openChannels`) for tests.
+  (source)` gives an `AudioChannel` (`events`, `position`, `isPlaying`,
+  `play`, `pause`, `seek`, `close`); `audioBackend` is the one of a session
+  created without a backend; `MemoryAudioBackend` (a duration per source, a
+  position moved by `advance`, `refusePlay`, `channels`, `openChannels`, a
+  channel's `tell` for a stale event) for tests.
   On the web the default is the browser backend (an `HTMLAudioElement` per
   channel); `createBrowserAudioBackend(assetPrefix:)` gives one, null on
   the VM.

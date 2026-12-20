@@ -23,7 +23,8 @@ class MemoryAudioBackend implements AudioBackend {
   /// How long a channel takes to be ready.
   final Duration readyDelay;
 
-  /// When true a play is refused: an error event, then an exception.
+  /// When true a play is refused: an error event, then an exception. A play
+  /// waiting for the sound is cancelled with it.
   bool refusePlay = false;
 
   final _channels = <MemoryAudioChannel>[];
@@ -87,11 +88,19 @@ class MemoryAudioChannel implements AudioChannel {
   int get playCalls => _playCalls;
   var _playCalls = 0;
 
+  /// Tells [event] as is, the channel unchanged: a late or a stale event,
+  /// as a real backend may tell, for tests. Nothing once closed.
+  void tell(AudioChannelEvent event) => _emit(event);
+
   @override
   Stream<AudioChannelEvent> get events => _controller.stream;
 
   @override
   Duration get position => _position;
+
+  /// [playing]: false once closed.
+  @override
+  bool get isPlaying => _playing;
 
   void _emit(AudioChannelEvent event) {
     if (!_closed) {
@@ -138,6 +147,8 @@ class MemoryAudioChannel implements AudioChannel {
       throw AudioException('The channel is closed');
     }
     if (_backend.refusePlay) {
+      // Nothing plays: a play waiting for the sound is refused too.
+      _wantsPlay = false;
       final error = AudioException('The play was refused');
       _emit(AudioChannelEvent(AudioChannelEventKind.error, error: error));
       throw error;

@@ -57,7 +57,12 @@ class AudioSession {
   /// each other. When something was filled the player notifies in a
   /// microtask, never during the build calling this. To change a title or a
   /// source, use [updateTrack].
+  ///
+  /// Throws a [StateError] once the session is disposed.
   AudioTrackPlayer player(AudioTrack track) {
+    if (_disposed) {
+      throw StateError('The audio session is disposed');
+    }
     final player = _players[track.id];
     if (player == null) {
       return _players[track.id] = AudioTrackPlayer._(this, track);
@@ -86,15 +91,15 @@ class AudioSession {
     ]);
   }
 
-  /// Closes every channel and releases the players; a play does nothing
-  /// after.
+  /// Closes every channel and releases the players, nothing notified: each
+  /// player is left idle, a play does nothing, [player] throws.
   void dispose() {
     if (_disposed) {
       return;
     }
     _disposed = true;
     for (final player in List.of(_players.values)) {
-      player._dispose();
+      player.dispose();
     }
     _players.clear();
     _current.dispose();
@@ -116,9 +121,9 @@ class AudioSession {
   /// Stamps a play: the most recent one has the highest.
   int _nextPlay() => ++_plays;
 
-  /// Opens a channel for [player]. Beyond [maxOpenChannels], first closes
+  /// Makes room for the channel [player] opens: at [maxOpenChannels], closes
   /// the least recently played channel of a player not active.
-  AudioChannel _open(AudioTrackPlayer player) {
+  void _makeRoom(AudioTrackPlayer player) {
     final open = [
       for (final other in _players.values)
         if (other._channel != null) other,
@@ -138,7 +143,6 @@ class AudioSession {
       oldest._release();
       open.remove(oldest);
     }
-    return backend.open(player.track.source);
   }
 
   /// [player] starts: the others active are paused, not awaited, unless

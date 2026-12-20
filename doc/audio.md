@@ -174,6 +174,18 @@ that called it. `session.updateTrack(track)` replaces the track of a
 known id on purpose (a title or a source changed). The widgets draw from
 `player.track`, not from the track they were given: every view agrees.
 
+**What a player trusts.** A `playing` event of its channel moves it to
+playing. One the player did not ask for (a control outside the app, a media
+key) is a start while the channel plays when it is handled (`isPlaying`),
+as `play()` without its call: the player becomes current and the others
+are paused, unless one of the two mixes. Else it is stale (told before a
+pause of the player, handled after it: a tap on another track) and
+ignored. The event says what was, the channel what is. An event of a
+channel the player closed is ignored. An exception of a listener reaches
+the caller of `play()`: it is no error of the sound. Once the session is
+disposed every player is idle without a channel, nothing notifies and
+`player()` throws.
+
 **The backend** (for the packages, exported by
 `package:funi_audio/funi_audio_backend.dart`):
 
@@ -187,6 +199,7 @@ abstract interface class AudioChannel {
   Stream<AudioChannelEvent> get events; // loading, playing, paused,
                                         // ended, error, duration known
   Duration get position;
+  bool get isPlaying; // now, not the last event told
   Future<void> play();
   Future<void> pause();
   Future<void> seek(Duration position);
@@ -242,7 +255,10 @@ Drawing:
   `Container` bottom aligned (or centered, builder's call) whose height is
   the column's peak over the waveform's peak times `height`, a minimum of
   a few percent so silence still shows. A fixed `barCount` per size, not
-  from `LayoutBuilder` (an approximation in html, README).
+  from `LayoutBuilder` (an approximation in html, README). Built: centered,
+  each bar three elements in html (the `Expanded`, the `GestureDetector`
+  taking the tap over the whole height, the `Container` whose margin is
+  the gap and centers it).
 - **Colors**: theme roles only (played: `primary`; the rest:
   `outlineVariant`), the same in both renderers (design.md §4.7).
 - **Seek**: a tap on a bar seeks to the start of that bar (each bar a
@@ -288,7 +304,9 @@ stops).
 `audioBackend`: on the web the browser one (the same behavior as the html
 app, no plugin code); elsewhere one just_audio `AudioPlayer` per channel,
 `AudioSource.uri` or `AudioSource.asset`, its state, position and
-duration streams as channel events.
+duration streams as channel events. A failure (the load, a seek after it,
+the native play) is told once, the native player paused, nothing told
+after it.
 
 ## 8. Position updates
 
@@ -343,11 +361,11 @@ jaspr app, `main.client.dart.js` of `build/jaspr`, brotli with `brotli -c`):
 
 The difference is an upper bound of what funi_audio costs, not its price:
 the demo is a whole app (the feed, the track page, the router, the four
-previews as JSON text constants, parsed once at startup, the settings switch) against a
-counter. The player code itself is the browser backend, the session, the
-mini player, the waveform and the bar. The four mp3 files are assets, not
-part of the script. An app that does not import `funi_audio` pays
-nothing: the counter above does not.
+previews as JSON text constants, parsed once at startup, the settings
+switch) against a counter. The player code itself is the browser backend,
+the session, the mini player, the waveform and the bar. The four mp3 files
+are assets, not part of the script. An app that does not import
+`funi_audio` pays nothing: the counter above does not.
 
 The Flutter counter app, checked on the Mac (`flutter pub deps --no-dev -s
 compact` in `example/funi_counter_flutter_app`, then `flutter build macos

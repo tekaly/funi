@@ -1,5 +1,7 @@
 // The audio widgets drawn by the Flutter renderer, on the memory backend
 // (no plugin call): the scenarios funi_audio's jaspr tests check in html.
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:funi_audio/funi_audio.dart';
 import 'package:funi_audio/funi_audio_backend.dart';
@@ -53,6 +55,15 @@ Finder _bars([Finder? within]) {
   );
   return within == null ? bars : find.descendant(of: within, matching: bars);
 }
+
+/// The ink wells of the page (the buttons' included).
+final _inkWells = find.byType(m.InkWell);
+
+/// The Material surfaces of the page.
+final _materials = find.byType(m.Material);
+
+/// The strip of bars: an image for a screen reader.
+final _strip = find.bySemanticsLabel(RegExp('^Seek'));
 
 void main() {
   late MemoryAudioBackend backend;
@@ -220,6 +231,48 @@ void main() {
     expect(find.byTooltip('Pause Rain'), findsOneWidget);
     expect(session.playerOf('walk')!.state, AudioPlaybackState.paused);
     expect(session.playerOf('rain')!.state, AudioPlaybackState.playing);
+    await finish(tester);
+  });
+
+  testWidgets('the title of the row: a target 32 high above the strip', (
+    tester,
+  ) async {
+    await _pump(tester, session, AudioTrackRow(track: _track(), onTap: () {}));
+    final ink = tester.getRect(
+      find.ancestor(of: find.text('Morning walk'), matching: _inkWells),
+    );
+    final strip = tester.getRect(_strip);
+    expect(ink.height, greaterThanOrEqualTo(32));
+    // Right above the strip, not over it.
+    expect(ink.bottom, lessThanOrEqualTo(strip.top));
+    // The row: 4 high more than the 20 of the title, the 4 between and
+    // the 32 of the strip (no room for 32 above the strip otherwise).
+    expect(ink.top, 0);
+    expect(strip.bottom, 64);
+    await finish(tester);
+  });
+
+  testWidgets('the title of the bar: a target 32 high, the bar 64', (
+    tester,
+  ) async {
+    await _pump(tester, session, AudioPlayerBar(onOpen: (_) {}));
+    unawaited(session.player(_track()).play());
+    await _settle(tester);
+    final ink = tester.getRect(
+      find.ancestor(of: find.text('Morning walk'), matching: _inkWells),
+    );
+    expect(ink.height, greaterThanOrEqualTo(32));
+    expect(tester.getSize(find.bySemanticsLabel(RegExp('^Seek'))).height, 24);
+    expect(
+      tester
+          .getSize(
+            find
+                .ancestor(of: find.text('Morning walk'), matching: _materials)
+                .first,
+          )
+          .height,
+      64,
+    );
     await finish(tester);
   });
 

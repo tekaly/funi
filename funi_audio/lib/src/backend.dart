@@ -71,16 +71,31 @@ abstract interface class AudioChannel {
   /// Where the sound is.
   Duration get position;
 
+  /// Whether the sound is playing now, as opposed to the last event told:
+  /// a playing event handled after a pause is a stale one.
+  ///
+  /// False at once when [pause] or [close] is called, before any event
+  /// they cause, and false once closed. Whether a play waiting for the
+  /// sound counts is the backend's choice: the player reads it only after
+  /// a pause or the end.
+  bool get isPlaying;
+
   /// Starts the sound. A play before the sound is ready starts once it is.
   ///
   /// Called in the tap, at once after [AudioBackend.open]: the native play
   /// is called before any await (Safari refuses it otherwise). Throws an
   /// [AudioException] when refused, after an error event. A play cancelled
   /// by [pause] or [close] completes, with no error event.
+  ///
+  /// A refusal is told even when a [pause] follows the play at once: the
+  /// error event and the exception all the same.
   Future<void> play();
 
   /// Pauses the sound, and cancels a play waiting for the sound: that play
   /// completes, no error event, nothing thrown.
+  ///
+  /// A play already refused stays refused: a pause right after it does not
+  /// cancel its error event nor its exception.
   Future<void> pause();
 
   /// Moves to [position]. A seek before the sound is loaded is kept and

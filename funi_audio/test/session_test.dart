@@ -55,6 +55,53 @@ AudioWaveform _waveform(int seconds) => AudioWaveform(
   rmss: [Float32List(seconds)],
 );
 
+/// A backend whose channels tell only what the test makes them tell, even
+/// once closed (a late event).
+class _ScriptedBackend implements AudioBackend {
+  /// Every channel opened.
+  final channels = <_ScriptedChannel>[];
+
+  @override
+  _ScriptedChannel open(AudioSource source) {
+    final channel = _ScriptedChannel();
+    channels.add(channel);
+    return channel;
+  }
+}
+
+/// A channel of a [_ScriptedBackend]: its play, pause and seek tell nothing.
+class _ScriptedChannel implements AudioChannel {
+  final _controller = StreamController<AudioChannelEvent>.broadcast();
+
+  /// True once closed; [tell] still works.
+  var closed = false;
+
+  /// Tells an event of [kind].
+  void tell(AudioChannelEventKind kind) =>
+      _controller.add(AudioChannelEvent(kind));
+
+  @override
+  Stream<AudioChannelEvent> get events => _controller.stream;
+
+  @override
+  var position = Duration.zero;
+
+  @override
+  var isPlaying = false;
+
+  @override
+  Future<void> play() async {}
+
+  @override
+  Future<void> pause() async {}
+
+  @override
+  Future<void> seek(Duration position) async => this.position = position;
+
+  @override
+  Future<void> close() async => closed = true;
+}
+
 void main() {
   group('AudioSession', () {
     test('the backend: audioBackend by default', () {
@@ -478,6 +525,45 @@ void main() {
       });
     });
 
+    test('ended, then a playing of its channel: stale while the channel is '
+        'done, a start from 0 once it plays', () {
+      fakeAsync((async) {
+        final backend = MemoryAudioBackend(
+          durations: {_source('a'): const Duration(seconds: 2)},
+        );
+        final session = AudioSession(backend: backend);
+        final a = session.player(_track('a'));
+        final b = session.player(_track('b'));
+        unawaited(a.play());
+        async.elapse(Duration.zero);
+        backend.advance(const Duration(seconds: 2));
+        async.elapse(Duration.zero);
+        expect(a.state, AudioPlaybackState.ended);
+        // Another track played and paused since: the current one.
+        unawaited(b.play());
+        async.elapse(Duration.zero);
+        unawaited(b.pause());
+        async.elapse(Duration.zero);
+        expect(session.current.value, same(b));
+
+        final channel = backend.channels.first;
+        channel.tell(const AudioChannelEvent(AudioChannelEventKind.playing));
+        async.elapse(Duration.zero);
+        expect(a.state, AudioPlaybackState.ended);
+        expect(a.position, const Duration(seconds: 2));
+        expect(session.current.value, same(b));
+
+        // Started outside the app: from 0.
+        unawaited(channel.play());
+        async.elapse(Duration.zero);
+        expect(a.state, AudioPlaybackState.playing);
+        expect(a.position, Duration.zero);
+        expect(session.current.value, same(a));
+        expect(async.periodicTimerCount, 1);
+        session.dispose();
+      });
+    });
+
     test('ended, then a seek back: paused there, played from there', () {
       fakeAsync((async) {
         final backend = MemoryAudioBackend(
@@ -597,6 +683,232 @@ void main() {
       });
     });
 
+    test('seekFraction ignores a fraction not finite', () {
+      fakeAsync((async) {
+        final session = AudioSession(backend: MemoryAudioBackend());
+        final player = session.player(
+          _track('a', duration: const Duration(seconds: 10)),
+        );
+        unawaited(player.seek(const Duration(seconds: 4)));
+        for (final fraction in [
+          double.nan,
+          double.infinity,
+          double.negativeInfinity,
+        ]) {
+          Object? thrown;
+          unawaited(
+            player.seekFraction(fraction).catchError((Object error) {
+              thrown = error;
+            }),
+          );
+          async.flushMicrotasks();
+          expect(thrown, isNull, reason: '$fraction');
+          expect(
+            player.position,
+            const Duration(seconds: 4),
+            reason: '$fraction',
+          );
+        }
+        session.dispose();
+      });
+    });
+
+    test('a seek while a play waits for the sound: played from there', () {
+      fakeAsync((async) {
+        final backend = MemoryAudioBackend(readyDelay: _ms100);
+        final session = AudioSession(backend: backend);
+        final player = session.player(
+          _track('a', duration: const Duration(seconds: 10)),
+        );
+        unawaited(player.play());
+        unawaited(player.seek(const Duration(seconds: 4)));
+        expect(player.state, AudioPlaybackState.loading);
+        expect(player.position, const Duration(seconds: 4));
+        final channel = backend.channels.single;
+        expect(channel.position, const Duration(seconds: 4));
+
+        async.elapse(_ms100);
+        expect(player.state, AudioPlaybackState.playing);
+        expect(player.position, const Duration(seconds: 4));
+        backend.advance(const Duration(seconds: 1));
+        async.elapse(_ms250);
+        expect(player.position, const Duration(seconds: 5));
+        session.dispose();
+      });
+    });
+
+    test('a listener throwing in play: its error reaches the caller, the '
+        'sound plays', () {
+      fakeAsync((async) {
+        final backend = MemoryAudioBackend();
+        final session = AudioSession(backend: backend);
+        final other = session.player(_track('b'));
+        unawaited(other.play());
+        async.elapse(Duration.zero);
+        final player = session.player(_track('a'));
+        final failure = StateError('A listener failed');
+        var thrown = false;
+        player.addListener(() {
+          if (!thrown && player.state == AudioPlaybackState.loading) {
+            thrown = true;
+            throw failure;
+          }
+        });
+        Object? caught;
+        unawaited(
+          player.play().catchError((Object error) {
+            caught = error;
+          }),
+        );
+        async.elapse(Duration.zero);
+        expect(caught, same(failure));
+        expect(player.error, isNull);
+        expect(player.state, AudioPlaybackState.playing);
+        expect(backend.openChannels.last.playing, isTrue);
+        // The rule applied all the same.
+        expect(session.current.value, same(player));
+        expect(other.state, AudioPlaybackState.paused);
+        session.dispose();
+      });
+    });
+
+    test('a channel started from outside: playing, current, the others '
+        'paused', () {
+      fakeAsync((async) {
+        final backend = MemoryAudioBackend();
+        final session = AudioSession(backend: backend);
+        final a = session.player(_track('a'));
+        final b = session.player(_track('b'));
+        unawaited(a.play());
+        async.elapse(Duration.zero);
+        unawaited(a.pause());
+        async.elapse(Duration.zero);
+        unawaited(b.play());
+        async.elapse(Duration.zero);
+        expect(session.current.value, same(b));
+
+        // A control outside the app (the browser's, a media key) starts a.
+        unawaited(backend.channels.first.play());
+        async.elapse(Duration.zero);
+        expect(a.state, AudioPlaybackState.playing);
+        expect(session.current.value, same(a));
+        expect(b.state, AudioPlaybackState.paused);
+        expect(backend.channels.last.playing, isFalse);
+        // The ticker of a only.
+        expect(async.periodicTimerCount, 1);
+        backend.advance(const Duration(seconds: 1));
+        async.elapse(_ms250);
+        expect(a.position, const Duration(seconds: 1));
+        session.dispose();
+      });
+    });
+
+    test('a channel started from outside under mix: the others keep '
+        'playing', () {
+      fakeAsync((async) {
+        final backend = MemoryAudioBackend();
+        final session = AudioSession(backend: backend, policy: AudioPolicy.mix);
+        final a = session.player(_track('a'));
+        final b = session.player(_track('b'));
+        unawaited(a.play());
+        async.elapse(Duration.zero);
+        unawaited(a.pause());
+        async.elapse(Duration.zero);
+        unawaited(b.play());
+        async.elapse(Duration.zero);
+
+        unawaited(backend.channels.first.play());
+        async.elapse(Duration.zero);
+        expect(a.state, AudioPlaybackState.playing);
+        expect(session.current.value, same(a));
+        expect(b.state, AudioPlaybackState.playing);
+        expect(backend.channels.last.playing, isTrue);
+        expect(async.periodicTimerCount, 2);
+        session.dispose();
+      });
+    });
+
+    test('a pause in the turn of the play, the channel ready: never '
+        'playing', () {
+      fakeAsync((async) {
+        final backend = MemoryAudioBackend();
+        final session = AudioSession(backend: backend);
+        final player = session.player(_track('a'));
+        unawaited(player.play());
+        async.elapse(Duration.zero);
+        unawaited(player.pause());
+        async.elapse(Duration.zero);
+        final states = _states(player);
+
+        // The ready channel starts at once: its playing event comes after
+        // the pause.
+        unawaited(player.play());
+        unawaited(player.pause());
+        async.elapse(Duration.zero);
+        expect(states, [AudioPlaybackState.loading, AudioPlaybackState.paused]);
+        expect(backend.channels.single.playing, isFalse);
+        session.dispose();
+      });
+    });
+
+    test('a stale playing after our pause: the other track keeps playing', () {
+      fakeAsync((async) {
+        final backend = MemoryAudioBackend();
+        final session = AudioSession(backend: backend);
+        final a = session.player(_track('a'));
+        final b = session.player(_track('b'));
+        unawaited(a.play());
+        async.elapse(Duration.zero);
+        // The play of b pauses a.
+        unawaited(b.play());
+        async.elapse(Duration.zero);
+        expect(a.state, AudioPlaybackState.paused);
+        expect(b.state, AudioPlaybackState.playing);
+
+        // A playing of a queued before that pause (a browser task), told
+        // now: a's channel is paused.
+        backend.channels.first.tell(
+          const AudioChannelEvent(AudioChannelEventKind.playing),
+        );
+        async.elapse(Duration.zero);
+        expect(a.state, AudioPlaybackState.paused);
+        expect(b.state, AudioPlaybackState.playing);
+        expect(session.current.value, same(b));
+        expect(backend.channels.last.playing, isTrue);
+        expect(async.periodicTimerCount, 1);
+        session.dispose();
+      });
+    });
+
+    test('a late event of a channel the limit closed: ignored', () {
+      fakeAsync((async) {
+        final backend = _ScriptedBackend();
+        final session = AudioSession(backend: backend, maxOpenChannels: 1);
+        final a = session.player(_track('a'));
+        final b = session.player(_track('b'));
+        unawaited(a.play());
+        final first = backend.channels.single;
+        first.tell(AudioChannelEventKind.playing);
+        async.flushMicrotasks();
+        unawaited(a.pause());
+        async.flushMicrotasks();
+        expect(a.state, AudioPlaybackState.paused);
+
+        // Told in the turn its channel closes, and after.
+        first.tell(AudioChannelEventKind.playing);
+        unawaited(b.play());
+        expect(first.closed, isTrue);
+        first
+          ..tell(AudioChannelEventKind.ended)
+          ..tell(AudioChannelEventKind.error);
+        async.flushMicrotasks();
+        expect(a.state, AudioPlaybackState.paused);
+        expect(a.error, isNull);
+        expect(b.state, AudioPlaybackState.loading);
+        session.dispose();
+      });
+    });
+
     test('duration: the track\'s, its waveform\'s, then the channel\'s', () {
       fakeAsync((async) {
         final backend = MemoryAudioBackend(
@@ -657,6 +969,100 @@ void main() {
         unawaited(a.play());
         async.elapse(Duration.zero);
         expect(backend.openChannels, isEmpty);
+      });
+    });
+
+    test('after dispose: player() throws, each player idle without a '
+        'channel, nothing notified', () {
+      fakeAsync((async) {
+        final backend = MemoryAudioBackend(readyDelay: _ms100);
+        final session = AudioSession(backend: backend, policy: AudioPolicy.mix);
+        final a = session.player(_track('a'));
+        final b = session.player(_track('b'));
+        unawaited(a.play());
+        async.elapse(_ms100);
+        unawaited(b.play());
+        expect(a.state, AudioPlaybackState.playing);
+        expect(b.state, AudioPlaybackState.loading);
+        var notified = 0;
+        a.addListener(() => notified++);
+        b.addListener(() => notified++);
+
+        session.dispose();
+        expect(notified, 0);
+        for (final player in [a, b]) {
+          expect(player.state, AudioPlaybackState.idle);
+          expect(player.isActive, isFalse);
+        }
+        expect(backend.openChannels, isEmpty);
+        expect(async.periodicTimerCount, 0);
+        expect(() => session.player(_track('a')), throwsStateError);
+        expect(() => session.player(_track('c')), throwsStateError);
+
+        backend.advance(const Duration(seconds: 1));
+        async.elapse(const Duration(seconds: 1));
+        expect(notified, 0);
+        expect(a.state, AudioPlaybackState.idle);
+        expect(b.state, AudioPlaybackState.idle);
+      });
+    });
+
+    test('dispose while a play is pending: idle, nothing plays', () {
+      fakeAsync((async) {
+        final backend = MemoryAudioBackend(readyDelay: _ms100);
+        final session = AudioSession(backend: backend);
+        final player = session.player(_track('a'));
+        var completed = false;
+        Object? thrown;
+        unawaited(
+          player.play().then(
+            (_) => completed = true,
+            onError: (Object error) => thrown = error,
+          ),
+        );
+        expect(player.state, AudioPlaybackState.loading);
+        var notified = 0;
+        player.addListener(() => notified++);
+
+        session.dispose();
+        async.elapse(const Duration(milliseconds: 200));
+        expect(completed, isTrue);
+        expect(thrown, isNull);
+        expect(player.state, AudioPlaybackState.idle);
+        expect(player.error, isNull);
+        expect(notified, 0);
+        final channel = backend.channels.single;
+        expect(channel.closed, isTrue);
+        expect(channel.playing, isFalse);
+      });
+    });
+
+    test('a player disposed by the app: its sound stops, nothing notified '
+        'after', () {
+      fakeAsync((async) {
+        final backend = MemoryAudioBackend();
+        final session = AudioSession(backend: backend);
+        final player = session.player(_track('a'));
+        unawaited(player.play());
+        async.elapse(Duration.zero);
+        expect(async.periodicTimerCount, 1);
+        var notified = 0;
+        player.addListener(() => notified++);
+
+        player.dispose();
+        expect(backend.openChannels, isEmpty);
+        expect(async.periodicTimerCount, 0);
+        expect(player.isActive, isFalse);
+        expect(notified, 0);
+        backend.advance(const Duration(seconds: 1));
+        async.elapse(const Duration(seconds: 1));
+        expect(notified, 0);
+        // A play does nothing; the session disposes it again: nothing.
+        unawaited(player.play());
+        async.elapse(Duration.zero);
+        expect(backend.openChannels, isEmpty);
+        session.dispose();
+        expect(notified, 0);
       });
     });
   });

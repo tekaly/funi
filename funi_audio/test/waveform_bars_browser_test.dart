@@ -67,10 +67,12 @@ List<web.HTMLElement> get _bars => [
       element,
 ];
 
-/// How the page writes the primary color of the theme.
+/// How the page writes the primary color of the theme of the app.
 String get _primary {
+  final primary = funi.ThemeData().colorScheme.primary;
   final probe = web.document.createElement('div') as web.HTMLElement;
-  probe.style.backgroundColor = '#65558f';
+  probe.style.backgroundColor =
+      '#${(primary.toARGB32() & 0xffffff).toRadixString(16).padLeft(6, '0')}';
   return probe.style.backgroundColor;
 }
 
@@ -183,6 +185,29 @@ void main() {
     _click(rect.left + 150, y);
     await _settle();
     expect(player.position, greaterThan(Duration.zero));
+  });
+
+  testClient('each bar: its tap box the height of the strip, the bar in its '
+      'middle, the gap beside it', (tester) async {
+    pump(tester, draggable: false);
+    await _settle();
+    final strip = _strip.getBoundingClientRect();
+    expect(strip.height, closeTo(32, 0.05));
+    final bar = _bars[40];
+    final box = bar.parentElement!.getBoundingClientRect();
+    final rect = bar.getBoundingClientRect();
+    expect(box.top, closeTo(strip.top, 0.05));
+    expect(box.height, closeTo(32, 0.05));
+    // No waveform: the minimum, 6% of the strip.
+    expect(rect.height, closeTo(1.92, 0.05));
+    expect(rect.top - box.top, closeTo(box.bottom - rect.bottom, 0.05));
+    expect(box.width - rect.width, closeTo(1, 0.05));
+    expect(rect.left - box.left, closeTo(0.5, 0.05));
+
+    // A click at the top of the box, far above the bar: a tap on it.
+    _click(box.left + box.width / 2, box.top + 1);
+    await _settle();
+    expect(player.position, const Duration(microseconds: 40 * 30000000 ~/ 64));
   });
 
   testClient('not draggable: no funi-pan class, a tap still seeks', (

@@ -1,8 +1,8 @@
 import 'package:funi_ui/funi_ui_material.dart';
 
 import '../source.dart';
-import 'latest_track.dart';
 import 'play_button.dart';
+import 'player_track.dart';
 import 'time_text.dart';
 import 'waveform_bars.dart';
 
@@ -23,7 +23,7 @@ class AudioTrackCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        LatestTrackBuilder(
+        PlayerTrackBuilder(
           track: track,
           builder: (context, latest) {
             final artwork = latest.artworkUrl;

@@ -84,11 +84,13 @@ class _JustAudioChannel implements AudioChannel {
       return;
     }
     final initialPosition = _pendingSeek;
+    var loaded = false;
     try {
       final duration = await _player.setAudioSource(
         _justAudioSource(source),
         initialPosition: initialPosition,
       );
+      loaded = true;
       if (_closed) {
         return;
       }
@@ -120,13 +122,20 @@ class _JustAudioChannel implements AudioChannel {
         _startPlaying();
       }
     } on Object catch (error) {
-      // Closed meanwhile: the interrupted load is no failure.
+      // A seek failed after the load: the position is the player's again.
+      // A failed load keeps the seek asked: the player knows no position
+      // then. A load the close interrupted is no failure: _fail tells
+      // nothing once closed.
+      if (loaded) {
+        _pendingSeek = null;
+      }
       _fail(error);
     }
   }
 
   void _onState(ja.PlayerState state) {
-    if (_closed || !_ready) {
+    // Nothing told after an error: the channel cannot play any more.
+    if (_closed || !_ready || _failure != null) {
       return;
     }
     switch (state.processingState) {
@@ -159,12 +168,18 @@ class _JustAudioChannel implements AudioChannel {
 
   /// The duration may come after the sound is ready (a stream): told then.
   void _onDuration(Duration? duration) {
-    if (_ready && duration != null && duration != _readyDuration) {
+    if (_ready &&
+        _failure == null &&
+        duration != null &&
+        duration != _readyDuration) {
       _readyDuration = duration;
       _emit(AudioChannelEvent(AudioChannelEventKind.ready, duration: duration));
     }
   }
 
+  /// In error for good: told once, the native player paused (a play that
+  /// failed leaves just_audio playing), a play then throws. The player is
+  /// freed by [close] only.
   void _fail(Object error) {
     if (_closed || _failure != null) {
       return;
@@ -172,6 +187,7 @@ class _JustAudioChannel implements AudioChannel {
     final failure = _failure = AudioException('The sound cannot play: $error');
     _wantsPlay = false;
     _emit(AudioChannelEvent(AudioChannelEventKind.error, error: failure));
+    unawaited(_player.pause().then<void>((_) {}, onError: (Object _) {}));
   }
 
   /// Calls just_audio's play, never awaited to its end: its future
@@ -194,6 +210,13 @@ class _JustAudioChannel implements AudioChannel {
 
   @override
   Duration get position => _closedPosition ?? _pendingSeek ?? _player.position;
+
+  /// just_audio's playing, not at the end: it keeps playing true there.
+  @override
+  bool get isPlaying =>
+      !_closed &&
+      _player.playing &&
+      _player.processingState != ja.ProcessingState.completed;
 
   /// Starts the sound, once it is ready if it is not yet. A sound that
   /// cannot load tells it by an error event, a play asked after that

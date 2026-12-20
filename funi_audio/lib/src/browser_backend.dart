@@ -154,6 +154,10 @@ class BrowserAudioChannel implements AudioChannel {
   Duration get position =>
       _closedPosition ?? _pendingSeek ?? _duration(element.currentTime);
 
+  /// The element's: not paused, not ended. A play waiting for data counts.
+  @override
+  bool get isPlaying => !_closed && !element.paused && !element.ended;
+
   /// Calls the element's play at once (a play in a tap stays one), even
   /// before the sound is ready: the browser starts it once it is.
   ///

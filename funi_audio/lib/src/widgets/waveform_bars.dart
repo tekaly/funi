@@ -162,21 +162,18 @@ class _AudioWaveformBarsState extends State<AudioWaveformBars> {
                 Expanded(
                   child: GestureDetector(
                     onTap: () => _tapped(player, i),
-                    // The whole height of the strip takes the tap, not
-                    // only the bar.
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: widget.gap / 2),
-                      child: SizedBox(
-                        height: widget.height,
-                        child: Align(
-                          child: Container(
-                            height: widget.height * heights[i],
-                            color: i < played
-                                ? scheme.primary
-                                : scheme.outlineVariant,
-                          ),
-                        ),
+                    // One element in html: its margin is the gap and
+                    // centers it, so the box taking the tap is the whole
+                    // height of the strip, not only the bar.
+                    child: Container(
+                      margin: EdgeInsets.symmetric(
+                        horizontal: widget.gap / 2,
+                        vertical: widget.height * (1 - heights[i]) / 2,
                       ),
+                      height: widget.height * heights[i],
+                      color: i < played
+                          ? scheme.primary
+                          : scheme.outlineVariant,
                     ),
                   ),
                 ),

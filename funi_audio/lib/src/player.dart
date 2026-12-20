@@ -26,8 +26,8 @@ enum AudioPlaybackState {
 /// it. Given by [AudioSession.player], never created directly.
 ///
 /// An app never calls [dispose]: the session does, when it is disposed
-/// ([AudioSession.dispose]). An app that disposes a player stops every view
-/// of the track.
+/// ([AudioSession.dispose]). If an app calls it anyway, the track stops and
+/// its views stop updating.
 class AudioTrackPlayer extends ChangeNotifier {
   AudioTrackPlayer._(this._session, this._track);
 
@@ -98,7 +98,8 @@ class AudioTrackPlayer extends ChangeNotifier {
   /// The channel opens at the first play and its play is called at once,
   /// nothing awaited before: a play in a tap stays one (Safari refuses it
   /// otherwise). A play refused puts the player in error; the future
-  /// completes all the same.
+  /// completes all the same. An exception of a listener is no error of the
+  /// sound: the future completes with it.
   Future<void> play() async {
     if (_disposed || _session._disposed || isActive) {
       return;
@@ -106,8 +107,15 @@ class AudioTrackPlayer extends ChangeNotifier {
     final request = ++_request;
     _lastPlayed = _session._nextPlay();
     var channel = _channel;
+    if (channel == null) {
+      // The players whose channel closes notify: outside the try below.
+      _session._makeRoom(this);
+    }
+    // Only the calls of the backend and the channel: their failure is the
+    // sound's, a listener's is not.
+    Future<void>? seeking;
+    final Future<void> playing;
     try {
-      Future<void>? seeking;
       if (_state == AudioPlaybackState.ended) {
         _position = Duration.zero;
         if (channel != null) {
@@ -120,15 +128,32 @@ class AudioTrackPlayer extends ChangeNotifier {
           seeking = channel.seek(_position);
         }
       }
-      final playing = channel.play();
-      _error = null;
-      _set(state: AudioPlaybackState.loading);
-      _session._started(this);
-      await Future.wait([?seeking, playing]);
+      playing = channel.play();
     } on Object catch (error) {
-      if (request == _request && identical(channel, _channel)) {
-        _fail(error);
-      }
+      seeking?.ignore();
+      _failPlay(request, channel, error);
+      return;
+    }
+    // Handled even when a listener throws below.
+    final played = Future.wait([?seeking, playing]).then<void>(
+      (_) {},
+      onError: (Object error) => _failPlay(request, channel, error),
+    );
+    _error = null;
+    try {
+      _set(state: AudioPlaybackState.loading);
+    } finally {
+      // The rule applies even when a listener throws.
+      _session._started(this);
+    }
+    await played;
+  }
+
+  /// The play of [request] on [channel] failed: in error, unless a play or
+  /// a pause came since or the channel changed.
+  void _failPlay(int request, AudioChannel? channel, Object error) {
+    if (request == _request && identical(channel, _channel)) {
+      _fail(error);
     }
   }
 
@@ -195,10 +220,11 @@ class AudioTrackPlayer extends ChangeNotifier {
   }
 
   /// Moves to [fraction] of the duration (0 to 1, a tap on a waveform);
-  /// nothing while the duration is unknown.
+  /// nothing while the duration is unknown, nor for a fraction not finite
+  /// (NaN, infinity).
   Future<void> seekFraction(double fraction) async {
     final duration = this.duration;
-    if (duration == null) {
+    if (duration == null || !fraction.isFinite) {
       return;
     }
     await seek(duration * fraction.clamp(0, 1));
@@ -207,7 +233,7 @@ class AudioTrackPlayer extends ChangeNotifier {
   /// Opens the channel and listens to it at once: its events are not
   /// replayed.
   AudioChannel _open() {
-    final channel = _channel = _session._open(this);
+    final channel = _channel = _session.backend.open(_track.source);
     _events = channel.events.listen(
       (event) {
         if (identical(channel, _channel)) {
@@ -237,7 +263,14 @@ class AudioTrackPlayer extends ChangeNotifier {
           notifyListeners();
         }
       case AudioChannelEventKind.playing:
-        _set(state: AudioPlaybackState.playing, position: channel.position);
+        // Not asked: a start outside the app if the sound plays now, else
+        // a stale one (told before a pause of the player, handled after
+        // it). The event says what was, the channel what is.
+        if (isActive) {
+          _set(state: AudioPlaybackState.playing, position: channel.position);
+        } else if (channel.isPlaying) {
+          _startedOutside(channel);
+        }
       case AudioChannelEventKind.paused:
         _set(
           state: isActive ? AudioPlaybackState.paused : null,
@@ -247,6 +280,20 @@ class AudioTrackPlayer extends ChangeNotifier {
         _set(state: AudioPlaybackState.ended, position: channel.position);
       case AudioChannelEventKind.error:
         _fail(event.error ?? AudioException('The sound cannot play'));
+    }
+  }
+
+  /// [channel] plays while the player did not ask (a control outside the
+  /// app, a media key): a start all the same, as [play] without its call.
+  void _startedOutside(AudioChannel channel) {
+    _request++;
+    _lastPlayed = _session._nextPlay();
+    _error = null;
+    try {
+      _set(state: AudioPlaybackState.playing, position: channel.position);
+    } finally {
+      // The rule applies even when a listener throws.
+      _session._started(this);
     }
   }
 
@@ -379,10 +426,23 @@ class AudioTrackPlayer extends ChangeNotifier {
     }
   }
 
-  void _dispose() {
+  /// Stops the track for good: its channel closed, idle, nothing notified
+  /// after; a play then does nothing.
+  ///
+  /// An app never calls it: the session does, when it is disposed
+  /// ([AudioSession.dispose]). If an app calls it anyway, the track stops
+  /// and its views stop updating.
+  @override
+  void dispose() {
+    if (_disposed) {
+      return;
+    }
     _disposed = true;
+    _request++;
     _closeChannel();
-    dispose();
+    _error = null;
+    _state = AudioPlaybackState.idle;
+    super.dispose();
   }
 }
 

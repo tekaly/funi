@@ -75,6 +75,13 @@ void pumpUnderScope(
   );
 }
 
+/// Lets a play started by a press reach the backend.
+Future<void> settle(ComponentTester tester) async {
+  await tester.pump();
+  await Future<void>.delayed(Duration.zero);
+  await tester.pump();
+}
+
 /// The roles of the theme of the app.
 final testScheme = funi.ThemeData().colorScheme;
 

@@ -5,7 +5,8 @@
 /// Each mp3 of `playlr_asset_example` is decoded to WAV by ffmpeg (on the
 /// path), read by `audioWaveformFromWav`, summed up by `preview()`.
 ///
-/// `dart run tool/gen_waveforms.dart`
+/// `dart run tool/gen_waveforms.dart`: the file is written in the package,
+/// whatever the current folder.
 library;
 
 import 'dart:io';
@@ -22,14 +23,26 @@ const ids = [
   'soundhelix_song_30s',
 ];
 
-/// The generated file.
-const output = 'lib/src/waveforms.g.dart';
+/// The generated file, in `lib/` of the package.
+const output = 'src/waveforms.g.dart';
 
 Future<void> main(List<String> arguments) async {
   if (arguments.isNotEmpty) {
     stderr.writeln('Unknown arguments: ${arguments.join(' ')}');
     exit(64);
   }
+  // In the package, wherever the command runs from.
+  final lib = await Isolate.resolvePackageUri(
+    Uri.parse('package:funi_audio_demo/'),
+  );
+  if (lib == null || lib.scheme != 'file') {
+    stderr.writeln(
+      'package:funi_audio_demo not found: run `dart pub get` in '
+      'example/funi_audio_demo first',
+    );
+    exit(66);
+  }
+  final file = File.fromUri(lib.resolve(output));
   final ffmpeg = whichSync('ffmpeg');
   if (ffmpeg == null) {
     stderr.writeln('ffmpeg not found on the path');
@@ -78,6 +91,6 @@ Future<void> main(List<String> arguments) async {
     ..writeln('const demoWaveformJson = <String, String>{');
   json.forEach((id, text) => buffer.writeln("  '$id': r'$text',"));
   buffer.writeln('};');
-  File(output).writeAsStringSync(buffer.toString());
-  stdout.writeln(output);
+  file.writeAsStringSync(buffer.toString());
+  stdout.writeln(file.path);
 }

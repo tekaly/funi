@@ -1,8 +1,8 @@
 import 'package:funi_ui/funi_ui_material.dart';
 
 import '../source.dart';
-import 'latest_track.dart';
 import 'play_button.dart';
+import 'player_track.dart';
 import 'time_text.dart';
 import 'waveform_bars.dart';
 
@@ -23,8 +23,10 @@ class AudioTrackRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    // No padding above: the title's own padding makes its target 32 high
+    // ([audioTitlePadding]), right above the strip.
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.only(bottom: 4),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -38,17 +40,20 @@ class AudioTrackRow extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: LatestTrackBuilder(
+                      child: PlayerTrackBuilder(
                         track: track,
                         builder: (context, latest) {
                           final artist = latest.artist;
-                          final title = Text(
-                            artist == null
-                                ? latest.title
-                                : '${latest.title} · $artist',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodyMedium,
+                          final title = Padding(
+                            padding: audioTitlePadding,
+                            child: Text(
+                              artist == null
+                                  ? latest.title
+                                  : '${latest.title} · $artist',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodyMedium,
+                            ),
                           );
                           if (onTap == null) {
                             return title;
@@ -67,7 +72,6 @@ class AudioTrackRow extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 4),
                 AudioWaveformBars(
                   track: track,
                   height: 32,

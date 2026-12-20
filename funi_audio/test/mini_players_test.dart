@@ -22,12 +22,40 @@ List<String?> _labels() => [
 Finder _inkOf(String text) =>
     find.ancestor(of: find.text(text), matching: withClass('funi-ink'));
 
-/// Lets a play started by a press reach the backend.
-Future<void> _settle(ComponentTester tester) async {
-  await tester.pump();
-  await Future<void>.delayed(Duration.zero);
-  await tester.pump();
+/// The box around the text [text] padding it to a target 32 high (a line
+/// of 20).
+Finder _paddedOf(String text) => find.ancestor(
+  of: find.text(text),
+  matching: find.byComponentPredicate(
+    (component) =>
+        component is DomComponent &&
+        component.styles?.properties['padding'] == '6px 0px 6px 0px',
+  ),
+);
+
+/// Expects [artwork], the only one, 96 wide and high, in a box clipping
+/// its corners at 8.
+void _expectArtworkBox(Finder artwork) {
+  final styles = domOf(artwork.evaluate().single).styles!.properties;
+  expect(styles['width'], '96px');
+  expect(styles['height'], '96px');
+  final clip = find.ancestor(of: artwork, matching: withClass('funi-clip'));
+  expect(clip, findsOneComponent);
+  expect(
+    domOf(clip.evaluate().single).styles?.properties['border-radius'],
+    '8px',
+  );
 }
+
+/// The `min-width` and `min-height` of each button, in the order of the
+/// page.
+List<(String?, String?)> _buttonSizes() => [
+  for (final button in buttons())
+    (
+      button.styles?.properties['min-width'],
+      button.styles?.properties['min-height'],
+    ),
+];
 
 void main() {
   late MemoryAudioBackend backend;
@@ -63,6 +91,15 @@ void main() {
       // A feed scrolls under a finger: the strip takes no drag.
       expect(withClass('funi-pan'), findsNothing);
 
+      // The target of the tap: the title and its padding, 32 high.
+      expect(
+        find.descendant(
+          of: _inkOf('Morning walk · Some Artist'),
+          matching: _paddedOf('Morning walk · Some Artist'),
+        ),
+        findsOneComponent,
+      );
+
       expect(taps, 0);
       await tester.click(_inkOf('Morning walk · Some Artist'));
       await tester.pump();
@@ -71,10 +108,34 @@ void main() {
       expect(session.playerOf('walk')!.state, AudioPlaybackState.idle);
     });
 
+    testComponents("a press on the row's button plays, opens nothing", (
+      tester,
+    ) async {
+      var taps = 0;
+      pumpUnderScope(
+        tester,
+        session,
+        AudioTrackRow(track: testTrack(), onTap: () => taps++),
+      );
+      await tester.pump();
+      await press(tester);
+      await settle(tester);
+      expect(session.playerOf('walk')!.state, AudioPlaybackState.playing);
+      expect(taps, 0);
+    });
+
     testComponents('without an artist: the title alone', (tester) async {
       pumpUnderScope(tester, session, AudioTrackRow(track: testTrack()));
       await tester.pump();
       expect(find.text('Morning walk'), findsOneComponent);
+    });
+
+    testComponents('without onTap: no ink, the same padding', (tester) async {
+      pumpUnderScope(tester, session, AudioTrackRow(track: testTrack()));
+      await tester.pump();
+      expect(_inkOf('Morning walk'), findsNothing);
+      expect(withClass('funi-ink'), findsNothing);
+      expect(_paddedOf('Morning walk'), findsOneComponent);
     });
 
     // Two views hold two tracks of one id: the first given keeps its
@@ -96,9 +157,7 @@ void main() {
           session,
           funi.Column(children: rowFirst ? [row, card] : [card, row]),
         );
-        await tester.pump();
-        await Future<void>.delayed(Duration.zero);
-        await tester.pump();
+        await settle(tester);
         final title = rowFirst ? 'Old title' : 'Morning walk';
         expect(session.playerOf('walk')!.track.title, title);
         // The artist and the waveform are filled in, in both views.
@@ -139,15 +198,14 @@ void main() {
         ),
         findsNothing,
       );
-      expect(
-        find.byComponentPredicate(
-          (component) =>
-              component is DomComponent &&
-              component.styles?.properties['background-color'] ==
-                  hexOf(testScheme.surfaceContainerHighest),
-        ),
-        findsOneComponent,
+      final placeholder = find.byComponentPredicate(
+        (component) =>
+            component is DomComponent &&
+            component.styles?.properties['background-color'] ==
+                hexOf(testScheme.surfaceContainerHighest),
       );
+      expect(placeholder, findsOneComponent);
+      _expectArtworkBox(placeholder);
       // Position left, duration right.
       expect(find.text('0:00'), findsOneComponent);
       expect(find.text('0:30'), findsOneComponent);
@@ -173,16 +231,39 @@ void main() {
         ),
       );
       await tester.pump();
-      final images = find
-          .byComponentPredicate(
-            (component) => component is DomComponent && component.tag == 'img',
-          )
-          .evaluate();
+      final image = find.byComponentPredicate(
+        (component) => component is DomComponent && component.tag == 'img',
+      );
+      final images = image.evaluate();
       expect(images, hasLength(1));
       expect(
         domOf(images.single).attributes?['src'],
         'https://example.com/cover.jpg',
       );
+      _expectArtworkBox(image);
+    });
+
+    testComponents('the button sizes: the row 40, the card 56, the bar 40', (
+      tester,
+    ) async {
+      pumpUnderScope(
+        tester,
+        session,
+        funi.Column(
+          children: [
+            AudioTrackRow(track: testTrack()),
+            AudioTrackCard(track: testTrack()),
+            const AudioPlayerBar(),
+          ],
+        ),
+      );
+      unawaited(session.player(testTrack()).play());
+      await settle(tester);
+      expect(_buttonSizes(), [
+        ('40px', '40px'),
+        ('56px', '56px'),
+        ('40px', '40px'),
+      ]);
     });
   });
 
@@ -201,7 +282,7 @@ void main() {
 
       final track = testTrack(waveform: testWaveform({0: 0.5}));
       unawaited(session.player(track).play());
-      await _settle(tester);
+      await settle(tester);
       expect(_labels(), ['Pause Morning walk']);
       expect(find.text('Morning walk'), findsOneComponent);
       // The position alone.
@@ -213,20 +294,41 @@ void main() {
       expect(bars[0]['height'], '24px');
       expect(withClass('funi-pan'), findsOneComponent);
 
+      // The target of the tap: the title and its padding, 32 high.
+      expect(
+        find.descendant(
+          of: _inkOf('Morning walk'),
+          matching: _paddedOf('Morning walk'),
+        ),
+        findsOneComponent,
+      );
+
       expect(opened, isEmpty);
       await tester.click(_inkOf('Morning walk'));
       await tester.pump();
       expect(opened, ['walk']);
     });
 
+    testComponents('without onOpen: no ink on the title, the same padding', (
+      tester,
+    ) async {
+      pumpUnderScope(tester, session, const AudioPlayerBar());
+      unawaited(session.player(testTrack()).play());
+      await settle(tester);
+      expect(find.text('Morning walk'), findsOneComponent);
+      expect(_inkOf('Morning walk'), findsNothing);
+      expect(withClass('funi-ink'), findsNothing);
+      expect(_paddedOf('Morning walk'), findsOneComponent);
+    });
+
     testComponents('the bar follows the track started last', (tester) async {
       pumpUnderScope(tester, session, const AudioPlayerBar());
       await tester.pump();
       unawaited(session.player(testTrack()).play());
-      await _settle(tester);
+      await settle(tester);
       expect(find.text('Morning walk'), findsOneComponent);
       unawaited(session.player(testTrack(id: 'rain', title: 'Rain')).play());
-      await _settle(tester);
+      await settle(tester);
       expect(find.text('Rain'), findsOneComponent);
       expect(find.text('Morning walk'), findsNothing);
       expect(_labels(), ['Pause Rain']);
@@ -252,12 +354,12 @@ void main() {
       expect(_labels(), ['Play Morning walk']);
 
       await press(tester);
-      await _settle(tester);
+      await settle(tester);
       expect(_labels(), ['Pause Morning walk', 'Pause Morning walk']);
 
       // Pause from the bar.
       await press(tester, buttons()[1]);
-      await _settle(tester);
+      await settle(tester);
       expect(_labels(), ['Play Morning walk', 'Play Morning walk']);
 
       // Both rebuilt with new tracks of the same id: still one player.
@@ -272,12 +374,12 @@ void main() {
           ],
         ),
       );
-      await _settle(tester);
+      await settle(tester);
       expect(session.playerOf('walk'), same(player));
       expect(session.current.value, same(player));
       expect(_labels(), ['Play Morning walk', 'Play Morning walk']);
       await press(tester, buttons()[0]);
-      await _settle(tester);
+      await settle(tester);
       expect(_labels(), ['Pause Morning walk', 'Pause Morning walk']);
       expect(backend.channels, hasLength(1));
     });
@@ -300,11 +402,11 @@ void main() {
       expect(_labels(), ['Play Morning walk', 'Play Rain']);
 
       await press(tester, buttons()[0]);
-      await _settle(tester);
+      await settle(tester);
       expect(_labels(), ['Pause Morning walk', 'Play Rain']);
 
       await press(tester, buttons()[1]);
-      await _settle(tester);
+      await settle(tester);
       expect(_labels(), ['Play Morning walk', 'Pause Rain']);
       expect(session.playerOf('walk')!.state, AudioPlaybackState.paused);
       expect(session.playerOf('rain')!.state, AudioPlaybackState.playing);

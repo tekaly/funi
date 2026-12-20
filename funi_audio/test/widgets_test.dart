@@ -7,11 +7,31 @@ import 'dart:async';
 
 import 'package:funi_audio/funi_audio.dart';
 import 'package:funi_audio/funi_audio_backend.dart';
+import 'package:funi_audio/src/widgets/player_track.dart';
 import 'package:funi_ui/funi_ui_material.dart' as funi;
 import 'package:jaspr/jaspr.dart' show DomComponent;
 import 'package:jaspr_test/jaspr_test.dart';
 
 import 'src/audio_test_helpers.dart';
+
+/// The [tag] elements in [button] whose [property] (a style, or an
+/// attribute) is [color].
+Finder _paintedIn(
+  DomComponent button,
+  String tag,
+  String property,
+  funi.Color color,
+) => find.descendant(
+  of: find.byComponentPredicate((c) => c == button),
+  matching: find.byComponentPredicate(
+    (component) =>
+        component is DomComponent &&
+        component.tag == tag &&
+        (component.styles?.properties[property] ??
+                component.attributes?[property]) ==
+            hexOf(color),
+  ),
+);
 
 void main() {
   late MemoryAudioBackend backend;
@@ -28,13 +48,20 @@ void main() {
       await tester.pump();
       expect(playButton()!.attributes?['aria-label'], 'Play Morning walk');
       expect(playButton()!.attributes?['title'], 'Play Morning walk');
+      // The glyph in the color on the primary button.
+      expect(
+        _paintedIn(playButton()!, 'path', 'fill', testScheme.onPrimary),
+        findsOneComponent,
+      );
 
       await press(tester);
-      await tester.pump();
-      await Future<void>.delayed(Duration.zero);
-      await tester.pump();
+      await settle(tester);
       expect(session.playerOf('walk')!.state, AudioPlaybackState.playing);
       expect(playButton()!.attributes?['aria-label'], 'Pause Morning walk');
+      expect(
+        _paintedIn(playButton()!, 'path', 'fill', testScheme.onPrimary),
+        findsOneComponent,
+      );
 
       await press(tester);
       await tester.pump();
@@ -59,6 +86,11 @@ void main() {
       expect(playButton()!.attributes?['aria-label'], 'Pause Morning walk');
       expect(withClass('funi-vector-shape'), findsNothing);
       expect(withClass('funi-progress'), findsOneComponent);
+      // The ring in the color on the primary button.
+      expect(
+        _paintedIn(playButton()!, 'circle', 'stroke', testScheme.onPrimary),
+        findsOneComponent,
+      );
     });
 
     testComponents("on error: Can't play, a press retries", (tester) async {
@@ -66,38 +98,27 @@ void main() {
       pumpUnderScope(tester, session, AudioPlayButton(track: testTrack()));
       await tester.pump();
       await press(tester);
-      await Future<void>.delayed(Duration.zero);
-      await tester.pump();
+      await settle(tester);
       final player = session.playerOf('walk')!;
       expect(player.state, AudioPlaybackState.error);
       expect(
         playButton()!.attributes?['aria-label'],
         "Can't play Morning walk",
       );
-      final button = playButton();
+      final button = playButton()!;
       expect(
-        button!.styles?.properties['--funi-bg'],
+        button.styles?.properties['--funi-bg'],
         hexOf(testScheme.errorContainer),
       );
       expect(
-        find.descendant(
-          of: find.byComponentPredicate((c) => c == button),
-          matching: find.byComponentPredicate(
-            (component) =>
-                component is DomComponent &&
-                component.tag == 'path' &&
-                component.styles?.properties['fill'] ==
-                    hexOf(testScheme.onErrorContainer),
-          ),
-        ),
+        _paintedIn(button, 'path', 'fill', testScheme.onErrorContainer),
         findsOneComponent,
       );
 
       // The next press plays.
       backend.refusePlay = false;
       await press(tester);
-      await Future<void>.delayed(Duration.zero);
-      await tester.pump();
+      await settle(tester);
       expect(player.state, AudioPlaybackState.playing);
       expect(playButton()!.attributes?['aria-label'], 'Pause Morning walk');
     });
@@ -181,6 +202,53 @@ void main() {
       expect(bars[32]['background-color'], rest);
     });
 
+    testComponents('each bar: its tap box and the bar, nothing between', (
+      tester,
+    ) async {
+      pumpUnderScope(
+        tester,
+        session,
+        AudioWaveformBars(
+          track: testTrack(waveform: testWaveform({0: 0.5})),
+          height: 50,
+          barCount: 30,
+          gap: 2,
+        ),
+      );
+      await tester.pump();
+      final cells = cellsOf();
+      expect(cells, hasLength(30));
+      for (final cell in cells) {
+        final elements = find
+            .descendant(
+              of: find.byComponentPredicate((c) => c == cell.component),
+              matching: find.byComponentPredicate(
+                (component) => component is DomComponent,
+              ),
+            )
+            .evaluate()
+            .map(domOf)
+            .toList();
+        expect(elements, hasLength(2));
+      }
+      // The bar: centered in the height of the strip, the gap around it.
+      final quiet = find
+          .descendant(
+            of: find.byComponentPredicate((c) => c == cells[1].component),
+            matching: find.byComponentPredicate(
+              (component) =>
+                  component is DomComponent &&
+                  component.styles?.properties['background-color'] != null,
+            ),
+          )
+          .evaluate()
+          .map(domOf)
+          .single;
+      expect(quiet.styles!.properties['height'], '3px');
+      expect(quiet.styles!.properties['margin'], '23.5px 1px 23.5px 1px');
+      expect(barsOf()[0]['margin'], '0px 1px 0px 1px');
+    });
+
     testComponents('a tap on bar 16 seeks to 7.5 s', (tester) async {
       pumpUnderScope(tester, session, AudioWaveformBars(track: testTrack()));
       await tester.pump();
@@ -216,31 +284,62 @@ void main() {
       expect(find.text('0:00'), findsOneComponent);
     });
 
-    testComponents('not draggable: no pan class', (tester) async {
+    testComponents('draggable by default: a pan class', (tester) async {
       pumpUnderScope(tester, session, AudioWaveformBars(track: testTrack()));
       await tester.pump();
-      expect(
-        find.byComponentPredicate(
-          (component) =>
-              component is DomComponent &&
-              (component.classes ?? '').contains('funi-pan'),
-        ),
-        findsOneComponent,
-      );
+      expect(withClass('funi-pan'), findsOneComponent);
+    });
+
+    testComponents('not draggable: no pan class', (tester) async {
       pumpUnderScope(
         tester,
         session,
         AudioWaveformBars(track: testTrack(), draggable: false),
       );
       await tester.pump();
-      expect(
-        find.byComponentPredicate(
-          (component) =>
-              component is DomComponent &&
-              (component.classes ?? '').contains('funi-pan'),
-        ),
-        findsNothing,
+      expect(withClass('funi-pan'), findsNothing);
+    });
+  });
+
+  group('PlayerTrackBuilder', () {
+    testComponents('builds again when the track changes, not when the '
+        'position or the state does', (tester) async {
+      session = AudioSession(
+        backend: backend,
+        positionInterval: const Duration(milliseconds: 10),
       );
+      addTearDown(session.dispose);
+      var builds = 0;
+      pumpUnderScope(
+        tester,
+        session,
+        PlayerTrackBuilder(
+          track: testTrack(),
+          builder: (context, latest) {
+            builds++;
+            return funi.Text(latest.artist ?? latest.title);
+          },
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Morning walk'), findsOneComponent);
+      final built = builds;
+
+      final player = session.playerOf('walk')!;
+      unawaited(player.play());
+      await settle(tester);
+      backend.advance(const Duration(seconds: 2));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await tester.pump();
+      expect(player.state, AudioPlaybackState.playing);
+      expect(player.position, const Duration(seconds: 2));
+      expect(builds, built);
+
+      // A field filled in by another view: built again, once.
+      session.player(testTrack(artist: 'Some Artist'));
+      await settle(tester);
+      expect(builds, built + 1);
+      expect(find.text('Some Artist'), findsOneComponent);
     });
   });
 

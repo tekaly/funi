@@ -342,7 +342,9 @@ void main() {
     expect(first.duration!.inMilliseconds, closeTo(2000, 50));
     // The element empties (its duration is NaN: durationchange) then loads
     // the new sound: the ready of its metadata only.
-    channel.element.src = _silentWavUrl(_short);
+    final second = _silentWavUrl(_short);
+    addTearDown(() => web.URL.revokeObjectURL(second));
+    channel.element.src = second;
     await _until(
       () =>
           events.kinds
@@ -368,6 +370,45 @@ void main() {
       AudioChannelEventKind.loading,
       AudioChannelEventKind.ready,
     ]);
+  });
+
+  test('a waiting once the metadata are loaded: loading', () async {
+    final (channel, events) = open(_silence(_twoSeconds));
+    await events.first(AudioChannelEventKind.ready);
+    channel.element.dispatchEvent(web.Event('waiting'));
+    await _settle();
+    expect(events.kinds, [
+      AudioChannelEventKind.loading,
+      AudioChannelEventKind.ready,
+      AudioChannelEventKind.loading,
+    ]);
+  });
+
+  test('isPlaying: the element now; a playing dispatched on the paused '
+      'element is told, isPlaying stays false', () async {
+    final (channel, events) = open(_silence(_twoSeconds));
+    await events.first(AudioChannelEventKind.ready);
+    expect(channel.isPlaying, isFalse);
+    if (_playAllowed) {
+      await channel.play();
+      expect(channel.isPlaying, isTrue);
+      await events.first(AudioChannelEventKind.playing);
+      await channel.pause();
+      expect(channel.isPlaying, isFalse);
+      await events.first(AudioChannelEventKind.paused);
+    } else {
+      await expectLater(channel.play(), throwsA(_refusal));
+      expect(channel.isPlaying, isFalse);
+    }
+    // The events of the play and the pause told first.
+    await _settle();
+    final before = events.list.length;
+    channel.element.dispatchEvent(web.Event('playing'));
+    await _settle();
+    expect(events.kinds.skip(before), [AudioChannelEventKind.playing]);
+    expect(channel.isPlaying, isFalse);
+    await channel.close();
+    expect(channel.isPlaying, isFalse);
   });
 
   test('a close while a play is pending: nothing thrown', () async {
@@ -457,6 +498,11 @@ void main() {
     await channel.close();
     expect(channel.element.hasAttribute('src'), isFalse);
     expect(channel.element.paused, isTrue);
+    // Nothing loads any more: the element empty once the load of no
+    // source is past (no source at once, empty at the next stable state).
+    await _until(
+      () => channel.element.networkState == web.HTMLMediaElement.NETWORK_EMPTY,
+    );
     expect(events.done, isTrue);
     final count = events.list.length;
     // Idempotent, and nothing told after.
@@ -546,6 +592,36 @@ void main() {
         expect(backend.channels, hasLength(1));
       },
     );
+
+    test('a playing dispatched on a paused element: ignored, the other track '
+        'keeps playing; refused: in error', () async {
+      final a = silence(_twoSeconds);
+      final b = session.player(
+        AudioTrack(id: 'b', source: _silence(_twoSeconds), title: 'B'),
+      );
+      await a.play();
+      if (!_playAllowed) {
+        await reach(a, AudioPlaybackState.error);
+        // Its channel closed: its element is not heard any more.
+        backend.channels.single.element.dispatchEvent(web.Event('playing'));
+        await _settle();
+        expect(a.state, AudioPlaybackState.error);
+        return;
+      }
+      await reach(a, AudioPlaybackState.playing);
+      // The play of b pauses a.
+      await b.play();
+      await reach(b, AudioPlaybackState.playing);
+      expect(a.state, AudioPlaybackState.paused);
+
+      // A playing of a queued before that pause, handled after it.
+      backend.channels.first.element.dispatchEvent(web.Event('playing'));
+      await _settle();
+      expect(a.state, AudioPlaybackState.paused);
+      expect(b.state, AudioPlaybackState.playing);
+      expect(session.current.value, same(b));
+      expect(backend.channels.last.element.paused, isFalse);
+    });
 
     test('a play then a pause before ready: paused, nothing plays', () async {
       final player = silence(_twoSeconds);

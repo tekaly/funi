@@ -76,9 +76,9 @@ Scaffold(
 - **The session of a server**: not a top-level variable. A page rendered
   on a server (jaspr) builds the app for each request: a session global to
   the process keeps the first title and source ever rendered for an id (the
-  fill-in rule above) until the process restarts, and holds the waveform of
-  every track of the catalog for good. A session owned by the `State` of
-  the app lives and dies with the page.
+  fill-in rule of "One playback per track id" below) until the process
+  restarts, and holds the waveform of every track of the catalog for good.
+  A session owned by the `State` of the app lives and dies with the page.
 - **Players**: `AudioTrackRow` (button, `title · artist`, time, a waveform
   strip taking taps only, so a finger scrolls the feed), `AudioTrackCard`
   (artwork, title, artist, a big button, a tall waveform a drag can seek,

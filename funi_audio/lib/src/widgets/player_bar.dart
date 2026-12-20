@@ -2,8 +2,8 @@ import 'package:funi_ui/funi_ui_material.dart';
 
 import '../session.dart';
 import '../source.dart';
-import 'latest_track.dart';
 import 'play_button.dart';
+import 'player_track.dart';
 import 'time_text.dart';
 import 'waveform_bars.dart';
 
@@ -45,14 +45,17 @@ class AudioPlayerBar extends StatelessWidget {
                   AudioPlayButton(track: track, size: 40),
                   const SizedBox(width: 12),
                   Flexible(
-                    child: LatestTrackBuilder(
+                    child: PlayerTrackBuilder(
                       track: track,
                       builder: (context, latest) {
-                        final title = Text(
-                          latest.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodyMedium,
+                        final title = Padding(
+                          padding: audioTitlePadding,
+                          child: Text(
+                            latest.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodyMedium,
+                          ),
                         );
                         if (onOpen == null) {
                           return title;
